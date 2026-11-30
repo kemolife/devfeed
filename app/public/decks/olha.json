@@ -7255,5 +7255,174 @@
       "expect": "Error",
       "lang": "php"
     }
+  },
+  {
+    "answer": 0,
+    "code": "$h = explode(\",\", \"id, fruit\");\necho json_encode($h), \" \";\necho count($h) === count(array_unique($h))\n    ? \"ok\" : \"dup\";",
+    "difficulty": 2,
+    "explain": "The second header is \" fruit\" with a space. It is a different string, so array_unique sees no duplicate. The row then has the key \" fruit\", and the client must send the space too. Trim the headers when you read them, then check for duplicates.",
+    "id": "fp-csv-header-space",
+    "lang": "php",
+    "options": [
+      "[\"id\",\" fruit\"] ok",
+      "[\"id\",\"fruit\"] ok",
+      "[\"id\",\" fruit\"] dup",
+      "Error"
+    ],
+    "tags": [
+      "csv",
+      "validation"
+    ],
+    "title": "Senior asks: a CSV header line is 'id, fruit' (space after the comma). What does this print?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "[\"id\",\" fruit\"] ok",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "$cells = [1, \"a\", null, [], 1.5, true];\n$bad = array_filter($cells, fn($v) =>\n    !is_scalar($v) && $v !== null);\necho count($bad);",
+    "difficulty": 2,
+    "explain": "Only [] is rejected. is_scalar() is true for int, string, float and bool. It is false for null and arrays. The extra $v !== null lets empty cells pass. A nested array cannot be saved as one CSV cell, so it must be an error, not a silent \"Array\" text.",
+    "id": "fp-scalar-null-cell",
+    "lang": "php",
+    "options": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "tags": [
+      "csv",
+      "data-types"
+    ],
+    "title": "Senior asks: write() accepts a CSV cell if is_scalar($v) || $v === null. How many of these cells are rejected?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "1",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "$rows = [];\n$rows[] = [\"id\" => 1, \"fruit\" => \"apple\"];\n// next data line is bad:\necho \"Row \" . (count($rows) + 1);",
+    "difficulty": 2,
+    "explain": "$rows has one valid data row, so the message says Row 2. The user opens the file in an editor and looks at line 3, because the header is line 1. A message must use the number the user can find. Say \"Line 3\" or add 1 for the header.",
+    "id": "fp-row-number-message",
+    "lang": "php",
+    "options": [
+      "Row 1",
+      "Row 2",
+      "Row 3",
+      "Row 4"
+    ],
+    "tags": [
+      "csv",
+      "error-messages"
+    ],
+    "title": "Senior asks: read() says 'Row N has 3 columns, expected 2' using count($rows) + 1. Line 1 is the header, line 3 of the file is bad. What N does the user see?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "Row 2",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "$a = [0, 1, \"0\", \"a\", null, \"\"];\necho json_encode(array_filter($a));",
+    "difficulty": 2,
+    "explain": "Without a callback array_filter removes every falsy value: 0, \"0\", null and \"\". Keys are kept, so the result is an object in JSON, not a list. Use array_values() for a new list. Pass a callback if 0 is a valid value.",
+    "id": "php-array-filter-falsy",
+    "lang": "php",
+    "options": [
+      "{\"1\":1,\"3\":\"a\"}",
+      "[1,\"a\"]",
+      "{\"0\":0,\"1\":1,\"3\":\"a\"}",
+      "[]"
+    ],
+    "tags": [
+      "falsy-zero",
+      "arrays"
+    ],
+    "title": "PHP 8. array_filter without a callback. What does this print?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "{\"1\":1,\"3\":\"a\"}",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "const o = {\n  a: undefined,\n  b: () => 1,\n  c: NaN,\n  d: [undefined],\n};\nconsole.log(JSON.stringify(o));",
+    "difficulty": 2,
+    "explain": "JSON has no undefined or function. In an object these keys are skipped. In an array they become null. NaN becomes null too. So a form value that is undefined disappears from the data you send, and you may not notice.",
+    "id": "js-json-stringify-undefined",
+    "lang": "js",
+    "options": [
+      "{\"c\":null,\"d\":[null]}",
+      "{\"a\":null,\"b\":null,\"c\":null,\"d\":[null]}",
+      "{\"c\":\"NaN\",\"d\":[]}",
+      "{}"
+    ],
+    "tags": [
+      "coercion",
+      "json"
+    ],
+    "title": "What does Node print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "{\"c\":null,\"d\":[null]}",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "class A {\n    private function who() { return \"A\"; }\n    public function run() {\n        return $this->who();\n    }\n}\nclass B extends A {\n    private function who() { return \"B\"; }\n}\necho (new B)->run();",
+    "difficulty": 2,
+    "explain": "A private method is not overridden. Code inside A always sees A's own who(). The call from run() uses A::who(), even on a B object. To let the child change it, make the method protected. Then B::who() is called.",
+    "id": "oop-private-parent-method",
+    "lang": "php",
+    "options": [
+      "A",
+      "B",
+      "Error",
+      "AB"
+    ],
+    "tags": [
+      "inheritance",
+      "visibility"
+    ],
+    "title": "PHP 8. The parent calls a private method, the child has the same name. What does this print?",
+    "topic": "oop",
+    "type": "quiz",
+    "verify": {
+      "expect": "A",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "reset --soft moves the branch back 3 commits but keeps all changes staged. One git commit then makes a single commit. --hard would delete the changes. Do this only for commits that are not pushed, or you must force-push and break your colleagues' history.",
+    "id": "git-reset-soft-squash",
+    "options": [
+      "git reset --soft HEAD~3, then git commit",
+      "git reset --hard HEAD~3, then git commit",
+      "git revert HEAD~3..HEAD",
+      "git checkout HEAD~3"
+    ],
+    "tags": [
+      "git-history",
+      "small-commits"
+    ],
+    "title": "You made 3 small commits on your own local branch. You want one clean commit with all the changes. Nothing is pushed. Which command starts this?",
+    "topic": "git",
+    "type": "quiz"
   }
 ]

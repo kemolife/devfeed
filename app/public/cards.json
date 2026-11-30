@@ -9405,5 +9405,244 @@
     ],
     "topic": "rust",
     "type": "pr"
+  },
+  {
+    "answer": 1,
+    "code": "#include <stdio.h>\nenum { RED, YELLOW, GREEN, NIGHT };\nconst char *name[] = {\"RED\", \"YELLOW\",\n                      \"GREEN\", \"NIGHT\"};\n\nint main(void) {\n    int s = GREEN;\n    int cmd_day = 1;\n    if (cmd_day && s == NIGHT) s = RED;\n    printf(\"%s\\n\", name[s]);\n}",
+    "difficulty": 1,
+    "explain": "The guard s == NIGHT blocks day; unless we are in NIGHT. The state stays GREEN. Without the guard the light goes GREEN to RED with no YELLOW. Cars still enter the crossing while pedestrians start to walk. Every transition is allowed only from named states.",
+    "from": "Tinkercad lesson 13 · traffic light FSM",
+    "id": "mine-h2-guard-day-green",
+    "lang": "c",
+    "options": [
+      "RED",
+      "GREEN",
+      "YELLOW",
+      "NIGHT"
+    ],
+    "origin": "mine",
+    "tags": [
+      "state-machine",
+      "logic-inversion"
+    ],
+    "title": "Traffic light FSM. GREEN is on and the command day; arrives. What does this print?",
+    "topic": "c",
+    "type": "quiz",
+    "verify": {
+      "expect": "GREEN",
+      "lang": "c"
+    }
+  },
+  {
+    "bugLines": [
+      5,
+      6
+    ],
+    "code": "void poll(void) {\n  unsigned long now = millis();\n  if (Serial.available() > 0) {\n    char c = Serial.read();\n    last_byte = now;\n    if (now - last_byte > 20) len = 0;\n    if (len < 15) buf[len++] = c;\n  }\n}",
+    "difficulty": 2,
+    "explain": "last_byte = now runs right before the check, so now - last_byte is always 0. The timeout can never fire. The check also sits inside available(), so it only runs when a byte arrives. Test the timeout first, outside the if, and update last_byte after it.",
+    "fix": "void poll(void) {\n  unsigned long now = millis();\n  if (len > 0 && now - last_byte > 20) len = 0;\n  if (Serial.available() > 0) {\n    char c = Serial.read();\n    last_byte = now;\n    if (len < 15) buf[len++] = c;\n  }\n}",
+    "from": "Tinkercad lesson 12-13 · Serial parser",
+    "id": "mine-h2-bug-timeout-in-available",
+    "lang": "c",
+    "origin": "mine",
+    "tags": [
+      "ignored-error",
+      "blocking-delay"
+    ],
+    "title": "The parser never drops a half-received command. Tap the bug.",
+    "topic": "c",
+    "type": "bug"
+  },
+  {
+    "answer": 1,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int pin[] = {0, 0, 0, 1};  // 0 = pressed\n    int flag = 0, served = 0;\n    for (int i = 0; i < 4; i++) {\n        if (pin[i] == 0) flag = 1;\n        if (i == 1 && flag) {\n            served++; flag = 0;\n        }\n    }\n    printf(\"%d %d\\n\", served, flag);\n}",
+    "difficulty": 2,
+    "explain": "The code reads the level of the pin, not the edge. The finger still holds the button, so the flag becomes 1 again right after it was cleared. One press makes two requests, and the next GREEN is too short. Fix: react to the HIGH to LOW edge, with debounce.",
+    "from": "Tinkercad lesson 13 · traffic light FSM · pedestrian button",
+    "id": "mine-h2-held-button-flag",
+    "lang": "c",
+    "options": [
+      "1 0",
+      "1 1",
+      "2 0",
+      "2 1"
+    ],
+    "origin": "mine",
+    "tags": [
+      "edge-detection",
+      "state-machine"
+    ],
+    "title": "Pedestrian holds the button. The flag is cleared once at i == 1. What does this print (served, flag)?",
+    "topic": "c",
+    "type": "quiz",
+    "verify": {
+      "expect": "1 1",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int s[] = {0, 0, 0, 1, 0, 1, 1};\n    int prev = 1, count = 0;\n    for (int i = 0; i < 7; i++) {\n        if (prev == 1 && s[i] == 0) count++;\n        prev = s[i];\n    }\n    printf(\"%d\\n\", count);\n}",
+    "difficulty": 2,
+    "explain": "The press is edge 1. On release the contacts shake: 1, 0, 1. The 1 to 0 step is a second falling edge. Contacts bounce on release too. A lockout only after the press does not help. Accept a new state only when it stays stable for some ms.",
+    "from": "Tinkercad lesson 13 · traffic light FSM · debounce on release",
+    "id": "mine-h2-release-bounce",
+    "lang": "c",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "origin": "mine",
+    "tags": [
+      "edge-detection",
+      "debounce"
+    ],
+    "title": "One press, then release with bounce. The code counts HIGH to LOW edges, no debounce. What does this print?",
+    "topic": "c",
+    "type": "quiz",
+    "verify": {
+      "expect": "2",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 1,
+    "difficulty": 1,
+    "explain": "readStringUntil waits for '\\n' until the Serial timeout (1000 ms by default). Without a newline it blocks loop() for 1 s. All LED timers stop. String also fragments the heap on a 2 KB Uno. Use your own parser: read a byte, end on ';', drop after 20 ms silence.",
+    "from": "Tinkercad lesson 13 · Serial.readStringUntil",
+    "id": "mine-h2-readuntil-timeout",
+    "options": [
+      "Nothing: it returns at once",
+      "loop() waits about 1 s each time, lights freeze",
+      "The Arduino resets",
+      "The text is lost for ever"
+    ],
+    "origin": "mine",
+    "tags": [
+      "blocking-delay",
+      "string-concat"
+    ],
+    "title": "Traffic light loop() calls Serial.readStringUntil('\\n'). Tinkercad sends night without a newline. What happens?",
+    "topic": "embedded",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "code": "#include <cstdint>\n#include <cstdio>\n\nenum class State : uint8_t { RED, GREEN };\nenum Plain { A, B };\n\nint main() {\n    std::printf(\"%zu %zu\\n\", sizeof(State),\n                sizeof(Plain));\n}",
+    "difficulty": 2,
+    "explain": "enum class State : uint8_t has exactly 1 byte. A plain enum without a base type is usually int-sized (4 bytes here). On a small MCU, a fixed base saves RAM in arrays and structs. enum class also stops State::RED from turning into an int by accident.",
+    "from": "Tinkercad lesson 13 · traffic light FSM · enum class",
+    "id": "mine-h2-enum-class-size",
+    "lang": "cpp",
+    "options": [
+      "1 1",
+      "1 4",
+      "4 4",
+      "4 1"
+    ],
+    "origin": "mine",
+    "tags": [
+      "memory-layout",
+      "enum-range"
+    ],
+    "title": "enum class for states, on a PC with g++. What does this print?",
+    "topic": "cpp",
+    "type": "quiz",
+    "verify": {
+      "expect": "1 4",
+      "lang": "cpp"
+    }
+  },
+  {
+    "diff": " void on_cmd_day(void) {\n-    if (state == NIGHT) {\n-        enter_state(RED);\n-    } else {\n-        puts(\"day: already\");\n-    }\n+    enter_state(RED);\n }",
+    "difficulty": 2,
+    "explain": "The guard is the safety rule. Without it, day; in GREEN jumps to RED with no YELLOW. A command that does not fit the state must still get an answer, so the user sees it was ignored. Keep the guard and keep the reply.",
+    "fix": "void on_cmd_day(void) {\n    if (state == NIGHT) {\n        enter_state(RED);\n    } else {\n        puts(\"day: already\");\n    }\n}",
+    "from": "Tinkercad lesson 13 · traffic light FSM · guards",
+    "id": "mine-h2-pr-day-guard",
+    "lang": "c",
+    "origin": "mine",
+    "pr": {
+      "author": "junior-dev",
+      "body": "day; should always go to RED. The if looks useless, remove it.",
+      "title": "Simplify the day command",
+      "verdict": "changes"
+    },
+    "tags": [
+      "state-machine",
+      "review-checklist"
+    ],
+    "topic": "c",
+    "type": "pr"
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "Bit 0 of a vector is the Thumb flag. Cortex-M only runs Thumb code, so it must be 1. The CPU clears it for the real address: 0x08000198. A vector with bit 0 = 0 causes a HardFault.",
+    "from": "Boot from reset · vector table",
+    "id": "mine-h2-thumb-bit",
+    "options": [
+      "0x08000199",
+      "0x08000198",
+      "0x0800019A",
+      "0x08000190"
+    ],
+    "origin": "mine",
+    "tags": [
+      "boot",
+      "registers"
+    ],
+    "title": "The second word of your vector table is 0x08000199. Where does Reset_Handler really start on a Cortex-M?",
+    "topic": "embedded",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint32_t odr = 0x0021;  // PA5 and PA0\n    odr ^= 1u << 5;\n    odr ^= 1u << 5;\n    odr ^= 1u << 5;\n    printf(\"%04x\\n\", (unsigned)odr);\n}",
+    "difficulty": 2,
+    "explain": "XOR flips bit 5 each time: set, clear, set, clear. Bit 0 never changes. ^= is a read-modify-write. If an ISR changes PA0 between the read and the write, that change is lost. BSRR sets or clears pins in one write and is safe.",
+    "from": "Next step · STM32 Nucleo blink without HAL",
+    "id": "mine-h2-odr-toggle",
+    "lang": "c",
+    "options": [
+      "0021",
+      "0001",
+      "0020",
+      "0000"
+    ],
+    "origin": "mine",
+    "tags": [
+      "registers",
+      "rmw-race"
+    ],
+    "title": "Blink without HAL: ODR ^= 1 << 5 three times. PA0 is also high at the start. What does this print?",
+    "topic": "embedded",
+    "type": "quiz",
+    "verify": {
+      "expect": "0001",
+      "lang": "c"
+    }
+  },
+  {
+    "bullets": [
+      "ST-LINK debugger: breakpoints, step, watch variables and registers.",
+      "Virtual COM port over USB: your Serial parser moves almost 1:1.",
+      "Real bounce and noise: your debounce code is tested on real contacts.",
+      "Registers: the same blink with GPIOx->ODR and RCC, no HAL, to see what the HAL hides."
+    ],
+    "difficulty": 1,
+    "from": "Next step · STM32 Nucleo after Tinkercad",
+    "id": "mine-h2-concept-nucleo-vs-sim",
+    "origin": "mine",
+    "tags": [
+      "debugging",
+      "review-checklist"
+    ],
+    "title": "Real board instead of Tinkercad: 4 gains",
+    "topic": "embedded",
+    "type": "concept"
   }
 ]
