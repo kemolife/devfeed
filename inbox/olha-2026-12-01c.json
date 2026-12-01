@@ -1,0 +1,27 @@
+[
+ {
+  "id": "js-array-length-truncate",
+  "type": "quiz",
+  "topic": "js",
+  "title": "What does Node print?",
+  "options": [
+   "1,2 then 5",
+   "1,2 then 3",
+   "1,2,3,4 then 5",
+   "1,2 then 2"
+  ],
+  "answer": 0,
+  "explain": "Setting length to a smaller number cuts the array: the extra items are lost. Writing at index 4 makes the length 5, and index 2 and 3 become empty holes. Never assign length by accident. Use slice() to copy part of an array.",
+  "tags": [
+   "arrays",
+   "edge-cases"
+  ],
+  "difficulty": 2,
+  "code": "const a = [1, 2, 3, 4];\na.length = 2;\nconsole.log(a.join(','));\na[4] = 9;\nconsole.log(a.length);",
+  "lang": "js",
+  "verify": {
+   "lang": "js",
+   "expect": "1,2\n5"
+  }
+ }
+]

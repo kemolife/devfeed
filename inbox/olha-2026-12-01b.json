@@ -1,0 +1,110 @@
+[
+ {
+  "id": "fp-symlink-storage",
+  "type": "quiz",
+  "topic": "project",
+  "title": "Senior asks: someone puts a symlink storage/notes.csv that points to /etc/hosts. listFiles() checks is_file() and the .csv extension. What happens?",
+  "options": [
+   "It is hidden, because it is a link",
+   "It is listed, and read() can open the target file",
+   "It is listed, but read() always fails",
+   "scandir() throws an exception"
+  ],
+  "answer": 1,
+  "explain": "is_file() follows symlinks, so a link to a normal file counts as a file. The name ends with .csv, so it is listed. read() then opens the target outside storage/. basename() does not help here. Fix: skip links with is_link(), or check that realpath() stays inside storage/.",
+  "tags": [
+   "security",
+   "filesystem",
+   "path-traversal"
+  ],
+  "difficulty": 2
+ },
+ {
+  "id": "php-fdiv-zero",
+  "type": "quiz",
+  "topic": "php",
+  "title": "PHP 8. What does this print?",
+  "options": [
+   "INF then caught",
+   "Warning, then 0",
+   "caught only",
+   "Fatal error"
+  ],
+  "answer": 0,
+  "explain": "fdiv() follows the float rules, so 1/0 is INF and no error is thrown. The operators / and % with a zero divisor, and intdiv(), throw DivisionByZeroError in PHP 8. It is an Error, not an Exception, so catch (Exception) does not catch it.",
+  "tags": [
+   "edge-cases",
+   "exceptions"
+  ],
+  "difficulty": 2,
+  "code": "echo fdiv(1, 0), \"\\n\";\ntry {\n    echo 1 % 0;\n} catch (DivisionByZeroError $e) {\n    echo \"caught\";\n}",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "INF\ncaught"
+  }
+ },
+ {
+  "id": "js-object-key-order",
+  "type": "quiz",
+  "topic": "js",
+  "title": "What does Node print?",
+  "options": [
+   "b,2,a,1",
+   "1,2,b,a",
+   "1,2,a,b",
+   "a,b,1,2"
+  ],
+  "answer": 1,
+  "explain": "Object keys that look like whole numbers come first, in number order. Then string keys follow in the order you created them. So the result is 1,2,b,a. Do not rely on key order for logic. Use an array or a Map when order matters.",
+  "tags": [
+   "objects",
+   "edge-cases"
+  ],
+  "difficulty": 2,
+  "code": "const o = { b: 1, 2: 1, a: 1, 1: 1 };\nconsole.log(Object.keys(o).join(','));",
+  "lang": "js",
+  "verify": {
+   "lang": "js",
+   "expect": "1,2,b,a"
+  }
+ },
+ {
+  "id": "jq-val-is-string",
+  "type": "quiz",
+  "topic": "jquery",
+  "title": "The input #qty holds 2 and #extra holds 3. What does this show?\nalert($('#qty').val() + $('#extra').val());",
+  "options": [
+   "5",
+   "23",
+   "NaN",
+   "undefined"
+  ],
+  "answer": 1,
+  "explain": ".val() always returns a string, even for type=\"number\" inputs. With + the two strings are joined: \"2\" + \"3\" is \"23\". Convert first: Number($('#qty').val()) or parseInt(value, 10). Check for NaN after the conversion.",
+  "tags": [
+   "jquery-basics",
+   "type-coercion"
+  ],
+  "difficulty": 1
+ },
+ {
+  "id": "git-bisect-basics",
+  "type": "quiz",
+  "topic": "git",
+  "title": "A bug appeared somewhere in the last 100 commits. Version v1.0 worked. What does git bisect do?",
+  "options": [
+   "It deletes the bad commits",
+   "It checks out commits in the middle, and you mark each good or bad, until it finds the first bad commit",
+   "It merges two branches in half",
+   "It shows who wrote each line"
+  ],
+  "answer": 1,
+  "explain": "git bisect does a binary search. You start with git bisect start, mark HEAD bad and v1.0 good. Git checks out the middle commit. You test, then say good or bad. After about 7 steps for 100 commits, it names the first bad commit. git bisect reset returns you to your branch.",
+  "tags": [
+   "git-history",
+   "debugging"
+  ],
+  "difficulty": 1
+ }
+]

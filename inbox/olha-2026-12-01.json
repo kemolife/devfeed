@@ -1,0 +1,180 @@
+[
+ {
+  "id": "fp-csv-formula-injection",
+  "type": "quiz",
+  "topic": "project",
+  "title": "Senior asks: a user saves the fruit \"=1+1\" with write on a CSV file. fputcsv() is used as in CsvFileActions. What is the second line of the file?",
+  "options": [
+   "\"=1+1\"",
+   "=1+1",
+   "'=1+1",
+   "2"
+  ],
+  "answer": 1,
+  "explain": "fputcsv() only adds quotes for commas, quotes and line breaks. So =1+1 is written as it is. If someone opens the file in Excel, it runs the formula. This is CSV injection. Fix: if a value starts with =, +, - or @, add a ' in front when you write it.",
+  "tags": [
+   "csv",
+   "security"
+  ],
+  "difficulty": 2,
+  "code": "$f = fopen('php://temp', 'r+');\nfputcsv($f, ['fruit'], ',', '\"', '\\\\');\nfputcsv($f, ['=1+1'], ',', '\"', '\\\\');\nrewind($f);\necho stream_get_contents($f);",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "fruit\n=1+1"
+  }
+ },
+ {
+  "id": "fp-query-array-500",
+  "type": "quiz",
+  "topic": "project",
+  "title": "Senior asks: someone calls ?action=read&file[]=a.csv. getRequired() uses $request->query->getString('file'). What does the user get?",
+  "options": [
+   "200 and the file a.csv",
+   "404 file not found",
+   "500 generic error",
+   "422 invalid request"
+  ],
+  "answer": 2,
+  "explain": "file[] makes the query value an array. getString() on a non-scalar value throws Symfony's BadRequestException. The controller catches only FileServiceException, so the exception goes up to index.php, where catch (Throwable) answers a generic 500. A client mistake should be 400. Fix: catch BadRequestException in the controller and throw your InvalidRequestException.",
+  "tags": [
+   "http",
+   "exceptions",
+   "request-input"
+  ],
+  "difficulty": 2
+ },
+ {
+  "id": "fp-csv-read-memory",
+  "type": "quiz",
+  "topic": "project",
+  "title": "Senior asks: someone puts a 300 MB CSV in storage/ by hand. read() runs. PHP memory_limit is 128 MB. What does the user see?",
+  "options": [
+   "A normal JSON error with code 422",
+   "Generic 500 JSON from catch (Throwable)",
+   "Empty answer or PHP fatal error, no JSON",
+   "The first 128 MB of rows"
+  ],
+  "answer": 2,
+  "explain": "read() puts every row into one PHP array, so memory runs out. \"Allowed memory size exhausted\" is a fatal error, not an exception. catch (Throwable) cannot catch it, so there is no JSON answer. The 1 MB limit works only for uploads. Fix: a size check before read(), or return pages of rows.",
+  "tags": [
+   "performance",
+   "validation",
+   "filesystem"
+  ],
+  "difficulty": 2
+ },
+ {
+  "id": "php-str-contains-empty",
+  "type": "quiz",
+  "topic": "php",
+  "title": "PHP 8. What does this print?",
+  "options": [
+   "true true false true",
+   "false false false false",
+   "true false false true",
+   "true true true true"
+  ],
+  "answer": 0,
+  "explain": "An empty needle is always found in PHP 8, even in an empty string. So the first two lines are true. str_contains() is case-sensitive: 'B' is not in 'abc'. strpos('abc', '') returns 0 in PHP 8, so the last line is true. Check user input for emptiness first, or str_contains(..., $input) is always true.",
+  "tags": [
+   "str-functions",
+   "edge-cases"
+  ],
+  "difficulty": 2,
+  "code": "var_dump(str_contains('abc', ''));\nvar_dump(str_contains('', ''));\nvar_dump(str_contains('abc', 'B'));\nvar_dump(strpos('abc', '') === 0);",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "bool(true)\nbool(true)\nbool(false)\nbool(true)"
+  }
+ },
+ {
+  "id": "js-includes-nan",
+  "type": "quiz",
+  "topic": "js",
+  "title": "What does Node print?",
+  "options": [
+   "true -1 false",
+   "false -1 false",
+   "true 0 true",
+   "false 0 false"
+  ],
+  "answer": 0,
+  "explain": "NaN is not equal to itself, so === and indexOf() never find it. includes() uses a special comparison (SameValueZero), so it finds NaN. Use Number.isNaN(x) to test for NaN. Use includes() when a list can hold NaN.",
+  "tags": [
+   "type-coercion",
+   "arrays"
+  ],
+  "difficulty": 2,
+  "code": "const a = [NaN];\nconsole.log(a.includes(NaN));\nconsole.log(a.indexOf(NaN));\nconsole.log(NaN === NaN);",
+  "lang": "js",
+  "verify": {
+   "lang": "js",
+   "expect": "true\n-1\nfalse"
+  }
+ },
+ {
+  "id": "oop-stringable-auto",
+  "type": "quiz",
+  "topic": "oop",
+  "title": "PHP 8. What does this print?",
+  "options": [
+   "bool(true) string(1) \"x\"",
+   "bool(false) string(1) \"x\"",
+   "bool(true) error",
+   "bool(false) error"
+  ],
+  "answer": 0,
+  "explain": "Since PHP 8, every class with __toString() gets the Stringable interface automatically. You do not have to write implements Stringable. Use Stringable as a type for any value that can be turned into a string.",
+  "tags": [
+   "interfaces",
+   "magic-methods"
+  ],
+  "difficulty": 2,
+  "code": "class Tag {\n    public function __toString(): string {\n        return 'x';\n    }\n}\n\nvar_dump(new Tag instanceof Stringable);\nvar_dump((string) new Tag);",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "bool(true)\nstring(1) \"x\""
+  }
+ },
+ {
+  "id": "git-stash-untracked",
+  "type": "quiz",
+  "topic": "git",
+  "title": "You edited app.php and created a new file notes.php (not added). You run git stash. What happens to notes.php?",
+  "options": [
+   "It is stashed too",
+   "It stays in the working folder",
+   "It is deleted",
+   "git stash fails"
+  ],
+  "answer": 1,
+  "explain": "git stash saves only tracked files by default. New untracked files stay where they are. Use git stash -u to stash them too. Check git status after a stash, so you do not leave half of your work behind.",
+  "tags": [
+   "git-basics"
+  ],
+  "difficulty": 2
+ },
+ {
+  "id": "fp-pr-log-file-name",
+  "type": "pr",
+  "topic": "project",
+  "lang": "php",
+  "pr": {
+   "title": "Log the file name on every error",
+   "author": "junior-dev",
+   "body": "It is hard to debug 404 errors. Now the log shows which file the user asked for.",
+   "verdict": "changes"
+  },
+  "diff": " } catch (FileServiceException $e) {\n+    error_log('Error for file ' . $fileName);\n     return $this->error($e->getMessage(), $this->getStatusCode($e));\n }",
+  "fix": "} catch (FileServiceException $e) {\n    error_log('Error for file ' . json_encode($fileName));\n    return $this->error($e->getMessage(), $this->getStatusCode($e));\n}",
+  "explain": "The file name comes from the user. A name with a line break (%0A) can write a fake log line. json_encode() turns the line break into \\n and adds quotes, so the entry stays on one line. Log user input only in an escaped form.",
+  "tags": [
+   "security",
+   "error-handling"
+  ],
+  "difficulty": 2
+ }
+]

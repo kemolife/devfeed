@@ -7424,5 +7424,173 @@
     "title": "You made 3 small commits on your own local branch. You want one clean commit with all the changes. Nothing is pushed. Which command starts this?",
     "topic": "git",
     "type": "quiz"
+  },
+  {
+    "answer": 2,
+    "difficulty": 2,
+    "explain": "file[] makes the query value an array. getString() on a non-scalar value throws Symfony's BadRequestException. The controller catches only FileServiceException, so the exception goes up to index.php, where catch (Throwable) answers a generic 500. A client mistake should be 400. Fix: catch BadRequestException in the controller and throw your InvalidRequestException.",
+    "id": "fp-query-array-500",
+    "options": [
+      "200 and the file a.csv",
+      "404 file not found",
+      "500 generic error",
+      "422 invalid request"
+    ],
+    "tags": [
+      "http",
+      "exceptions",
+      "request-input"
+    ],
+    "title": "Senior asks: someone calls ?action=read&file[]=a.csv. getRequired() uses $request->query->getString('file'). What does the user get?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 2,
+    "difficulty": 2,
+    "explain": "read() puts every row into one PHP array, so memory runs out. \"Allowed memory size exhausted\" is a fatal error, not an exception. catch (Throwable) cannot catch it, so there is no JSON answer. The 1 MB limit works only for uploads. Fix: a size check before read(), or return pages of rows.",
+    "id": "fp-csv-read-memory",
+    "options": [
+      "A normal JSON error with code 422",
+      "Generic 500 JSON from catch (Throwable)",
+      "Empty answer or PHP fatal error, no JSON",
+      "The first 128 MB of rows"
+    ],
+    "tags": [
+      "performance",
+      "validation",
+      "filesystem"
+    ],
+    "title": "Senior asks: someone puts a 300 MB CSV in storage/ by hand. read() runs. PHP memory_limit is 128 MB. What does the user see?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "diff": " } catch (FileServiceException $e) {\n+    error_log('Error for file ' . $fileName);\n     return $this->error($e->getMessage(), $this->getStatusCode($e));\n }",
+    "difficulty": 2,
+    "explain": "The file name comes from the user. A name with a line break (%0A) can write a fake log line. json_encode() turns the line break into \\n and adds quotes, so the entry stays on one line. Log user input only in an escaped form.",
+    "fix": "} catch (FileServiceException $e) {\n    error_log('Error for file ' . json_encode($fileName));\n    return $this->error($e->getMessage(), $this->getStatusCode($e));\n}",
+    "id": "fp-pr-log-file-name",
+    "lang": "php",
+    "pr": {
+      "author": "junior-dev",
+      "body": "It is hard to debug 404 errors. Now the log shows which file the user asked for.",
+      "title": "Log the file name on every error",
+      "verdict": "changes"
+    },
+    "tags": [
+      "security",
+      "error-handling"
+    ],
+    "topic": "project",
+    "type": "pr"
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "is_file() follows symlinks, so a link to a normal file counts as a file. The name ends with .csv, so it is listed. read() then opens the target outside storage/. basename() does not help here. Fix: skip links with is_link(), or check that realpath() stays inside storage/.",
+    "id": "fp-symlink-storage",
+    "options": [
+      "It is hidden, because it is a link",
+      "It is listed, and read() can open the target file",
+      "It is listed, but read() always fails",
+      "scandir() throws an exception"
+    ],
+    "tags": [
+      "security",
+      "filesystem",
+      "path-traversal"
+    ],
+    "title": "Senior asks: someone puts a symlink storage/notes.csv that points to /etc/hosts. listFiles() checks is_file() and the .csv extension. What happens?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "echo fdiv(1, 0), \"\\n\";\ntry {\n    echo 1 % 0;\n} catch (DivisionByZeroError $e) {\n    echo \"caught\";\n}",
+    "difficulty": 2,
+    "explain": "fdiv() follows the float rules, so 1/0 is INF and no error is thrown. The operators / and % with a zero divisor, and intdiv(), throw DivisionByZeroError in PHP 8. It is an Error, not an Exception, so catch (Exception) does not catch it.",
+    "id": "php-fdiv-zero",
+    "lang": "php",
+    "options": [
+      "INF then caught",
+      "Warning, then 0",
+      "caught only",
+      "Fatal error"
+    ],
+    "tags": [
+      "edge-cases",
+      "exceptions"
+    ],
+    "title": "PHP 8. What does this print?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "INF\ncaught",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "difficulty": 1,
+    "explain": ".val() always returns a string, even for type=\"number\" inputs. With + the two strings are joined: \"2\" + \"3\" is \"23\". Convert first: Number($('#qty').val()) or parseInt(value, 10). Check for NaN after the conversion.",
+    "id": "jq-val-is-string",
+    "options": [
+      "5",
+      "23",
+      "NaN",
+      "undefined"
+    ],
+    "tags": [
+      "jquery-basics",
+      "type-coercion"
+    ],
+    "title": "The input #qty holds 2 and #extra holds 3. What does this show?\nalert($('#qty').val() + $('#extra').val());",
+    "topic": "jquery",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "difficulty": 1,
+    "explain": "git bisect does a binary search. You start with git bisect start, mark HEAD bad and v1.0 good. Git checks out the middle commit. You test, then say good or bad. After about 7 steps for 100 commits, it names the first bad commit. git bisect reset returns you to your branch.",
+    "id": "git-bisect-basics",
+    "options": [
+      "It deletes the bad commits",
+      "It checks out commits in the middle, and you mark each good or bad, until it finds the first bad commit",
+      "It merges two branches in half",
+      "It shows who wrote each line"
+    ],
+    "tags": [
+      "git-history",
+      "debugging"
+    ],
+    "title": "A bug appeared somewhere in the last 100 commits. Version v1.0 worked. What does git bisect do?",
+    "topic": "git",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "const a = [1, 2, 3, 4];\na.length = 2;\nconsole.log(a.join(','));\na[4] = 9;\nconsole.log(a.length);",
+    "difficulty": 2,
+    "explain": "Setting length to a smaller number cuts the array: the extra items are lost. Writing at index 4 makes the length 5, and index 2 and 3 become empty holes. Never assign length by accident. Use slice() to copy part of an array.",
+    "id": "js-array-length-truncate",
+    "lang": "js",
+    "options": [
+      "1,2 then 5",
+      "1,2 then 3",
+      "1,2,3,4 then 5",
+      "1,2 then 2"
+    ],
+    "tags": [
+      "arrays",
+      "edge-cases"
+    ],
+    "title": "What does Node print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "1,2\n5",
+      "lang": "js"
+    }
   }
 ]

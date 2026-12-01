@@ -1,0 +1,244 @@
+[
+ {
+  "id": "mine-n1-exti-delay-lockout",
+  "type": "quiz",
+  "topic": "embedded",
+  "title": "Handler with delay, PR cleared last. How many calls?",
+  "lang": "c",
+  "code": "#include <stdio.h>\n#include <stdbool.h>\n\nstatic bool pending = true;\nstatic int calls;\n\nvoid handler(void) {\n    calls++;\n    pending = true;   // bounce in delay()\n    pending = false;  // PR cleared last\n}\n\nint main(void) {\n    while (pending) handler();\n    printf(\"%d\\n\", calls);\n}",
+  "options": [
+   "1",
+   "2",
+   "3",
+   "Endless loop"
+  ],
+  "answer": 0,
+  "explain": "The bounces during delay() set the pending flag again. But the clear at the end erases them. So the handler runs once. This is an accidental lockout debounce. It works, but delay() blocks main and every IRQ with the same or lower priority, SysTick too.",
+  "tags": [
+   "isr",
+   "debounce",
+   "blocking-in-isr"
+  ],
+  "difficulty": 1,
+  "origin": "mine",
+  "from": "STM32 driver · EXTI handler",
+  "verify": {
+   "lang": "c",
+   "expect": "1"
+  }
+ },
+ {
+  "id": "mine-n1-la-samples-per-bit",
+  "type": "quiz",
+  "topic": "electronics",
+  "title": "24 MHz logic analyzer, UART 115200. Samples per bit?",
+  "lang": "c",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    long fs = 24000000;\n    long baud = 115200;\n    printf(\"%ld\\n\", fs / baud);\n}",
+  "options": [
+   "208",
+   "2083",
+   "104",
+   "20"
+  ],
+  "answer": 0,
+  "explain": "One bit lasts 1/115200 s. The analyzer takes 24 000 000 samples per second. So you get 24000000 / 115200 = 208 samples in each bit. That is plenty. A good rule: at least 4 samples per bit or clock period, better 10.",
+  "tags": [
+   "debugging",
+   "peripheral-timing"
+  ],
+  "difficulty": 1,
+  "origin": "mine",
+  "from": "Logic analyzer · UART frame",
+  "verify": {
+   "lang": "c",
+   "expect": "208"
+  }
+ },
+ {
+  "id": "mine-n1-brr-115200",
+  "type": "quiz",
+  "topic": "embedded",
+  "title": "STM32F446, 16 MHz, 16x oversampling. BRR for 115200?",
+  "lang": "c",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned fck = 16000000;\n    unsigned baud = 115200;\n    unsigned brr = (fck + baud / 2) / baud;\n    printf(\"0x%X\\n\", brr);\n}",
+  "options": [
+   "0x8B",
+   "0x8A",
+   "0x45",
+   "0x8C"
+  ],
+  "answer": 0,
+  "explain": "With 16x oversampling, BRR = fck / baud = 138.89. Rounded: 139 = 0x8B. The high bits are the mantissa (8), the low 4 bits are the fraction (0xB = 11/16). Truncating to 138 (0x8A) gives a bigger error.",
+  "tags": [
+   "integer-division",
+   "accuracy",
+   "registers"
+  ],
+  "difficulty": 1,
+  "origin": "mine",
+  "from": "STM32 driver · UART (next step)",
+  "verify": {
+   "lang": "c",
+   "expect": "0x8B"
+  }
+ },
+ {
+  "id": "mine-n1-brr-real-baud",
+  "type": "quiz",
+  "topic": "embedded",
+  "title": "BRR = 139 at 16 MHz. Real baud rate (integer)?",
+  "lang": "c",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    long fck = 16000000;\n    long brr = 139;\n    printf(\"%ld\\n\", fck / brr);\n}",
+  "options": [
+   "115200",
+   "115107",
+   "115942",
+   "114286"
+  ],
+  "answer": 1,
+  "explain": "Real baud = fck / BRR = 16000000 / 139 = 115107. The target is 115200, so the error is about 0.08%. UART accepts about 2-3% total error, so this is fine. 138 would give 115942 (+0.6%).",
+  "tags": [
+   "accuracy",
+   "integer-division"
+  ],
+  "difficulty": 1,
+  "origin": "mine",
+  "from": "STM32 driver · UART (next step)",
+  "verify": {
+   "lang": "c",
+   "expect": "115107"
+  }
+ },
+ {
+  "id": "mine-n1-uart-wire-bits",
+  "type": "quiz",
+  "topic": "embedded",
+  "title": "UART 8N1 sends 'A' (0x41). What does this print?",
+  "lang": "c",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned char c = 'A';\n    putchar('0');          // start bit\n    for (int i = 0; i < 8; i++)\n        putchar('0' + ((c >> i) & 1));\n    puts(\"1\");            // stop bit\n}",
+  "options": [
+   "0100000101",
+   "0010000011",
+   "1100000101",
+   "0100000100"
+  ],
+  "answer": 0,
+  "explain": "UART sends the least significant bit first. 0x41 is 01000001, so the data bits on the wire are 10000010. Add the start bit 0 in front and the stop bit 1 at the end. You will see this exact frame on your logic analyzer.",
+  "tags": [
+   "peripheral-timing",
+   "bit-manipulation"
+  ],
+  "difficulty": 1,
+  "origin": "mine",
+  "from": "Logic analyzer · UART frame",
+  "verify": {
+   "lang": "c",
+   "expect": "0100000101"
+  }
+ },
+ {
+  "id": "bug-n1-exti9-5-shared",
+  "type": "bug",
+  "topic": "embedded",
+  "title": "Pins 5 and 7 fire. The handler runs forever. Tap the bug.",
+  "lang": "c",
+  "code": "// EXTI lines 5 and 7 are both enabled\nvoid EXTI9_5_IRQHandler(void) {\n    EXTI->PR = (1 << 5);\n    button_count++;\n}",
+  "bugLines": [
+   3,
+   4
+  ],
+  "fix": "void EXTI9_5_IRQHandler(void) {\n    if (EXTI->PR & (1 << 5)) {\n        EXTI->PR = (1 << 5);   // write 1 clears\n        button_count++;\n    }\n    if (EXTI->PR & (1 << 7)) {\n        EXTI->PR = (1 << 7);\n        sensor_flag = true;\n    }\n}",
+  "explain": "EXTI lines 5 to 9 share one handler. Here the handler never checks which line fired. A pin 7 event is never cleared in PR, so the IRQ fires again at once. Also, it counts a button press for any line. Check each PR bit, then clear only that bit.",
+  "tags": [
+   "isr",
+   "w1c-flag"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "STM32 driver · EXTI9_5"
+ },
+ {
+  "id": "bug-n1-uart-no-txe",
+  "type": "bug",
+  "topic": "embedded",
+  "title": "Sending \"HELLO\" shows only the last letter. Tap the bug.",
+  "lang": "c",
+  "code": "void uart_send(const char *s) {\n    while (*s) {\n        USART2->DR = *s++;\n    }\n}",
+  "bugLines": [
+   3
+  ],
+  "fix": "void uart_send(const char *s) {\n    while (*s) {\n        while (!(USART2->SR & USART_SR_TXE)) { }\n        USART2->DR = *s++;\n    }\n}",
+  "explain": "The loop is faster than the UART. A new byte overwrites DR before the old one moves to the shift register. Wait for the TXE flag (transmit data register empty) before each write. Wait for TC before you turn the UART off.",
+  "tags": [
+   "peripheral-timing",
+   "registers"
+  ],
+  "difficulty": 1,
+  "origin": "mine",
+  "from": "STM32 driver · UART (next step)"
+ },
+ {
+  "id": "pr-n1-exti-delay",
+  "type": "pr",
+  "topic": "embedded",
+  "lang": "c",
+  "pr": {
+   "title": "Debounce the button in the EXTI handler",
+   "author": "junior-dev",
+   "body": "The button counted twice. I added a 50 ms delay and now it works.",
+   "verdict": "changes"
+  },
+  "diff": " void EXTI9_5_IRQHandler(void) {\n+    delay_ms(50);   // debounce\n     if (EXTI->PR & (1 << 5)) {\n         EXTI->PR = (1 << 5);\n         button_pressed = true;\n     }\n }",
+  "fix": "static volatile bool button_pressed;\n\nvoid EXTI9_5_IRQHandler(void) {\n    if (EXTI->PR & (1 << 5)) {\n        EXTI->PR = (1 << 5);     // clear first\n        button_pressed = true;   // no waiting here\n    }\n}\n\n// in the main loop\nif (button_pressed && millis() - last >= 50) {\n    button_pressed = false;\n    last = millis();\n    handle_press();\n}",
+  "explain": "delay_ms() in an IRQ blocks main and every IRQ with the same or lower priority, SysTick too, so millis() freezes. Keep the ISR short: clear the flag, set a variable. Do the 50 ms debounce with millis() in main.",
+  "tags": [
+   "isr",
+   "blocking-in-isr",
+   "debounce"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "STM32 driver · EXTI handler"
+ },
+ {
+  "id": "concept-n1-logic-analyzer",
+  "type": "concept",
+  "topic": "electronics",
+  "title": "Logic analyzer: 5 checks before you trust it",
+  "bullets": [
+   "Sample rate: at least 4 samples per bit or clock, better 10. A 24 MHz clone can see SPI up to about 6 MHz.",
+   "Connect GND of the analyzer to GND of the board first.",
+   "Check the max input voltage of the probes. 3.3 V signals are fine for most; do not guess for 5 V.",
+   "Set the threshold and the trigger (falling edge on CS or on the start bit).",
+   "Set the decoder (UART baud, SPI mode, I2C address) like in your code, or you will see garbage."
+  ],
+  "tags": [
+   "debugging",
+   "review-checklist"
+  ],
+  "difficulty": 1,
+  "origin": "mine",
+  "from": "Logic analyzer · bench setup"
+ },
+ {
+  "id": "concept-n1-uart-driver",
+  "type": "concept",
+  "topic": "embedded",
+  "title": "Writing a UART driver: 5 steps",
+  "bullets": [
+   "Enable the clock for the USART and the GPIO port (then read back, see the errata).",
+   "Set the pins to alternate function (AF7 for USART2 on PA2/PA3 on F446).",
+   "Set BRR = fck / baud (16x oversampling). Check the real baud error.",
+   "Enable TE/RE, then UE. Send: wait for TXE before each DR write.",
+   "Receive: check RXNE, and clear errors (ORE) or the RX stops."
+  ],
+  "tags": [
+   "registers",
+   "peripheral-timing",
+   "review-checklist"
+  ],
+  "difficulty": 1,
+  "origin": "mine",
+  "from": "STM32 driver · UART (next step)"
+ }
+]
