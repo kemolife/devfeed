@@ -7592,5 +7592,185 @@
       "expect": "1,2\n5",
       "lang": "js"
     }
+  },
+  {
+    "answer": 0,
+    "code": "$a = json_decode('null', true);\n$b = json_decode('{oops', true);\nvar_dump($a === $b);\necho json_last_error() === JSON_ERROR_NONE\n    ? 'ok' : 'error';",
+    "difficulty": 2,
+    "explain": "json_decode('null') and json_decode('{oops') both return null, so the return value cannot tell them apart. Only json_last_error() can, and it is easy to forget. Better: JSON_THROW_ON_ERROR, then a broken file throws JsonException and you convert it to your own 422 exception.",
+    "id": "fp-json-null-ambiguity",
+    "lang": "php",
+    "options": [
+      "bool(true) then error",
+      "bool(false) then ok",
+      "bool(true) then ok",
+      "bool(false) then error"
+    ],
+    "tags": [
+      "json",
+      "error-handling"
+    ],
+    "title": "Senior asks: decodeJson() returns null for broken JSON. A file with the text null gives null too. What does this print?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "bool(true)\nerror",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "$f = fopen('php://temp', 'r+');\nfputcsv($f, [0.1 + 0.2], ',', '\"', '\\\\');\nrewind($f);\necho trim(stream_get_contents($f)), \"\\n\";\necho json_encode(0.1 + 0.2);",
+    "difficulty": 2,
+    "explain": "fputcsv() turns the float into a string with the precision setting (14 digits), so you get 0.3. json_encode() uses serialize_precision = -1 and writes the shortest text that reads back as the same float. So the two formats can store different text for one value. Test both formats.",
+    "id": "fp-float-csv-vs-json",
+    "lang": "php",
+    "options": [
+      "CSV: 0.3, JSON: 0.30000000000000004",
+      "Both: 0.3",
+      "Both: 0.30000000000000004",
+      "CSV: 0.30000000000000004, JSON: 0.3"
+    ],
+    "tags": [
+      "csv",
+      "json",
+      "data-types"
+    ],
+    "title": "Senior asks: the same number 0.1 + 0.2 goes to a CSV file and to a JSON file in your API. What is written?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "0.3\n0.30000000000000004",
+      "lang": "php"
+    }
+  },
+  {
+    "diff": " private function list(Request $request): array\n {\n-    return $this->service->listFiles();\n+    $limit = $request->query->get('limit');\n+    return array_slice($this->service->listFiles(), 0, $limit);\n }",
+    "difficulty": 2,
+    "explain": "query->get() gives a string or null. With declare(strict_types=1), array_slice() does not accept the string '5' for an int argument, so it throws TypeError and the user sees a 500. Also limit=-1 would cut from the end. Read it with getInt(), check the range, and throw your own exception for a 422.",
+    "fix": "private function list(Request $request): array\n{\n    $limit = $request->query->getInt('limit', 50);\n    if ($limit < 1 || $limit > 100) {\n        throw new InvalidRequestException(\n            'limit must be between 1 and 100.'\n        );\n    }\n\n    return array_slice($this->service->listFiles(), 0, $limit);\n}",
+    "id": "fp-pr-list-limit",
+    "lang": "php",
+    "pr": {
+      "author": "junior-dev",
+      "body": "The list is long. Now the client can ask for the first N files, for example ?action=list&limit=5.",
+      "title": "Add ?limit to the list action",
+      "verdict": "changes"
+    },
+    "tags": [
+      "validation",
+      "request-input",
+      "strict-types"
+    ],
+    "topic": "project",
+    "type": "pr"
+  },
+  {
+    "bullets": [
+      "PHPStan (level 6 or higher): finds wrong types and null mistakes without running the code.",
+      "PHP-CS-Fixer or PHP_CodeSniffer: one code style, no style fights in pull requests.",
+      "PHPUnit coverage report: shows that upload and FileNameResolver have no tests.",
+      "composer audit in CI: checks the packages for known security problems.",
+      "A CI job (Bitbucket Pipelines) that runs composer test on every pull request."
+    ],
+    "difficulty": 1,
+    "id": "fp-tools-next",
+    "tags": [
+      "tooling",
+      "testing",
+      "composer"
+    ],
+    "title": "file_processing: 5 tools to add next",
+    "topic": "project",
+    "type": "concept"
+  },
+  {
+    "answer": 0,
+    "code": "echo (int)'1e3', ',',\n     (int)'0x1A', ',',\n     (int)' 12', ',',\n     (int)'12abc';",
+    "difficulty": 2,
+    "explain": "(int) on a string reads a number from the start. '1e3' is a float number in scientific form, so it gives 1000. '0x1A' is not read as hex: it stops at x, so 0. Leading space is fine. Letters after the number are ignored.",
+    "id": "php-int-cast-strings",
+    "lang": "php",
+    "options": [
+      "1000,0,12,12",
+      "1,0,12,12",
+      "1000,26,12,12",
+      "0,0,0,12"
+    ],
+    "tags": [
+      "type-juggling",
+      "strings"
+    ],
+    "title": "PHP 8. What does this print?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "1000,0,12,12",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "git log -S<text> (the pickaxe) lists the commits where the number of occurrences of the text changed, so it finds the commit that added or removed it. git blame only shows the lines that exist now. Add -p to see the diffs.",
+    "id": "git-pickaxe-search",
+    "options": [
+      "git log -S API_KEY",
+      "git blame API_KEY",
+      "git status API_KEY",
+      "git diff --stat"
+    ],
+    "tags": [
+      "git-history",
+      "debugging"
+    ],
+    "title": "A line with API_KEY was added to the code a few months ago and removed later. You want the commit that changed how often this text appears. What do you run?",
+    "topic": "git",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "In debug mode Twig sets auto_reload to true and rebuilds changed templates. In prod it is off for speed. Run bin/console cache:clear --env=prod (and warm up) after every deploy. A normal deploy does this for you, so do not edit files on the server.",
+    "id": "sf-prod-twig-cache",
+    "options": [
+      "Twig compiles templates to a cache. In prod it does not check for changes, so you clear the cache",
+      "The browser cache is the only reason",
+      "Symfony needs a restart of PHP for every edit",
+      "Twig templates cannot be edited after deploy"
+    ],
+    "tags": [
+      "twig",
+      "cache",
+      "symfony-prod"
+    ],
+    "title": "Symfony in prod. You edit templates/home.html.twig on the server. The site shows the old page. Why?",
+    "topic": "symfony",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "code": "console.log(\n  Math.max(), Math.min(),\n  Math.max([]), Math.max([1, 2])\n);",
+    "difficulty": 2,
+    "explain": "Math.max() with no arguments is -Infinity, the starting value of the search. Math.min() is Infinity. Math.max([]) converts [] to 0. An array with two items converts to the string '1,2', which is NaN. Use Math.max(...arr) to pass the items.",
+    "id": "js-math-max-empty",
+    "lang": "js",
+    "options": [
+      "0 0 0 NaN",
+      "-Infinity Infinity 0 NaN",
+      "undefined undefined 0 2",
+      "-Infinity Infinity 0 2"
+    ],
+    "tags": [
+      "type-coercion",
+      "edge-cases"
+    ],
+    "title": "What does Node print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "-Infinity Infinity 0 NaN",
+      "lang": "js"
+    }
   }
 ]

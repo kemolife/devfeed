@@ -1,0 +1,182 @@
+[
+ {
+  "id": "fp-json-null-ambiguity",
+  "type": "quiz",
+  "topic": "project",
+  "title": "Senior asks: decodeJson() returns null for broken JSON. A file with the text null gives null too. What does this print?",
+  "options": [
+   "bool(true) then error",
+   "bool(false) then ok",
+   "bool(true) then ok",
+   "bool(false) then error"
+  ],
+  "answer": 0,
+  "explain": "json_decode('null') and json_decode('{oops') both return null, so the return value cannot tell them apart. Only json_last_error() can, and it is easy to forget. Better: JSON_THROW_ON_ERROR, then a broken file throws JsonException and you convert it to your own 422 exception.",
+  "tags": [
+   "json",
+   "error-handling"
+  ],
+  "difficulty": 2,
+  "code": "$a = json_decode('null', true);\n$b = json_decode('{oops', true);\nvar_dump($a === $b);\necho json_last_error() === JSON_ERROR_NONE\n    ? 'ok' : 'error';",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "bool(true)\nerror"
+  }
+ },
+ {
+  "id": "fp-float-csv-vs-json",
+  "type": "quiz",
+  "topic": "project",
+  "title": "Senior asks: the same number 0.1 + 0.2 goes to a CSV file and to a JSON file in your API. What is written?",
+  "options": [
+   "CSV: 0.3, JSON: 0.30000000000000004",
+   "Both: 0.3",
+   "Both: 0.30000000000000004",
+   "CSV: 0.30000000000000004, JSON: 0.3"
+  ],
+  "answer": 0,
+  "explain": "fputcsv() turns the float into a string with the precision setting (14 digits), so you get 0.3. json_encode() uses serialize_precision = -1 and writes the shortest text that reads back as the same float. So the two formats can store different text for one value. Test both formats.",
+  "tags": [
+   "csv",
+   "json",
+   "data-types"
+  ],
+  "difficulty": 2,
+  "code": "$f = fopen('php://temp', 'r+');\nfputcsv($f, [0.1 + 0.2], ',', '\"', '\\\\');\nrewind($f);\necho trim(stream_get_contents($f)), \"\\n\";\necho json_encode(0.1 + 0.2);",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "0.3\n0.30000000000000004"
+  }
+ },
+ {
+  "id": "fp-pr-list-limit",
+  "type": "pr",
+  "topic": "project",
+  "lang": "php",
+  "pr": {
+   "title": "Add ?limit to the list action",
+   "author": "junior-dev",
+   "body": "The list is long. Now the client can ask for the first N files, for example ?action=list&limit=5.",
+   "verdict": "changes"
+  },
+  "diff": " private function list(Request $request): array\n {\n-    return $this->service->listFiles();\n+    $limit = $request->query->get('limit');\n+    return array_slice($this->service->listFiles(), 0, $limit);\n }",
+  "fix": "private function list(Request $request): array\n{\n    $limit = $request->query->getInt('limit', 50);\n    if ($limit < 1 || $limit > 100) {\n        throw new InvalidRequestException(\n            'limit must be between 1 and 100.'\n        );\n    }\n\n    return array_slice($this->service->listFiles(), 0, $limit);\n}",
+  "explain": "query->get() gives a string or null. With declare(strict_types=1), array_slice() does not accept the string '5' for an int argument, so it throws TypeError and the user sees a 500. Also limit=-1 would cut from the end. Read it with getInt(), check the range, and throw your own exception for a 422.",
+  "tags": [
+   "validation",
+   "request-input",
+   "strict-types"
+  ],
+  "difficulty": 2
+ },
+ {
+  "id": "fp-tools-next",
+  "type": "concept",
+  "topic": "project",
+  "title": "file_processing: 5 tools to add next",
+  "bullets": [
+   "PHPStan (level 6 or higher): finds wrong types and null mistakes without running the code.",
+   "PHP-CS-Fixer or PHP_CodeSniffer: one code style, no style fights in pull requests.",
+   "PHPUnit coverage report: shows that upload and FileNameResolver have no tests.",
+   "composer audit in CI: checks the packages for known security problems.",
+   "A CI job (Bitbucket Pipelines) that runs composer test on every pull request."
+  ],
+  "tags": [
+   "tooling",
+   "testing",
+   "composer"
+  ],
+  "difficulty": 1
+ },
+ {
+  "id": "php-int-cast-strings",
+  "type": "quiz",
+  "topic": "php",
+  "title": "PHP 8. What does this print?",
+  "options": [
+   "1000,0,12,12",
+   "1,0,12,12",
+   "1000,26,12,12",
+   "0,0,0,12"
+  ],
+  "answer": 0,
+  "explain": "(int) on a string reads a number from the start. '1e3' is a float number in scientific form, so it gives 1000. '0x1A' is not read as hex: it stops at x, so 0. Leading space is fine. Letters after the number are ignored.",
+  "tags": [
+   "type-juggling",
+   "strings"
+  ],
+  "difficulty": 2,
+  "code": "echo (int)'1e3', ',',\n     (int)'0x1A', ',',\n     (int)' 12', ',',\n     (int)'12abc';",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "1000,0,12,12"
+  }
+ },
+ {
+  "id": "js-map-parseint",
+  "type": "quiz",
+  "topic": "js",
+  "title": "What does Node print?",
+  "options": [
+   "10,10,10",
+   "10,NaN,2",
+   "10,1,2",
+   "10,NaN,NaN"
+  ],
+  "answer": 1,
+  "explain": "map() calls the function with (value, index, array). So parseInt gets the index as the radix: parseInt('10', 0) = 10 (0 means default), parseInt('10', 1) = NaN (radix 1 is invalid), parseInt('10', 2) = 2. Fix: map(Number) or map(s => parseInt(s, 10)).",
+  "tags": [
+   "callbacks",
+   "type-coercion"
+  ],
+  "difficulty": 2,
+  "code": "console.log(\n  ['10', '10', '10'].map(parseInt).join()\n);",
+  "lang": "js",
+  "verify": {
+   "lang": "js",
+   "expect": "10,NaN,2"
+  }
+ },
+ {
+  "id": "git-pickaxe-search",
+  "type": "quiz",
+  "topic": "git",
+  "title": "A line with API_KEY was added to the code a few months ago and removed later. You want the commit that changed how often this text appears. What do you run?",
+  "options": [
+   "git log -S API_KEY",
+   "git blame API_KEY",
+   "git status API_KEY",
+   "git diff --stat"
+  ],
+  "answer": 0,
+  "explain": "git log -S<text> (the pickaxe) lists the commits where the number of occurrences of the text changed, so it finds the commit that added or removed it. git blame only shows the lines that exist now. Add -p to see the diffs.",
+  "tags": [
+   "git-history",
+   "debugging"
+  ],
+  "difficulty": 2
+ },
+ {
+  "id": "sf-prod-twig-cache",
+  "type": "quiz",
+  "topic": "symfony",
+  "title": "Symfony in prod. You edit templates/home.html.twig on the server. The site shows the old page. Why?",
+  "options": [
+   "Twig compiles templates to a cache. In prod it does not check for changes, so you clear the cache",
+   "The browser cache is the only reason",
+   "Symfony needs a restart of PHP for every edit",
+   "Twig templates cannot be edited after deploy"
+  ],
+  "answer": 0,
+  "explain": "In debug mode Twig sets auto_reload to true and rebuilds changed templates. In prod it is off for speed. Run bin/console cache:clear --env=prod (and warm up) after every deploy. A normal deploy does this for you, so do not edit files on the server.",
+  "tags": [
+   "twig",
+   "cache",
+   "symfony-prod"
+  ],
+  "difficulty": 2
+ }
+]

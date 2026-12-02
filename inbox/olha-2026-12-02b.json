@@ -1,0 +1,27 @@
+[
+ {
+  "id": "js-math-max-empty",
+  "type": "quiz",
+  "topic": "js",
+  "title": "What does Node print?",
+  "options": [
+   "0 0 0 NaN",
+   "-Infinity Infinity 0 NaN",
+   "undefined undefined 0 2",
+   "-Infinity Infinity 0 2"
+  ],
+  "answer": 1,
+  "explain": "Math.max() with no arguments is -Infinity, the starting value of the search. Math.min() is Infinity. Math.max([]) converts [] to 0. An array with two items converts to the string '1,2', which is NaN. Use Math.max(...arr) to pass the items.",
+  "tags": [
+   "type-coercion",
+   "edge-cases"
+  ],
+  "difficulty": 2,
+  "code": "console.log(\n  Math.max(), Math.min(),\n  Math.max([]), Math.max([1, 2])\n);",
+  "lang": "js",
+  "verify": {
+   "lang": "js",
+   "expect": "-Infinity Infinity 0 NaN"
+  }
+ }
+]

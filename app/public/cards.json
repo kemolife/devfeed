@@ -9886,5 +9886,241 @@
     "title": "Writing a UART driver: 5 steps",
     "topic": "embedded",
     "type": "concept"
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "The compiler reads one .c file at a time. A normal function can be called from any other file, and only the linker sees that. A static function is visible in this file only, so the compiler can prove that nobody calls it. Rule: helpers used in one file should be static.",
+    "from": "STM32 driver · UART skeleton warnings",
+    "id": "mine-static-unused-warning",
+    "options": [
+      "Only static functions can be unused",
+      "static gives internal linkage: the compiler sees every possible caller in this file",
+      "static functions are always inlined",
+      "The linker prints this warning, not the compiler"
+    ],
+    "origin": "mine",
+    "tags": [
+      "linker",
+      "tooling"
+    ],
+    "title": "Warning 'defined but not used' appears only for static functions. Why?",
+    "topic": "c",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    long mv = 3300 - 2000;\n    long ohm = 40000;\n    printf(\"%ld nA\\n\", mv * 1000000L / ohm);\n}",
+    "difficulty": 2,
+    "explain": "Open-drain only pulls the pin to GND. HIGH comes from the weak internal pull-up. I = (3.3 − 2) / 40 kΩ = 32.5 µA. Use push-pull when the pin must drive a LED.",
+    "from": "STM32 driver · LD2 on PA5",
+    "id": "mine-od-led-pullup",
+    "lang": "c",
+    "options": [
+      "About 0.03 mA: the LED is almost dark",
+      "About 3 mA",
+      "About 10 mA",
+      "0 mA, open-drain cannot be HIGH"
+    ],
+    "origin": "mine",
+    "tags": [
+      "gpio",
+      "ohms-law",
+      "pull-up"
+    ],
+    "title": "PA6 is open-drain with the internal pull-up (about 40 kΩ). A red LED (Vf = 2 V) is on the pin. Current when the pin is HIGH?",
+    "topic": "electronics",
+    "type": "quiz",
+    "verify": {
+      "expect": "32500 nA",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "On STM32 the input data register samples the pin in output mode too. So you read the real level. If the pin is shorted to GND or overloaded, ODR = 1 but IDR = 0. That helps to find a bad wire. ODR only says what you asked for.",
+    "from": "STM32 driver · SFRs view, IDR 0x8028",
+    "id": "mine-idr-output-pin",
+    "options": [
+      "Always 0: IDR works only for input pins",
+      "The real level on the pin. It differs if something pulls the pin down",
+      "Always the same as ODR, it is a copy",
+      "IDR bit 5 is undefined in output mode"
+    ],
+    "origin": "mine",
+    "tags": [
+      "gpio",
+      "registers"
+    ],
+    "title": "PA5 is a push-pull output and ODR bit 5 = 1. What does IDR bit 5 show, and when can it differ from ODR?",
+    "topic": "embedded",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint32_t moder = 0xA8000400;\n    printf(\"%u\\n\", (moder >> (5 * 2)) & 3u);\n}",
+    "difficulty": 1,
+    "explain": "Each pin uses 2 bits in MODER. PA5 uses bits 11:10. 0x400 is bit 10, so the pair is 01 = output. The 0xA8000000 part is PA13, PA14, PA15 in alternate function (SWD). That is the reset value.",
+    "from": "STM32 driver · SFRs view, MODER",
+    "id": "mine-moder-decode",
+    "lang": "c",
+    "options": [
+      "Input (00)",
+      "General purpose output (01)",
+      "Alternate function (10)",
+      "Analog (11)"
+    ],
+    "origin": "mine",
+    "tags": [
+      "registers",
+      "bit-manipulation"
+    ],
+    "title": "MODER = 0xA8000400. What is the mode of PA5?",
+    "topic": "embedded",
+    "type": "quiz",
+    "verify": {
+      "expect": "1",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 1,
+    "difficulty": 1,
+    "explain": "Each .c file compiles fine alone. The linker then sees two symbols named main and stops. Keep exactly one app with main() in the build. In CubeIDE use Exclude from Build, or make one build configuration per app.",
+    "from": "STM32 driver · CubeIDE build apps",
+    "id": "mine-two-main-linker",
+    "options": [
+      "A compiler error in the second file",
+      "A linker error: multiple definition of `main'",
+      "A warning, the first main() wins",
+      "It builds and runs both apps"
+    ],
+    "origin": "mine",
+    "tags": [
+      "linker",
+      "tooling"
+    ],
+    "title": "Src/ has gpio_led.c and uart_tx.c. Both have main() and both are in the build. What do you get?",
+    "topic": "embedded",
+    "type": "quiz"
+  },
+  {
+    "bullets": [
+      "Buttons have no bounce in a simulator. A real button bounces for 1 to 10 ms.",
+      "There is no debugger: no breakpoint, no register view. On STM32 you see MODER, ODR and IDR.",
+      "Arduino API hides registers. On a Nucleo you write MODER and BSRR yourself.",
+      "Timing is ideal. A real board has noise, bad contacts and wrong wires.",
+      "Check with a plan: predict the register value first, then compare it with the SFRs view."
+    ],
+    "difficulty": 1,
+    "from": "Tinkercad → Nucleo · why move on",
+    "id": "concept-sim-vs-hardware",
+    "origin": "mine",
+    "tags": [
+      "debugging",
+      "registers"
+    ],
+    "title": "What Tinkercad hides, and real hardware shows",
+    "topic": "electronics",
+    "type": "concept"
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "TXE becomes 1 when the byte moves to the shift register. The last byte is still on the wire then. TC becomes 1 when the shift register is empty too. Switch the direction after TC, or you cut the last byte.",
+    "from": "STM32 driver · UART lesson (next)",
+    "id": "mine-uart-txe-vs-tc",
+    "options": [
+      "TXE: the data register is empty",
+      "TC: transmission complete",
+      "RXNE: a byte came in",
+      "BSY from the GPIO"
+    ],
+    "origin": "mine",
+    "tags": [
+      "peripheral-timing",
+      "registers"
+    ],
+    "title": "You write the last byte to USART DR and want to switch an RS-485 driver to receive. Which flag do you wait for?",
+    "topic": "embedded",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int a = 1;\n    printf(\"%d\\n\", !(a && a));\n}",
+    "difficulty": 1,
+    "explain": "NAND = NOT(A AND B). With A = B = 1 the AND is 1 and the output is 0. With A = B = 0 the output is 1. So a NAND with tied inputs is an inverter. Remember: the chip must straddle the centre gap on the breadboard.",
+    "from": "Tinkercad · 74HC00 NAND",
+    "id": "mine-nand-tied",
+    "lang": "c",
+    "options": [
+      "0: the gate works like a NOT",
+      "1",
+      "Floating",
+      "It depends on the supply"
+    ],
+    "origin": "mine",
+    "tags": [
+      "logic-levels",
+      "breadboard"
+    ],
+    "title": "74HC00: both inputs of one NAND gate are wired to the same signal A. A = 1. What is the output?",
+    "topic": "electronics",
+    "type": "quiz",
+    "verify": {
+      "expect": "0",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int vin_mv = 9000, vout_mv = 5000, i_ma = 100;\n    printf(\"%d mW\\n\", (vin_mv - vout_mv) * i_ma / 1000);\n}",
+    "difficulty": 2,
+    "explain": "A linear regulator burns (Vin − Vout) × I = 4 V × 0.1 A = 0.4 W. At 500 mA it would be 2 W, and the chip needs a heatsink. Higher Vin means more heat.",
+    "from": "Tinkercad · 7805 + caps",
+    "id": "mine-7805-heat",
+    "lang": "c",
+    "options": [
+      "400 mW",
+      "900 mW",
+      "500 mW",
+      "Almost nothing, it is efficient"
+    ],
+    "origin": "mine",
+    "tags": [
+      "ldo-power",
+      "power"
+    ],
+    "title": "7805 with 9 V in, 5 V out and 100 mA load. How much power turns into heat in the regulator?",
+    "topic": "electronics",
+    "type": "quiz",
+    "verify": {
+      "expect": "400 mW",
+      "lang": "c"
+    }
+  },
+  {
+    "bugLines": [
+      1,
+      3,
+      4
+    ],
+    "code": "gpioLed.Config.PinNumber   = 6;\ngpioLed.Config.Mode        = GPIO_MODE_OUT;\ngpioLed.Config.OPType      = GPIO_OP_TYPE_OD;\ngpioLed.Config.PuPdControl = GPIO_PIN_PU;\nGPIO_Init(&gpioLed);",
+    "difficulty": 1,
+    "explain": "The registers show PA6, but the LED is on PA5. Also open-drain gives HIGH only through a weak pull-up, about 0.03 mA. Use pin 5, push-pull and no pull. Then read MODER, OTYPER and ODR in SFRs to check.",
+    "fix": "gpioLed.Config.PinNumber   = 5;   // LD2 = PA5\ngpioLed.Config.Mode        = GPIO_MODE_OUT;\ngpioLed.Config.OPType      = GPIO_OP_TYPE_PP;\ngpioLed.Config.PuPdControl = GPIO_NOT_PUPD;\nGPIO_Init(&gpioLed);",
+    "from": "STM32 driver · gpio_led app",
+    "id": "bug-led-pa6-od-pullup",
+    "lang": "c",
+    "origin": "mine",
+    "tags": [
+      "gpio",
+      "registers",
+      "pull-up"
+    ],
+    "title": "LD2 is on PA5, but it never lights. Tap the bug.",
+    "topic": "embedded",
+    "type": "bug"
   }
 ]
