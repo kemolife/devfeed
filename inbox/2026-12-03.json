@@ -1,0 +1,231 @@
+[
+ {
+  "id": "mine-7805-heat",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "ldo-power",
+   "power"
+  ],
+  "difficulty": 1,
+  "title": "7805 on a 9 V battery, load takes 100 mA. How much power turns into heat in the regulator?",
+  "options": [
+   "0.4 W",
+   "0.9 W",
+   "0.5 W",
+   "0 W"
+  ],
+  "answer": 0,
+  "explain": "A linear regulator burns the voltage difference as heat: (9 V - 5 V) x 0.1 A = 0.4 W. The load gets 5 V x 0.1 A = 0.5 W. So 44% of the battery power is lost as heat.",
+  "origin": "mine",
+  "from": "Tinkercad · 7805 regulator"
+ },
+ {
+  "id": "mine-led-resistor-150",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "ohms-law",
+   "led"
+  ],
+  "difficulty": 1,
+  "title": "5 V supply, red LED drops 2 V, you want 20 mA. Which resistor value do you calculate?",
+  "options": [
+   "150 Ω",
+   "250 Ω",
+   "100 Ω",
+   "330 Ω"
+  ],
+  "answer": 0,
+  "explain": "The resistor gets what the LED does not use: 5 V - 2 V = 3 V. R = 3 V / 0.02 A = 150 Ω. A 330 Ω resistor is safe too, but the LED is dimmer (about 9 mA).",
+  "origin": "mine",
+  "from": "Tinkercad · LED + resistor"
+ },
+ {
+  "id": "mine-batteries-reversed",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "ohms-law",
+   "multimeter"
+  ],
+  "difficulty": 1,
+  "title": "Three 1.5 V AA cells in series. One cell is put in backwards. What does the multimeter show across all three?",
+  "options": [
+   "1.5 V",
+   "4.5 V",
+   "3 V",
+   "0 V"
+  ],
+  "answer": 0,
+  "explain": "Series voltages add with sign. 1.5 + 1.5 - 1.5 = 1.5 V. The reversed cell cancels one good cell. Always check the + and - of each cell.",
+  "origin": "mine",
+  "from": "Tinkercad · series batteries"
+ },
+ {
+  "id": "mine-ldr-divider-dark",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "ldr",
+   "voltage-divider",
+   "adc"
+  ],
+  "difficulty": 1,
+  "title": "5 V, LDR on top (about 100 kΩ in the dark), 10 kΩ to GND, output on A0 (10-bit ADC, 5 V reference). What does analogRead show in the dark?",
+  "options": [
+   "About 93",
+   "About 930",
+   "About 512",
+   "About 5"
+  ],
+  "answer": 0,
+  "explain": "Vout = 5 V x 10k / (100k + 10k) = 0.45 V. ADC = 0.45 / 5 x 1023 = about 93. In bright light the LDR drops to about 1 kΩ and the value rises to about 930.",
+  "origin": "mine",
+  "from": "Tinkercad lesson 5 · LDR"
+ },
+ {
+  "id": "mine-moder-clear-first",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "registers",
+   "bit-manipulation"
+  ],
+  "difficulty": 2,
+  "title": "Pin 5 mode bits are 11 (analog, the reset value). You want 01 (output). What does this print (a = only OR, b = clear then OR)?",
+  "options": [
+   "1 1",
+   "3 1",
+   "3 3",
+   "0 1"
+  ],
+  "answer": 1,
+  "explain": "OR can only set bits. 11 | 01 is still 11, so the pin stays analog. First clear the 2-bit field with & ~(0x3 << 10), then set the new value. Your GPIO_Init must do clear, then set.",
+  "origin": "mine",
+  "from": "STM32 driver · GPIO_Init",
+  "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint32_t a = 0x3u << 10;\n    uint32_t b = a;\n    a |= 1u << 10;\n    b &= ~(0x3u << 10);\n    b |= 1u << 10;\n    printf(\"%u %u\\n\", (a >> 10) & 3, (b >> 10) & 3);\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "3 1"
+  }
+ },
+ {
+  "id": "mine-servo-icr1-top",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "pwm",
+   "timers"
+  ],
+  "difficulty": 2,
+  "title": "Servo needs 50 Hz. Timer1 runs at 16 MHz with prescaler 8, mode with TOP in ICR1. What does this print, and is it the right ICR1 value?",
+  "options": [
+   "39999",
+   "40000",
+   "20000",
+   "2499"
+  ],
+  "answer": 0,
+  "explain": "One tick = 8 / 16 MHz = 0.5 µs. 20 ms = 40000 ticks. The counter counts 0..TOP, so TOP = 39999. It fits in 16 bits (max 65535). Then 1.5 ms = 3000 ticks for OCR1A.",
+  "origin": "mine",
+  "from": "Next step · servo (lesson 7)",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    long f_cpu = 16000000L;\n    long prescaler = 8;\n    long hz = 50;\n    long top = f_cpu / prescaler / hz - 1;\n    printf(\"%ld\\n\", top);\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "39999"
+  }
+ },
+ {
+  "id": "mine-boot-align4",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "boot",
+   "linker"
+  ],
+  "difficulty": 2,
+  "title": "Your startup code copies .data in 32-bit words and the linker script has ALIGN(4) at the end of .data. Why?",
+  "options": [
+   "So the word loop does not read or write past the end of .data",
+   "So .data starts at address 0",
+   "To make the vector table smaller",
+   "To clear .bss faster"
+  ],
+  "answer": 0,
+  "explain": "A word loop moves 4 bytes per step. If the section size is not a multiple of 4, the last step can touch up to 3 bytes outside the section. ALIGN(4) pads the end so the loop stops exactly.",
+  "origin": "mine",
+  "from": "bare metal · boot to main()"
+ },
+ {
+  "id": "mine-isr-flag-volatile",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "isr",
+   "volatile"
+  ],
+  "difficulty": 2,
+  "title": "A button ISR sets bool pressed = true. In main you write while (!pressed) {}. Built with -O2, the loop never ends. Why?",
+  "options": [
+   "pressed is not volatile, so the compiler reads it once",
+   "The ISR cannot write to bool",
+   "-O2 disables interrupts",
+   "The loop is too fast for the ISR"
+  ],
+  "answer": 0,
+  "explain": "The compiler sees no code in the loop that changes pressed, so it may keep the value in a register. Use volatile so every read goes to memory. For more than one flag, you also need atomic access.",
+  "origin": "mine",
+  "from": "Next step · interrupts"
+ },
+ {
+  "id": "mine-adc-mv-int-division",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "integer-division",
+   "fixed-point"
+  ],
+  "difficulty": 2,
+  "title": "ADC reading 512 on a 5 V reference. Two ways to get millivolts. What does this print?",
+  "options": [
+   "2502 2048",
+   "2048 2502",
+   "2502 2502",
+   "2560 2560"
+  ],
+  "answer": 0,
+  "explain": "512 * 5000 / 1023 multiplies first: 2560000 / 1023 = 2502. In reading * (5000 / 1023), the division 5000 / 1023 is 4 in integer math, so the result is 2048. Multiply first, divide last, and use a 32-bit type.",
+  "origin": "mine",
+  "from": "Tinkercad lesson 6 · TMP36",
+  "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    int32_t reading = 512;\n    int32_t a = reading * 5000 / 1023;\n    int32_t b = reading * (5000 / 1023);\n    printf(\"%d %d\\n\", (int)a, (int)b);\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "2502 2048"
+  }
+ },
+ {
+  "id": "mine-bug-switch-fallthrough",
+  "type": "bug",
+  "topic": "c",
+  "tags": [
+   "switch-fallthrough",
+   "state-machine"
+  ],
+  "difficulty": 2,
+  "lang": "c",
+  "origin": "mine",
+  "from": "Next step · state machines",
+  "title": "State is IDLE and no button is pressed, but the LED turns on. Tap the bug.",
+  "code": "switch (state) {\n  case IDLE:\n    if (pressed)\n      state = RUN;\n  case RUN:\n    led_on();\n    break;\n  case STOP:\n    led_off();\n    break;\n}",
+  "bugLines": [
+   4,
+   5
+  ],
+  "explain": "IDLE has no break, so the code falls through into case RUN and runs led_on(). This is the switch-fallthrough pattern. Every case needs a break (or a comment and a compiler flag like -Wimplicit-fallthrough if you mean it).",
+  "fix": "switch (state) {\n  case IDLE:\n    if (pressed)\n      state = RUN;\n    break;\n  case RUN:\n    led_on();\n    break;\n  case STOP:\n    led_off();\n    break;\n}"
+ }
+]

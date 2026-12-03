@@ -1,0 +1,171 @@
+[
+ {
+  "id": "fp-basename-twice",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "path-traversal",
+   "security"
+  ],
+  "difficulty": 1,
+  "title": "Senior asks: basename() is called in FileController::getFileName() and again in FileService::getPath(). Why twice?",
+  "options": [
+   "Each layer protects itself, so the service stays safe if another caller uses it",
+   "It is a mistake, the second call does nothing",
+   "The controller needs it for the HTTP status",
+   "basename() is cheap, so PHP requires two calls"
+  ],
+  "answer": 0,
+  "explain": "The service must not trust its caller. If a CLI command or a test calls FileService later, the controller check is not there. Two cheap checks in two layers is defense in depth. Better still: one FileName value object that cannot hold a path."
+ },
+ {
+  "id": "fp-no-dev-deploy",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "composer",
+   "tooling"
+  ],
+  "difficulty": 1,
+  "title": "Senior asks: on the server you run composer install --no-dev. PHPUnit is in require-dev. What happens to your API?",
+  "options": [
+   "It still runs. Only the tests are missing on the server",
+   "It breaks, because autoload needs PHPUnit",
+   "Composer refuses to install",
+   "The API runs but is much slower"
+  ],
+  "answer": 0,
+  "explain": "require-dev packages are for development only. The API needs http-foundation, which is in require, so it runs. The server gets a smaller vendor/ and fewer attack surfaces. Run the tests in CI, before the deploy."
+ },
+ {
+  "id": "fp-improve-first",
+  "type": "concept",
+  "topic": "project",
+  "tags": [
+   "architecture",
+   "review-checklist"
+  ],
+  "difficulty": 2,
+  "title": "file_processing: what do you improve first?",
+  "bullets": [
+   "1. Tests for upload and FileNameResolver. Today they have none, and they handle files and races.",
+   "2. Auth on write, upload and delete. Today anyone who reaches the API can delete files.",
+   "3. One FileName value object instead of strings and basename() in three places.",
+   "4. Real routes (DELETE /files/{name}) instead of ?action=. Then the HTTP method carries the meaning.",
+   "Say why in this order: risk first, then clean code, then style."
+  ]
+ },
+ {
+  "id": "fp-storage-s3",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "architecture",
+   "filesystem"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: we want to store files in S3, not in storage/. What is the main problem in your code?",
+  "options": [
+   "FileService and the FileActions use local file functions (scandir, fopen 'x', LOCK_EX, move_uploaded_file)",
+   "The jQuery front would need a new library",
+   "http-foundation does not support S3",
+   "PHP 8.4 cannot talk to S3"
+  ],
+  "answer": 0,
+  "explain": "The code thinks in local paths. S3 has no scandir, no 'x' mode and no file lock. You need a Storage interface (list, read, write, delete) with a local and an S3 adapter, and FileService depends only on the interface."
+ },
+ {
+  "id": "php-int-overflow-float",
+  "type": "quiz",
+  "topic": "php",
+  "tags": [
+   "data-types",
+   "integer-overflow"
+  ],
+  "difficulty": 1,
+  "title": "PHP 8 on a 64-bit system. What does this print?",
+  "options": [
+   "bool(true)",
+   "bool(false)",
+   "int(-9223372036854775808)",
+   "It throws an error"
+  ],
+  "answer": 0,
+  "explain": "PHP does not wrap integers like C. When an int is too big, the result becomes a float. So PHP_INT_MAX + 1 is a float. Money in floats loses precision: use integers (cents) or a decimal library.",
+  "code": "var_dump(is_float(PHP_INT_MAX + 1));",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "bool(true)"
+  }
+ },
+ {
+  "id": "js-float-sum",
+  "type": "quiz",
+  "topic": "js",
+  "tags": [
+   "float-precision",
+   "type-coercion"
+  ],
+  "difficulty": 1,
+  "title": "What does Node print?",
+  "options": [
+   "false 0.30000000000000004",
+   "true 0.3",
+   "true 0.30000000000000004",
+   "false 0.3"
+  ],
+  "answer": 0,
+  "explain": "JavaScript numbers are binary floating point. 0.1 and 0.2 cannot be stored exactly, so the sum is a little more than 0.3. Never compare floats with ===. Compare with a small tolerance, or use integers for money.",
+  "code": "console.log(0.1 + 0.2 === 0.3, 0.1 + 0.2);",
+  "lang": "js",
+  "verify": {
+   "lang": "js",
+   "expect": "false 0.30000000000000004"
+  }
+ },
+ {
+  "id": "git-stash-untracked",
+  "type": "quiz",
+  "topic": "git",
+  "tags": [
+   "git-basics",
+   "git-history"
+  ],
+  "difficulty": 1,
+  "title": "You created a new file notes.php (not added) and changed app.php. You run git stash. What happens?",
+  "options": [
+   "app.php is stashed. notes.php stays in the folder",
+   "Both files are stashed",
+   "Neither file is stashed",
+   "Git asks which files to stash"
+  ],
+  "answer": 0,
+  "explain": "By default git stash saves only tracked files. New, untracked files stay. Use git stash -u to include them. Check git status after a stash to be sure the work is really saved."
+ },
+ {
+  "id": "oop-private-promoted",
+  "type": "quiz",
+  "topic": "oop",
+  "tags": [
+   "visibility",
+   "constructors"
+  ],
+  "difficulty": 1,
+  "title": "PHP 8. What does this print?",
+  "options": [
+   "Cannot access private property User::$name",
+   "Ann",
+   "Undefined property: User::$name",
+   "Nothing"
+  ],
+  "answer": 0,
+  "explain": "Constructor promotion with private makes a private property. Reading it from outside throws an Error. Use a getter, or declare it public readonly if the value is safe to read and must not change.",
+  "code": "class User {\n    public function __construct(\n        private string $name\n    ) {}\n}\n$u = new User('Ann');\ntry {\n    echo $u->name;\n} catch (Error $e) {\n    echo $e->getMessage();\n}",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "Cannot access private property User::$name"
+  }
+ }
+]
