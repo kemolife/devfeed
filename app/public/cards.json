@@ -10303,5 +10303,257 @@
     "title": "State is IDLE and no button is pressed, but the LED turns on. Tap the bug.",
     "topic": "c",
     "type": "bug"
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    long r_ohm = 10000;\n    long c_nf = 100;\n    long tau_us = r_ohm * c_nf / 1000;\n    printf(\"%ld\\n\", tau_us);\n}",
+    "difficulty": 2,
+    "explain": "tau = R x C = 10 000 Ω x 100 nF = 1 ms = 1000 µs. Ω x nF gives ns, so divide by 1000 for µs. The capacitor reaches about 63% in 1 tau and about 99% in 5 tau (5 ms). Bounce of a few ms is smoothed out.",
+    "from": "Tinkercad lesson 3 · debounce",
+    "id": "mine-rc-tau-us",
+    "lang": "c",
+    "options": [
+      "1000",
+      "1",
+      "1000000",
+      "100"
+    ],
+    "origin": "mine",
+    "tags": [
+      "rc-filter",
+      "debounce"
+    ],
+    "title": "Button debounce with RC: R = 10 kΩ, C = 100 nF. Time constant in µs? What does this print?",
+    "topic": "electronics",
+    "type": "quiz",
+    "verify": {
+      "expect": "1000",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    long mv = 5000;\n    long r_ohm = 10000;\n    long ua = mv * 1000 / r_ohm;\n    printf(\"%ld\\n\", ua);\n}",
+    "difficulty": 1,
+    "explain": "I = V / R = 5 V / 10 kΩ = 0.5 mA = 500 µA. That is why pull-ups are large: a small current wastes battery while the button is pressed. Too large (1 MΩ) makes the pin sensitive to noise.",
+    "from": "Tinkercad lesson 3 · button",
+    "id": "mine-pullup-current",
+    "lang": "c",
+    "options": [
+      "500",
+      "5000",
+      "50",
+      "5"
+    ],
+    "origin": "mine",
+    "tags": [
+      "pull-up",
+      "ohms-law"
+    ],
+    "title": "Button with a 10 kΩ pull-up to 5 V. You hold the button down (pin goes to GND). Current in µA? What does this print?",
+    "topic": "electronics",
+    "type": "quiz",
+    "verify": {
+      "expect": "500",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    int a = 255 / 100 * 30;\n    int b = 255 * 30 / 100;\n    printf(\"%d %d\\n\", a, b);\n}",
+    "difficulty": 2,
+    "explain": "Integer division cuts the fraction at once. 255 / 100 = 2, then 2 x 30 = 60 (that is only 23%). Multiply first: 255 x 30 = 7650, then / 100 = 76 (29.8%). Multiply first, divide last. Check that it does not overflow.",
+    "from": "Tinkercad lesson 4 · PWM",
+    "id": "mine-duty-percent-order",
+    "lang": "c",
+    "options": [
+      "60 76",
+      "76 76",
+      "60 60",
+      "76 60"
+    ],
+    "origin": "mine",
+    "tags": [
+      "integer-division",
+      "pwm"
+    ],
+    "title": "You want 30% duty with analogWrite (0–255). Two ways to write it. What does this print?",
+    "topic": "embedded",
+    "type": "quiz",
+    "verify": {
+      "expect": "60 76",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    long raw = 512;\n    long r_fixed = 10000;\n    long r_ldr = r_fixed * (1023 - raw) / raw;\n    printf(\"%ld\\n\", r_ldr);\n}",
+    "difficulty": 3,
+    "explain": "The fixed resistor is at the bottom, so raw / 1023 = Rf / (Rldr + Rf). Solve: Rldr = Rf x (1023 - raw) / raw = 10000 x 511 / 512 = 9980. About 10 kΩ, as expected for half the range. Multiply first, then divide.",
+    "from": "Tinkercad lesson 5 · LDR",
+    "id": "mine-ldr-resistance-from-adc",
+    "lang": "c",
+    "options": [
+      "9980",
+      "10000",
+      "5110",
+      "10020"
+    ],
+    "origin": "mine",
+    "tags": [
+      "ldr",
+      "adc"
+    ],
+    "title": "5 V → LDR → A0 → 10 kΩ → GND. 10-bit ADC reads 512. LDR resistance in Ω (integer)? What does this print?",
+    "topic": "electronics",
+    "type": "quiz",
+    "verify": {
+      "expect": "9980",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint16_t sum = 0;\n    for (int i = 0; i < 128; i++) {\n        sum += 1023;\n    }\n    printf(\"%u\\n\", sum);\n}",
+    "difficulty": 2,
+    "explain": "128 x 1023 = 130 944. That is more than 65 535, so a uint16_t wraps: 130 944 - 65 536 = 65 408. 64 samples still fit (65 472). Use uint32_t for the sum, then divide.",
+    "from": "Tinkercad lesson 6 · ADC",
+    "id": "mine-adc-avg-overflow",
+    "lang": "c",
+    "options": [
+      "65408",
+      "130944",
+      "1023",
+      "0"
+    ],
+    "origin": "mine",
+    "tags": [
+      "integer-overflow",
+      "adc"
+    ],
+    "title": "Averaging 128 ADC samples, all 1023, with a 16-bit sum. What does this print?",
+    "topic": "c",
+    "type": "quiz",
+    "verify": {
+      "expect": "65408",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint8_t port = 0x28;\n    port &= ~(1 << 3);\n    printf(\"%d\\n\", port);\n}",
+    "difficulty": 1,
+    "explain": "0x28 = 0b00101000. Bit 3 (value 8) is set. ~(1 << 3) is all ones except bit 3, so &= clears only that bit: 0b00100000 = 32. Use |= (1 << n) to set, &= ~(1 << n) to clear, ^= (1 << n) to toggle.",
+    "from": "STM32 driver · GPIO registers",
+    "id": "mine-clear-pin-bit",
+    "lang": "c",
+    "options": [
+      "32",
+      "0",
+      "40",
+      "215"
+    ],
+    "origin": "mine",
+    "tags": [
+      "registers",
+      "bit-manipulation"
+    ],
+    "title": "Clear only pin 3 in a port value. What does this print?",
+    "topic": "c",
+    "type": "quiz",
+    "verify": {
+      "expect": "32",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    unsigned int pos = 3;\n    int target = -5;\n    if (pos > target) {\n        printf(\"move up\\n\");\n    } else {\n        printf(\"move down\\n\");\n    }\n}",
+    "difficulty": 2,
+    "explain": "In a comparison, the signed int is converted to unsigned. -5 becomes a huge number, so 3 > huge is false and it prints move down. The result is well defined, but surprising. Use signed types for positions, or compile with -Wsign-compare.",
+    "from": "Tinkercad lesson 7 · servo",
+    "id": "mine-servo-pos-compare",
+    "lang": "c",
+    "options": [
+      "move down",
+      "move up",
+      "Compile error",
+      "Undefined behavior"
+    ],
+    "origin": "mine",
+    "tags": [
+      "signed-unsigned",
+      "comparison"
+    ],
+    "title": "Servo code on 16/32-bit ints. pos is unsigned, target is -5. What does this print?",
+    "topic": "c",
+    "type": "quiz",
+    "verify": {
+      "expect": "move down",
+      "lang": "c"
+    }
+  },
+  {
+    "bullets": [
+      "1. Keep it short. Set a flag or count, and do the work in loop().",
+      "2. Shared variables are volatile. A 16-bit one is not atomic on 8-bit AVR: read it with interrupts off.",
+      "3. No delay(), no Serial.print(). millis() does not advance inside an ISR.",
+      "4. Buttons bounce: ignore a new edge for 20-50 ms (compare millis() with a saved time).",
+      "5. Clear your flag after you copy the data, not before. Otherwise you lose a fast second event."
+    ],
+    "difficulty": 2,
+    "from": "Tinkercad · interrupts (next lesson)",
+    "id": "mine-concept-isr-uno",
+    "origin": "mine",
+    "tags": [
+      "isr",
+      "volatile",
+      "atomicity"
+    ],
+    "title": "Your first ISR on the Uno: 5 rules",
+    "topic": "embedded",
+    "type": "concept"
+  },
+  {
+    "bugLines": [
+      5
+    ],
+    "code": "enum { IDLE, RUN } state = RUN;\nunsigned long t0;\n\nvoid step(void) {\n    t0 = millis();\n    if (state == RUN && millis() - t0 > 2000) {\n        state = IDLE;\n    }\n}",
+    "difficulty": 2,
+    "explain": "t0 is overwritten on every call, so millis() - t0 is always about 0. Save the start time once, when you enter the state. Compare with millis() - t0, as before, so the millis() wrap is safe.",
+    "fix": "void enter_run(void) {\n    state = RUN;\n    t0 = millis();\n}\n\nvoid step(void) {\n    if (state == RUN && millis() - t0 > 2000) {\n        state = IDLE;\n    }\n}",
+    "from": "Tinkercad · state machine",
+    "id": "mine-bug-state-timeout",
+    "lang": "c",
+    "origin": "mine",
+    "tags": [
+      "state-machine",
+      "millis"
+    ],
+    "title": "The RUN state never times out after 2 seconds. Tap the bug.",
+    "topic": "c",
+    "type": "bug"
+  },
+  {
+    "diff": "-static uint32_t last_ms;\n+static uint16_t last_ms;\n \n void tick(uint32_t now) {\n     if (now - last_ms >= 1000) {\n         last_ms = now;\n         toggle_led();\n     }\n }",
+    "difficulty": 2,
+    "explain": "now is 32-bit, so last_ms = now cuts the high bits. After 65 s, now - last_ms is huge and the LED toggles on every call. Keep the timestamp the same width as millis(), or use the same 16-bit type for both and cast now.",
+    "fix": "static uint32_t last_ms;\n\nvoid tick(uint32_t now) {\n    if (now - last_ms >= 1000) {\n        last_ms = now;\n        toggle_led();\n    }\n}",
+    "from": "Tinkercad lesson 1 · millis",
+    "id": "mine-pr-u16-timestamp",
+    "lang": "c",
+    "origin": "mine",
+    "pr": {
+      "author": "sam",
+      "body": "last_ms only holds a timestamp, 16 bits are enough. Saves RAM.",
+      "title": "Save 2 bytes of RAM: use uint16_t for last_ms",
+      "verdict": "changes"
+    },
+    "tags": [
+      "integer-truncation",
+      "millis"
+    ],
+    "topic": "c",
+    "type": "pr"
   }
 ]

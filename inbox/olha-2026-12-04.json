@@ -1,0 +1,171 @@
+[
+ {
+  "id": "fp-display-errors-json",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "php-ini",
+   "json"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: on a server display_errors is On. A PHP warning happens inside an endpoint. What does the jQuery client get?",
+  "options": [
+   "Warning text printed before the JSON, so the JSON is broken and parsing fails",
+   "The JSON only. Warnings go to the log",
+   "A clean 500 JSON error from your catch (Throwable)",
+   "Nothing, PHP stops the request"
+  ],
+  "answer": 0,
+  "explain": "A warning is not an exception, so catch (Throwable) does not see it. With display_errors On, PHP prints the text into the response body, in front of the JSON. The client cannot parse it. On a server set display_errors=0 and log_errors=1, so warnings go to the log."
+ },
+ {
+  "id": "fp-autoload-optimize",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "composer",
+   "performance"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: on deploy you run composer install --no-dev --optimize-autoloader. What does the last flag change?",
+  "options": [
+   "It builds a classmap, so PHP does not search the PSR-4 folders for each class",
+   "It deletes the tests folder",
+   "It minifies the PHP files",
+   "It installs the packages in parallel"
+  ],
+  "answer": 0,
+  "explain": "With plain PSR-4, Composer checks the file system to find each class. The flag writes a class map once at deploy time, and class loading becomes one array lookup. In production the files do not change, so this is safe and faster."
+ },
+ {
+  "id": "fp-etag-304",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "http",
+   "caching"
+  ],
+  "difficulty": 3,
+  "title": "Senior asks: the file list rarely changes, but the page asks for it often. How can the API save bandwidth?",
+  "options": [
+   "Send an ETag. If the client sends it back in If-None-Match and nothing changed, answer 304 with no body",
+   "Always answer 204",
+   "Send the list as a download",
+   "Add ?v=random to the URL so the browser caches it"
+  ],
+  "answer": 0,
+  "explain": "An ETag is a fingerprint of the response (for example a hash of the file names and times). The browser sends it back in If-None-Match. If it matches, you reply 304 Not Modified with an empty body. Cheap to send, and the data stays fresh."
+ },
+ {
+  "id": "fp-ci-pipeline",
+  "type": "concept",
+  "topic": "project",
+  "tags": [
+   "tooling",
+   "review-checklist"
+  ],
+  "difficulty": 2,
+  "title": "file_processing: a small CI pipeline before every merge",
+  "bullets": [
+   "1. composer validate --strict: composer.json and composer.lock agree.",
+   "2. composer audit: no known security problems in packages.",
+   "3. composer test: PHPUnit runs on a clean checkout, with PHP 8.4.",
+   "4. A static analyser (PHPStan, level 6): it finds untyped arrays and null mistakes before they run.",
+   "Run it on every pull request. A red build means no merge."
+  ]
+ },
+ {
+  "id": "js-object-freeze-shallow",
+  "type": "quiz",
+  "topic": "js",
+  "tags": [
+   "shallow-copy",
+   "objects"
+  ],
+  "difficulty": 2,
+  "title": "Node, normal script (no strict mode). What does this print?",
+  "lang": "js",
+  "code": "const cfg = Object.freeze({\n  port: 80,\n  tags: ['a'],\n});\ncfg.port = 90;\ncfg.tags.push('b');\nconsole.log(cfg.port, cfg.tags.length);",
+  "options": [
+   "80 2",
+   "90 2",
+   "80 1",
+   "It throws a TypeError"
+  ],
+  "answer": 0,
+  "explain": "Object.freeze is shallow. cfg.port = 90 is ignored without an error (in strict mode it throws). The tags array inside is not frozen, so push works and the length is 2. For nested data freeze each level, or use a deep freeze helper.",
+  "verify": {
+   "lang": "js",
+   "expect": "80 2"
+  }
+ },
+ {
+  "id": "php-numeric-string-math",
+  "type": "quiz",
+  "topic": "php",
+  "tags": [
+   "type-juggling",
+   "operator-precedence"
+  ],
+  "difficulty": 2,
+  "title": "PHP 8. What does this print?",
+  "lang": "php",
+  "code": "var_dump(\"10\" + \"5.5\");\nvar_dump(\"3\" * \"4\");\nvar_dump(7 / 2);\nvar_dump(\"5\" . \"5\" + 1);",
+  "options": [
+   "float(15.5) int(12) float(3.5) string(2) \"56\"",
+   "float(15.5) int(12) int(3) int(56)",
+   "string(4) \"105.5\" int(12) float(3.5) int(56)",
+   "float(15.5) float(12) float(3.5) string(2) \"56\""
+  ],
+  "answer": 0,
+  "explain": "Numeric strings become numbers in math: \"10\" + \"5.5\" is float(15.5), \"3\" * \"4\" is int(12). The / operator gives a float when it does not divide evenly. Since PHP 8, + binds stronger than the dot: \"5\" . (\"5\" + 1) is the string \"56\".",
+  "verify": {
+   "lang": "php",
+   "expect": "float(15.5)\nint(12)\nfloat(3.5)\nstring(2) \"56\""
+  }
+ },
+ {
+  "id": "oop-magic-get-typo",
+  "type": "quiz",
+  "topic": "oop",
+  "tags": [
+   "magic-methods",
+   "null-check"
+  ],
+  "difficulty": 2,
+  "title": "A class with __get. What does this print?",
+  "lang": "php",
+  "code": "class User {\n    private array $data = ['name' => 'Ola'];\n    public function __get($k) {\n        return $this->data[$k] ?? null;\n    }\n}\n$u = new User();\nvar_dump($u->name);\nvar_dump($u->nmae);",
+  "options": [
+   "string(3) \"Ola\" then NULL",
+   "string(3) \"Ola\" then an error",
+   "NULL then NULL",
+   "An error on the first line"
+  ],
+  "answer": 0,
+  "explain": "__get runs for properties that cannot be reached. $u->name is not a real property, so __get returns 'Ola'. The typo nmae also goes to __get and returns null, with no warning. Magic methods hide typos. Prefer real typed properties or getters.",
+  "verify": {
+   "lang": "php",
+   "expect": "string(3) \"Ola\"\nNULL"
+  }
+ },
+ {
+  "id": "sf-map-request-payload",
+  "type": "quiz",
+  "topic": "symfony",
+  "tags": [
+   "validation",
+   "request-input"
+  ],
+  "difficulty": 2,
+  "title": "Symfony 7: create(#[MapRequestPayload] CreateUserDto $dto). The DTO has #[Assert\\NotBlank] on email, and the JSON has no email. What happens?",
+  "options": [
+   "Symfony returns 422 with the errors, and the controller body does not run",
+   "The controller runs with email = null",
+   "A 500 error, because the DTO is incomplete",
+   "The controller runs and you must call the validator yourself"
+  ],
+  "answer": 0,
+  "explain": "MapRequestPayload deserializes the body into the DTO and runs the validator before your action. If it fails, Symfony throws an HTTP 422 with the violations, and your code is never called. Less code, and no unvalidated input. Keep the rules in the DTO."
+ }
+]
