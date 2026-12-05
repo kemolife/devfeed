@@ -1,0 +1,244 @@
+[
+ {
+  "id": "mine-s1-ipr-addr",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "registers",
+   "bit-manipulation"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "STM32 driver · NVIC",
+  "title": "NVIC priority registers: IRQ 38 (USART2). IPRn base is 0xE000E400, 4 bytes each. What does this print?",
+  "lang": "c",
+  "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint32_t irq = 38;\n    uint32_t n = irq / 4U;\n    uint32_t sh = (irq % 4U) * 8U;\n    uint32_t a = 0xE000E400U + 4U * n;\n    printf(\"IPR%u sh %u 0x%X\\n\", n, sh, a);\n}",
+  "options": [
+   "IPR9 sh 16 0xE000E424",
+   "IPR9 sh 8 0xE000E424",
+   "IPR10 sh 16 0xE000E428",
+   "IPR9 sh 2 0xE000E424"
+  ],
+  "answer": 0,
+  "explain": "Each IPRn register has four 8-bit fields, one per IRQ. Index = irq / 4 = 9. Field = irq % 4 = 2, so the shift is 2 * 8 = 16. Address = 0xE000E400 + 4 * 9 = 0xE000E424. Use the same 5 steps for any register.",
+  "verify": {
+   "lang": "c",
+   "expect": "IPR9 sh 16 0xE000E424"
+  }
+ },
+ {
+  "id": "mine-s1-prio-nibble",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "registers",
+   "bit-manipulation"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "STM32 driver · NVIC",
+  "title": "STM32F4 implements only 4 priority bits (the top ones). NVIC_SetPriority(38, 5) on a cleared IPR9. What does this print?",
+  "lang": "c",
+  "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint32_t ipr = 0;\n    uint32_t irq = 38, prio = 5;\n    uint32_t sh = (irq % 4U) * 8U;\n    ipr |= (prio << 4) << sh;\n    printf(\"%08X\\n\", ipr);\n}",
+  "options": [
+   "00050000",
+   "00500000",
+   "05000000",
+   "00000005"
+  ],
+  "answer": 1,
+  "explain": "Only bits [7:4] of each 8-bit field are implemented, so the value goes up by 4 bits: 5 << 4 = 0x50. IRQ 38 is field 2 (bits 23:16), so 0x50 << 16 = 0x00500000. Predict the hex first, then check it in the debugger SFR view.",
+  "verify": {
+   "lang": "c",
+   "expect": "00500000"
+  }
+ },
+ {
+  "id": "mine-s1-prio-16-wrap",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "truncation",
+   "registers"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "STM32 driver · NVIC",
+  "title": "You wanted priority 16 (a low one). What does the driver write into the 8-bit field?",
+  "lang": "c",
+  "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint8_t priority = 16;\n    uint32_t v = (uint32_t)(priority << 4) & 0xFFU;\n    printf(\"%u\\n\", v);\n}",
+  "options": [
+   "16",
+   "256",
+   "0",
+   "It does not compile"
+  ],
+  "answer": 2,
+  "explain": "16 << 4 = 256 = 0x100. The mask 0xFF keeps only the low 8 bits, so the result is 0. Priority 0 is the HIGHEST priority. With 4 bits the valid range is 0..15. Check the range, or the driver fails silently the wrong way.",
+  "verify": {
+   "lang": "c",
+   "expect": "0"
+  }
+ },
+ {
+  "id": "mine-s1-bug-nvic-range",
+  "type": "bug",
+  "topic": "embedded",
+  "tags": [
+   "argument-checks",
+   "registers"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "STM32 driver · NVIC",
+  "title": "STM32F446: IRQ numbers are 0..96, priority is 0..15. Someone calls NVIC_SetPriority(200, 3). Tap the missing guard.",
+  "lang": "c",
+  "code": "void NVIC_SetPriority(uint32_t irq, uint8_t prio) {\n    volatile uint32_t *ipr =\n        (volatile uint32_t *)(0xE000E400UL\n                              + 4U * (irq / 4U));\n    uint32_t sh = (irq % 4U) * 8U;\n    uint32_t v = *ipr;\n    v &= ~(0xFFUL << sh);\n    v |= ((uint32_t)prio << 4) << sh;\n    *ipr = v;\n}",
+  "bugLines": [
+   1,
+   3,
+   4,
+   8
+  ],
+  "explain": "Nothing checks irq or prio. irq = 200 writes to memory after the NVIC registers and can change another peripheral. prio = 16 spills into the next IRQ field. There is no error, only silent damage. Check both at the top and return early or an error code.",
+  "fix": "void NVIC_SetPriority(uint32_t irq, uint8_t prio) {\n    if (irq > 96U || prio > 15U) {\n        return;   // or return an error status\n    }\n    volatile uint32_t *ipr =\n        (volatile uint32_t *)(0xE000E400UL\n                              + 4U * (irq / 4U));\n    uint32_t sh = (irq % 4U) * 8U;\n    uint32_t v = *ipr;\n    v &= ~(0xFFUL << sh);\n    v |= ((uint32_t)prio << 4) << sh;\n    *ipr = v;\n}"
+ },
+ {
+  "id": "mine-s1-pow2-mask",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "bit-manipulation",
+   "integer-division"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "STM32 driver · NVIC",
+  "title": "irq % 4 can be irq & 3. Does the mask trick work for any divisor? x is unsigned. What does this print?",
+  "lang": "c",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned x = 13;\n    printf(\"%u %u %u %u\\n\",\n           x % 8, x & 7, x % 6, x & 5);\n}",
+  "options": [
+   "5 5 1 1",
+   "5 5 1 5",
+   "5 5 5 5",
+   "5 1 1 5"
+  ],
+  "answer": 1,
+  "explain": "For an unsigned x and a power-of-two divisor d, x % d == x & (d - 1). So 13 % 8 and 13 & 7 are both 5. 6 is not a power of two: 13 % 6 = 1, but 13 & 5 = 5. The same is true for x >> n and x / 2^n. For signed values it is also different.",
+  "verify": {
+   "lang": "c",
+   "expect": "5 5 1 5"
+  }
+ },
+ {
+  "id": "mine-s1-brr-carry",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "registers",
+   "truncation"
+  ],
+  "difficulty": 3,
+  "origin": "mine",
+  "from": "STM32 driver · UART",
+  "title": "USARTDIV = 8.98 (as 898 / 100). The fraction field is 4 bits. A driver masks it with 0x0F. What BRR does it write? (What does this print?)",
+  "lang": "c",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned div100 = 898;\n    unsigned man = div100 / 100;\n    unsigned frac =\n        ((div100 % 100) * 16 + 50) / 100;\n    printf(\"0x%X\\n\", (man << 4) | (frac & 0x0F));\n}",
+  "options": [
+   "0x90",
+   "0x80",
+   "0x8F",
+   "0x88"
+  ],
+  "answer": 1,
+  "explain": "frac = (98 * 16 + 50) / 100 = 16. It does not fit in 4 bits. frac & 0x0F gives 0, so BRR = 0x80 (8.00). The correct value is 9.00 = 0x90: when frac reaches 16, add 1 to the mantissa and set frac to 0. The error is about 11 percent, so the terminal shows garbage.",
+  "verify": {
+   "lang": "c",
+   "expect": "0x80"
+  }
+ },
+ {
+  "id": "mine-s1-bug-mode-branch",
+  "type": "bug",
+  "topic": "embedded",
+  "tags": [
+   "copy-paste",
+   "logic-inversion"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "STM32 driver · UART",
+  "title": "TX-only works. In week 3 you switch to UART_MODE_TXRX and nothing is ever received. Tap the bug.",
+  "lang": "c",
+  "code": "if (cfg->Mode == UART_MODE_ONLY_RX) {\n    cr1 |= 1U << USART_CR1_RE;\n} else if (cfg->Mode == UART_MODE_ONLY_TX) {\n    cr1 |= 1U << USART_CR1_TE;\n} else if (cfg->Mode == UART_MODE_ONLY_TX) {\n    cr1 |= 1U << USART_CR1_RE;\n    cr1 |= 1U << USART_CR1_TE;\n}",
+  "bugLines": [
+   5
+  ],
+  "explain": "The third branch repeats UART_MODE_ONLY_TX (copy-paste). The second branch already catches it, so the third never runs, and UART_MODE_TXRX matches nothing. The compiler does not warn. After copy-paste, read every changed name again. Add a final else that reports an error.",
+  "fix": "if (cfg->Mode == UART_MODE_ONLY_RX) {\n    cr1 |= 1U << USART_CR1_RE;\n} else if (cfg->Mode == UART_MODE_ONLY_TX) {\n    cr1 |= 1U << USART_CR1_TE;\n} else if (cfg->Mode == UART_MODE_TXRX) {\n    cr1 |= 1U << USART_CR1_RE;\n    cr1 |= 1U << USART_CR1_TE;\n} else {\n    return DRV_ERR_PARAM;   // unknown mode\n}"
+ },
+ {
+  "id": "mine-s1-bug-pclk-discard",
+  "type": "bug",
+  "topic": "embedded",
+  "tags": [
+   "ignored-error",
+   "uninit-memory"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "STM32 driver · UART",
+  "title": "UART_SetBaudRate: the terminal shows garbage and BRR changes between builds. Tap the first bug.",
+  "lang": "c",
+  "code": "uint32_t pclk;\nif (uart == USART1 || uart == USART6) {\n    RCC_GetPCLK2Value();\n} else {\n    RCC_GetPCLK1Value();\n}\nuint32_t div100 = 25U * pclk / (4U * baud);",
+  "bugLines": [
+   3,
+   5,
+   7
+  ],
+  "explain": "The functions return the bus clock in Hz, but the result is thrown away. pclk is never set, so line 7 reads an uninitialised variable. The BRR value is random. Store the result: pclk = RCC_GetPCLK2Value(). Turn on compiler warnings for uninitialised variables.",
+  "fix": "uint32_t pclk;\nif (uart == USART1 || uart == USART6) {\n    pclk = RCC_GetPCLK2Value();\n} else {\n    pclk = RCC_GetPCLK1Value();\n}\nuint32_t div100 = 25U * pclk / (4U * baud);"
+ },
+ {
+  "id": "mine-s1-concept-register-5q",
+  "type": "concept",
+  "topic": "embedded",
+  "tags": [
+   "registers",
+   "review-checklist"
+  ],
+  "difficulty": 1,
+  "origin": "mine",
+  "from": "STM32 driver · NVIC",
+  "title": "Any register: 5 questions",
+  "bullets": [
+   "Where is it described? NVIC, SysTick and SCB belong to the ARM core (PM0214). GPIO, USART and RCC belong to ST (RM0390).",
+   "What is the address? Base + offset. For NVIC: IPRn = 0xE000E400 + 4 * n.",
+   "How are the fields split? Draw the register. IPRn has four 8-bit fields. Index = irq / 4, shift = (irq % 4) * 8.",
+   "Which bits really work? STM32F4 implements only the top 4 bits of each priority field. Shift the value left by 4.",
+   "Predict the hex first, then read it in the debugger SFR view. Prediction = fact means you understood it."
+  ]
+ },
+ {
+  "id": "mine-s1-pr-ipr-or-only",
+  "type": "pr",
+  "topic": "embedded",
+  "tags": [
+   "rmw-race",
+   "registers"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "STM32 driver · NVIC",
+  "lang": "c",
+  "pr": {
+   "title": "Shorter NVIC_SetPriority",
+   "author": "junior-dev",
+   "body": "Same result, one line instead of four. Tested: NVIC_SetPriority(38, 5) gives 0x00500000.",
+   "verdict": "changes"
+  },
+  "diff": " void NVIC_SetPriority(uint32_t irq, uint8_t prio) {\n     volatile uint32_t *ipr =\n         (volatile uint32_t *)(0xE000E400UL\n                               + 4U * (irq / 4U));\n     uint32_t sh = (irq % 4U) * 8U;\n-    uint32_t v = *ipr;\n-    v &= ~(0xFFUL << sh);\n-    v |= ((uint32_t)prio << 4) << sh;\n-    *ipr = v;\n+    *ipr |= ((uint32_t)prio << 4) << sh;\n }",
+  "explain": "|= only sets bits. It works on a cleared field, which is why the test passed. But NVIC_SetPriority(38, 2) after (38, 5) gives 0x50 | 0x20 = 0x70, so priority 7. Clear the field first, then set the new value. Same bug as writing MODER with |= and no clear.",
+  "fix": "void NVIC_SetPriority(uint32_t irq, uint8_t prio) {\n    volatile uint32_t *ipr =\n        (volatile uint32_t *)(0xE000E400UL\n                              + 4U * (irq / 4U));\n    uint32_t sh = (irq % 4U) * 8U;\n    uint32_t v = *ipr;\n    v &= ~(0xFFUL << sh);                   // clear old\n    v |= ((uint32_t)prio << 4) << sh;       // set new\n    *ipr = v;\n}"
+ }
+]

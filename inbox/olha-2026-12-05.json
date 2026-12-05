@@ -1,0 +1,190 @@
+[
+ {
+  "id": "fp-csv-numeric-header",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "csv",
+   "json"
+  ],
+  "difficulty": 3,
+  "title": "Senior asks: a CSV header line is 0,1. read() uses array_combine(header, row), then the API sends json_encode(). What does this print?",
+  "code": "$header = ['0', '1'];\n$row = ['a', 'b'];\n$data = array_combine($header, $row);\necho json_encode($data);",
+  "lang": "php",
+  "options": [
+   "{\"0\":\"a\",\"1\":\"b\"}",
+   "[\"a\",\"b\"]",
+   "{\"a\":\"b\"}",
+   "Error"
+  ],
+  "answer": 1,
+  "explain": "PHP turns the string keys '0' and '1' into the integer keys 0 and 1. An array with keys 0, 1, 2... in order is a list for json_encode, so you get [\"a\",\"b\"], not an object. The client expects objects with named fields. Fix: reject numeric header names, or use JSON_FORCE_OBJECT.",
+  "verify": {
+   "lang": "php",
+   "expect": "[\"a\",\"b\"]"
+  }
+ },
+ {
+  "id": "fp-json-zero-keys-list",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "json",
+   "arrays"
+  ],
+  "difficulty": 3,
+  "title": "Senior asks: a client sends the JSON {\"0\":\"a\",\"1\":\"b\"} to write. JsonFileActions decodes it with json_decode($text, true) and saves json_encode($data). What is in the file?",
+  "code": "$data = json_decode('{\"0\":\"a\",\"1\":\"b\"}', true);\necho json_encode($data);",
+  "lang": "php",
+  "options": [
+   "{\"0\":\"a\",\"1\":\"b\"}",
+   "[\"a\",\"b\"]",
+   "null",
+   "Error"
+  ],
+  "answer": 1,
+  "explain": "PHP array keys '0' and '1' become the integers 0 and 1. json_encode writes an array whose keys are 0..n-1 as a JSON list. The object turns into [\"a\",\"b\"]. The data is the same for PHP, but the shape changes. Round trips can change the JSON type, so say this in the docs or use JSON_FORCE_OBJECT.",
+  "verify": {
+   "lang": "php",
+   "expect": "[\"a\",\"b\"]"
+  }
+ },
+ {
+  "id": "fp-upload-ini-limits",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "file-upload",
+   "php-ini"
+  ],
+  "difficulty": 3,
+  "title": "Senior asks: your code limits uploads to 1 MB after PHP got the file. A user uploads a 5 MB CSV. PHP defaults: upload_max_filesize = 2M, post_max_size = 8M. What does the user see?",
+  "options": [
+   "\"File ... is too big. Maximum size is 1 MB.\"",
+   "\"File upload failed.\"",
+   "\"No file uploaded.\"",
+   "The file is saved as it is"
+  ],
+  "answer": 1,
+  "explain": "5 MB is bigger than upload_max_filesize (2M). PHP rejects the file and sets an upload error. Symfony still gives you an UploadedFile, but isValid() is false, so the user sees \"File upload failed.\" Your 1 MB check is never reached. A file over post_max_size (8M) is worse: $request->files is empty and the message is \"No file uploaded.\" Set the PHP limits to match your own limit."
+ },
+ {
+  "id": "fp-upload-size-boundary",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "file-upload",
+   "validation"
+  ],
+  "difficulty": 1,
+  "title": "Senior asks: the message says 'Maximum size is 1 MB' and the code checks size > MAX_UPLOAD_SIZE. A file has exactly 1,048,576 bytes. Is it too big?",
+  "code": "const MAX_UPLOAD_SIZE = 1024 * 1024;\n$size = 1048576;\nvar_dump($size > MAX_UPLOAD_SIZE);",
+  "lang": "php",
+  "options": [
+   "bool(true): rejected",
+   "bool(false): accepted",
+   "bool(false): rejected",
+   "Error"
+  ],
+  "answer": 1,
+  "explain": "1024 * 1024 = 1,048,576. The check uses > (greater than), so a file of exactly 1 MB is not too big and it is accepted. Only 1,048,577 bytes and more are rejected. That matches the message \"Maximum size is 1 MB\". With >= the limit would mean \"less than 1 MB\". Pick one and test both sides of the border.",
+  "verify": {
+   "lang": "php",
+   "expect": "bool(false)"
+  }
+ },
+ {
+  "id": "php-json-zero-fraction",
+  "type": "quiz",
+  "topic": "php",
+  "tags": [
+   "json",
+   "data-types"
+  ],
+  "difficulty": 2,
+  "title": "PHP 8. The price is the float 10.0. What does this print?",
+  "code": "echo json_encode(10.0), ' ';\necho json_encode(10.0, JSON_PRESERVE_ZERO_FRACTION);",
+  "lang": "php",
+  "options": [
+   "10.0 10.0",
+   "10 10.0",
+   "10 10",
+   "10.0 10"
+  ],
+  "answer": 1,
+  "explain": "By default json_encode writes the float 10.0 as 10. JavaScript has only one number type, so 10 and 10.0 are the same there. The flag JSON_PRESERVE_ZERO_FRACTION keeps the .0. Use it if a client needs to see that the value was a float.",
+  "verify": {
+   "lang": "php",
+   "expect": "10 10.0"
+  }
+ },
+ {
+  "id": "js-replace-first-only",
+  "type": "quiz",
+  "topic": "js",
+  "tags": [
+   "strings",
+   "edge-cases"
+  ],
+  "difficulty": 1,
+  "title": "Node. What does this print?",
+  "code": "const s = 'a-b-c';\nconsole.log(s.replace('-', '+'));\nconsole.log(s.replaceAll('-', '+'));",
+  "lang": "js",
+  "options": [
+   "a+b-c then a+b+c",
+   "a+b+c then a+b+c",
+   "a+b-c then a+b-c",
+   "a-b-c then a+b+c"
+  ],
+  "answer": 0,
+  "explain": "replace() with a string changes only the first match. To change all matches use replaceAll() (or a regex with the g flag). A string does not change in place: both calls return a new string.",
+  "verify": {
+   "lang": "js",
+   "expect": "a+b-c\na+b+c"
+  }
+ },
+ {
+  "id": "oop-enum-name-value",
+  "type": "quiz",
+  "topic": "oop",
+  "tags": [
+   "enums",
+   "oop-basics"
+  ],
+  "difficulty": 1,
+  "title": "PHP 8.1. A backed enum. What does this print?",
+  "code": "enum Status: string {\n    case Paid = 'paid';\n    case Open = 'open';\n}\necho Status::Paid->name, ' ';\necho Status::Paid->value;",
+  "lang": "php",
+  "options": [
+   "Paid paid",
+   "paid Paid",
+   "Status::Paid paid",
+   "Paid Paid"
+  ],
+  "answer": 0,
+  "explain": "Every enum case has a name (the case label in code) and, for a backed enum, a value (what you store in the database or JSON). name is Paid, value is paid. Use Status::from('paid') to go back from the value to the case.",
+  "verify": {
+   "lang": "php",
+   "expect": "Paid paid"
+  }
+ },
+ {
+  "id": "git-commit-a-untracked",
+  "type": "quiz",
+  "topic": "git",
+  "tags": [
+   "git-basics",
+   "git-habits"
+  ],
+  "difficulty": 1,
+  "title": "You edited src/A.php (tracked) and created src/B.php (new). You run git commit -am \"Add feature\". What goes into the commit?",
+  "options": [
+   "Both files",
+   "Only A.php. B.php stays untracked",
+   "Only B.php",
+   "Nothing, git shows an error"
+  ],
+  "answer": 1,
+  "explain": "The flag -a stages every change in files that git already tracks. It does not add new files. B.php stays untracked and is missing from the commit, so a colleague cannot run your code. Run git add src/B.php first, and check git status before you commit."
+ }
+]
