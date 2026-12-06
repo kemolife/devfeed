@@ -8279,5 +8279,181 @@
     "title": "You edited src/A.php (tracked) and created src/B.php (new). You run git commit -am \"Add feature\". What goes into the commit?",
     "topic": "git",
     "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "$p = '.csv';\necho pathinfo($p, PATHINFO_EXTENSION), '|',\n     pathinfo($p, PATHINFO_FILENAME), '|';",
+    "difficulty": 2,
+    "explain": "PHP treats the text after the last dot as the extension, even when it is the start of the name. So \".csv\" looks like a valid CSV file with an empty name. It would be a hidden file in storage/. Fix: check that the name part is not empty, for example in a FileName value object.",
+    "id": "fp-t1-hidden-csv-name",
+    "lang": "php",
+    "options": [
+      "csv| — the extension is csv and the name is empty, so the file is accepted",
+      "| — no extension, so the file is rejected",
+      "csv|.csv|",
+      "PHP throws an error"
+    ],
+    "tags": [
+      "filesystem",
+      "validation"
+    ],
+    "title": "Senior asks: findFileActions() uses pathinfo() for the extension. A client uploads a file called \".csv\" (no name, only the extension). What does pathinfo() say?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "csv||",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "Creating the file fails, but the file does not exist, so the resolver cannot count a new name. It stops with StorageException, which the controller maps to 500. A client mistake should be 4xx. Fix: validate the name length (for example max 100) before upload and answer 422.",
+    "id": "fp-t1-name-too-long",
+    "options": [
+      "It works, PHP cuts the name",
+      "fopen returns false with a warning, then the second file_exists() check is false, so the code throws StorageException and the user gets a 500",
+      "The code loops forever with name_1, name_2 …",
+      "The browser shows a 404"
+    ],
+    "tags": [
+      "filesystem",
+      "error-handling"
+    ],
+    "title": "Senior asks: someone uploads a file with a 400-character name. Most file systems allow 255 bytes. What happens in FileNameResolver, where fopen($path, 'x') fails?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "Configuration that changes per environment should come from outside the code: an environment variable or a config file that is not in git. Read it in one place, index.php, and pass it to FileService in the constructor. FileService stays simple and tests keep using a temp folder.",
+    "id": "fp-t1-storage-config",
+    "options": [
+      "Edit index.php on the server by hand after each deploy",
+      "Read the path from an environment variable (for example STORAGE_DIR) in the composition root, with a safe default for local work",
+      "Use a global variable in FileService",
+      "Put the path in every test"
+    ],
+    "tags": [
+      "architecture",
+      "composer"
+    ],
+    "title": "Senior asks: the storage folder is a fixed path in index.php. On the server it must be another folder. What is the clean way?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "A per-file limit does not stop many files. The storage can be filled, and then writes of other users fail. Fixes: require login, limit requests per client (rate limit), and check the total size or file count of storage/ before saving. Also delete old files by policy.",
+    "id": "fp-t1-disk-fill",
+    "options": [
+      "No problem, 1 MB is small",
+      "The disk fills up: the limit is per file, not in total. Add authentication and a rate limit or a total quota for storage/",
+      "Only the CPU is slow, the files are deleted at night",
+      "The limit must be 10 MB instead"
+    ],
+    "tags": [
+      "security",
+      "upload"
+    ],
+    "title": "Senior asks: each upload is limited to 1 MB. Someone sends the upload request 100000 times in a loop. What is the real problem and a first fix?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 2,
+    "code": "$x = '5';\n\necho match ($x) {\n    5 => 'int',\n    '5' => 'str',\n    default => 'none',\n}, ' ';\n\nswitch ($x) {\n    case 5: echo 'int'; break;\n    case '5': echo 'str'; break;\n}",
+    "difficulty": 2,
+    "explain": "match compares with === (strict): '5' is not 5, so it takes the second arm: str. switch compares with == (loose): '5' == 5 is true, so it takes the first case: int. Prefer match for new code, and remember it throws an error when no arm fits and there is no default.",
+    "id": "php-match-strict-vs-switch",
+    "lang": "php",
+    "options": [
+      "int int",
+      "str str",
+      "str int",
+      "none int"
+    ],
+    "tags": [
+      "type-juggling",
+      "loose-compare"
+    ],
+    "title": "What does this print? (PHP 8)",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "str int",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "const out = [];\nfor (var i = 0; i < 3; i++) {\n  setTimeout(() => out.push(i), 0);\n}\nsetTimeout(() => console.log(out.join(',')), 0);",
+    "difficulty": 2,
+    "explain": "var has one i for the whole function. The callbacks run after the loop ends, when i is 3. With let, each loop step gets its own i and the result is 0,1,2. Rule: use const and let, avoid var.",
+    "id": "js-var-loop-timeout",
+    "lang": "js",
+    "options": [
+      "0,1,2",
+      "3,3,3",
+      "0,0,0",
+      "undefined"
+    ],
+    "tags": [
+      "scope",
+      "async"
+    ],
+    "title": "What does this print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "3,3,3",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "abstract class Shape {\n    abstract public function area(): float;\n}\n\ntry {\n    $s = new Shape();\n} catch (Error $e) {\n    echo get_class($e);\n}",
+    "difficulty": 1,
+    "explain": "An abstract class is only a base. You cannot create an object from it: PHP throws Error, not Exception. A TypeError is a different class (wrong argument type). Create a child class that implements area() and use that.",
+    "id": "oop-t1-abstract-new",
+    "lang": "php",
+    "options": [
+      "Error",
+      "TypeError",
+      "Exception",
+      "Nothing, $s is created"
+    ],
+    "tags": [
+      "oop-basics",
+      "exceptions"
+    ],
+    "title": "What does this print?",
+    "topic": "oop",
+    "type": "quiz",
+    "verify": {
+      "expect": "Error",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "difficulty": 1,
+    "explain": "--soft moves the branch back one commit and keeps both the index and the files. Your work is staged again. --mixed (default) unstages it, --hard deletes it. Only do this on commits you have not pushed yet.",
+    "id": "git-t1-reset-soft",
+    "options": [
+      "They are deleted",
+      "The commit is removed, but the changes stay staged, ready to commit again",
+      "The changes stay, but unstaged and untracked files are lost",
+      "Git asks for a new commit message"
+    ],
+    "tags": [
+      "git-history",
+      "git-safety"
+    ],
+    "title": "You committed too early. You run `git reset --soft HEAD~1`. What happens to your changes?",
+    "topic": "git",
+    "type": "quiz"
   }
 ]

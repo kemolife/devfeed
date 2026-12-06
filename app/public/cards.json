@@ -10797,5 +10797,271 @@
     ],
     "topic": "embedded",
     "type": "pr"
+  },
+  {
+    "answer": 1,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    long r2 = 10000, rl = 10000, r1 = 10000;\n    long rb = r2 * rl / (r2 + rl);\n    long mv = 9000L * rb / (r1 + rb);\n    printf(\"%ld\\n\", mv);\n}",
+    "difficulty": 2,
+    "explain": "The load is parallel to R2: 10k || 10k = 5k. Then Vout = 9 V * 5k / (10k + 5k) = 3 V. Without the load it would be 4.5 V. A divider only works well when the load is much bigger than R2.",
+    "from": "Tinkercad · voltage divider",
+    "id": "mine-t1-loaded-divider",
+    "lang": "c",
+    "options": [
+      "4500",
+      "3000",
+      "2250",
+      "6000"
+    ],
+    "origin": "mine",
+    "tags": [
+      "voltage-divider",
+      "ohms-law"
+    ],
+    "title": "9 V, R1 = 10 kΩ (top), R2 = 10 kΩ (bottom). A 10 kΩ load is added in parallel with R2. Output in mV?",
+    "topic": "electronics",
+    "type": "quiz",
+    "verify": {
+      "expect": "3000",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    long mv = 12000, r = 100;\n    long p_mw = mv * mv / r / 1000;\n    printf(\"%ld\\n\", p_mw);\n}",
+    "difficulty": 2,
+    "explain": "P = V * V / R = 12 * 12 / 100 = 1.44 W = 1440 mW. That is almost six times the 250 mW rating, so the resistor gets very hot. Always check power, not only resistance.",
+    "from": "Tinkercad · Ohm's law",
+    "id": "mine-t1-resistor-power",
+    "lang": "c",
+    "options": [
+      "120",
+      "1440",
+      "144",
+      "14400"
+    ],
+    "origin": "mine",
+    "tags": [
+      "ohms-law",
+      "power-rating"
+    ],
+    "title": "12 V is put across a 100 Ω resistor. Power in mW? A normal resistor is rated 250 mW.",
+    "topic": "electronics",
+    "type": "quiz",
+    "verify": {
+      "expect": "1440",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    long value = 512;\n    long mv = value * 1100L / 1024;\n    printf(\"%ld\\n\", mv);\n}",
+    "difficulty": 2,
+    "explain": "Full scale (1023) is about 1.1 V. Half scale is about 550 mV. Multiply first, then divide, or integer division loses the result. The input must never go above 1.1 V, or the reading stays at 1023.",
+    "from": "Next step · Arduino ADC reference",
+    "id": "mine-t1-adc-1v1-ref",
+    "lang": "c",
+    "options": [
+      "2500",
+      "550",
+      "1100",
+      "512"
+    ],
+    "origin": "mine",
+    "tags": [
+      "adc",
+      "resolution"
+    ],
+    "title": "Uno with analogReference(INTERNAL): reference is 1.1 V, 10-bit ADC. value = 512. How many mV?",
+    "topic": "electronics",
+    "type": "quiz",
+    "verify": {
+      "expect": "550",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n\nstatic int nand(int a, int b) { return !(a && b); }\n\nint main(void) {\n    int x = nand(nand(1, 1), nand(1, 1));\n    int y = nand(nand(1, 0), nand(1, 0));\n    printf(\"%d %d\\n\", x, y);\n}",
+    "difficulty": 2,
+    "explain": "Gate 2 with tied inputs is a NOT. So NOT(NAND(A, B)) = AND(A, B). A=1,B=1 gives 1. A=1,B=0 gives 0. NAND is universal: you can build every other gate with it. The code above uses the tied output for both inputs.",
+    "from": "Tinkercad · 74HC00",
+    "id": "mine-t1-nand-to-and",
+    "lang": "c",
+    "options": [
+      "1 0",
+      "0 1",
+      "1 1",
+      "0 0"
+    ],
+    "origin": "mine",
+    "tags": [
+      "logic-levels",
+      "breadboard"
+    ],
+    "title": "74HC00 has 4 NAND gates. You wire the output of gate 1 (inputs A, B) to both inputs of gate 2. What does gate 2 output for A=1, B=1 and A=1, B=0?",
+    "topic": "electronics",
+    "type": "quiz",
+    "verify": {
+      "expect": "1 0",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "#include <stdio.h>\n#include <stdint.h>\n#include <string.h>\n\nint main(void) {\n    uint32_t v = 0x08000199U;\n    uint8_t b[4];\n    memcpy(b, &v, 4);\n    printf(\"%02X %02X %02X %02X\\n\",\n           b[0], b[1], b[2], b[3]);\n}",
+    "difficulty": 2,
+    "explain": "Little-endian stores the lowest byte first: 99 01 00 08. This is why a hex dump of the vector table looks reversed. Bit 0 of 0x199 is the Thumb bit. The program was run on a little-endian PC, same as Cortex-M.",
+    "from": "Boot to main() · vector table",
+    "id": "mine-t1-vector-bytes",
+    "lang": "c",
+    "options": [
+      "08 00 01 99",
+      "99 01 00 08",
+      "99 01 08 00",
+      "80 00 19 90"
+    ],
+    "origin": "mine",
+    "tags": [
+      "endianness",
+      "boot"
+    ],
+    "title": "Cortex-M is little-endian. The reset vector word is 0x08000199. What are the 4 bytes in flash at offset 4, 5, 6, 7?",
+    "topic": "embedded",
+    "type": "quiz",
+    "verify": {
+      "expect": "99 01 00 08",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "C says static variables without initializer are 0. Who makes it true? The startup code: it must zero the .bss range. Power-on RAM is random. After a warm reset it may keep old values. A skipped clear gives bugs that change from boot to boot.",
+    "from": "Boot to main() · .bss",
+    "id": "mine-t1-bss-not-cleared",
+    "options": [
+      "Always 0, the compiler guarantees it",
+      "Random RAM content: C only promises 0 if startup code clears .bss",
+      "0xFFFFFFFF",
+      "The value from the last run, flash keeps it"
+    ],
+    "origin": "mine",
+    "tags": [
+      "boot",
+      "memory-layout"
+    ],
+    "title": "Your Reset_Handler copies .data but skips the .bss clear. A global `static uint32_t counter;` has no initializer. What do you read after a power-on reset?",
+    "topic": "embedded",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "clangd does not know the include paths that arm-none-eabi-gcc adds by itself. With --query-driver=/path/to/arm-none-eabi-* you let clangd run that compiler and read its system paths. The flag is a safety whitelist: clangd runs only drivers that match.",
+    "from": "Tooling · clangd",
+    "id": "mine-t1-clangd-query-driver",
+    "options": [
+      "Install a newer clangd and nothing else",
+      "Start clangd with --query-driver pointing to arm-none-eabi-gcc, so it asks that compiler for its system include paths",
+      "Copy stdint.h into the project folder",
+      "Remove -mcpu from compile_commands.json"
+    ],
+    "origin": "mine",
+    "tags": [
+      "clangd",
+      "review-checklist"
+    ],
+    "title": "clangd shows 'stdint.h not found' in an arm-none-eabi project, but the build works. compile_commands.json is correct. What is the usual fix?",
+    "topic": "cpp",
+    "type": "quiz"
+  },
+  {
+    "bugLines": [
+      10
+    ],
+    "code": "static const uint8_t seg[10] = {\n    0x3F, 0x06, 0x5B, 0x4F, 0x66,\n    0x6D, 0x7D, 0x07, 0x7F, 0x6F\n};\nuint8_t n = 0;\n\nvoid tick(void) {\n    show(seg[n]);\n    n++;\n    if (n > 10) n = 0;\n}",
+    "difficulty": 2,
+    "explain": "The table has 10 entries, valid index is 0..9. With n > 10 the value n = 10 is still allowed, so seg[10] reads the byte after the table. No error, only garbage on the display. Use n >= 10, or n = (n + 1) % 10.",
+    "fix": "static const uint8_t seg[10] = {\n    0x3F, 0x06, 0x5B, 0x4F, 0x66,\n    0x6D, 0x7D, 0x07, 0x7F, 0x6F\n};\nuint8_t n = 0;\n\nvoid tick(void) {\n    show(seg[n]);\n    n = (n + 1) % 10;\n}",
+    "from": "Tinkercad · 7-segment",
+    "id": "bug-t1-seg-index",
+    "lang": "c",
+    "origin": "mine",
+    "tags": [
+      "off-by-one",
+      "buffer-overflow"
+    ],
+    "title": "A counter goes 0..10 and shows garbage when it reaches 10. Tap the bug.",
+    "topic": "c",
+    "type": "bug"
+  },
+  {
+    "diff": " void gpio_set(volatile uint32_t *reg,\n                uint8_t pin) {\n-    *reg |= (1U << pin);\n+    *reg |= (1 << pin);\n }",
+    "difficulty": 2,
+    "explain": "1 is a signed int. For pin = 31, 1 << 31 overflows a signed int, which is undefined behaviour in C. The unsigned 1U is safe up to 31. Also guard pin > 31: a shift by 32 or more is undefined too.",
+    "fix": "void gpio_set(volatile uint32_t *reg,\n              uint8_t pin) {\n    if (pin > 31U) {\n        return;\n    }\n    *reg |= (1U << pin);\n}",
+    "from": "STM32 driver · GPIO_Init",
+    "id": "pr-t1-gpio-shift-ub",
+    "lang": "c",
+    "origin": "mine",
+    "pr": {
+      "author": "alex",
+      "body": "Pins go up to 31 on this port now. I use a mask with one bit.",
+      "title": "Support all 32 pins in gpio_set()",
+      "verdict": "changes"
+    },
+    "tags": [
+      "shift-ub",
+      "bit-manipulation"
+    ],
+    "topic": "c",
+    "type": "pr"
+  },
+  {
+    "bullets": [
+      "Find pin 1 (the notch) and read the pinout from the datasheet, not from memory.",
+      "Wire VCC and GND first. A chip with no power gives no output, and no error.",
+      "Straddle the center gap, or the two pins of every row are shorted.",
+      "Never leave an input floating: tie it to VCC or GND, or use a pull-up/pull-down.",
+      "Put a 100 nF capacitor between VCC and GND, close to the chip."
+    ],
+    "difficulty": 1,
+    "from": "Tinkercad · 74HC00",
+    "id": "concept-t1-new-chip-checks",
+    "origin": "mine",
+    "tags": [
+      "review-checklist",
+      "breadboard"
+    ],
+    "title": "New chip on the breadboard: 5 checks before power",
+    "topic": "electronics",
+    "type": "concept"
+  },
+  {
+    "answer": 1,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    long clk = 16000000L, psc = 64;\n    long ticks = clk / psc / 1000;\n    printf(\"%ld %ld\\n\", ticks, ticks - 1);\n}",
+    "difficulty": 3,
+    "explain": "16 MHz / 64 = 250 kHz, so 1 ms is 250 ticks. A timer that counts 0..ARR has ARR + 1 steps, so ARR = 249. Forgetting the -1 makes every period one tick too long, 0.4% error.",
+    "from": "Next step · timer interrupt",
+    "id": "mine-t1-timer-compare-math",
+    "lang": "c",
+    "options": [
+      "250 and ARR = 250",
+      "250 and ARR = 249",
+      "249 and ARR = 249",
+      "256 and ARR = 255"
+    ],
+    "origin": "mine",
+    "tags": [
+      "timers",
+      "off-by-one"
+    ],
+    "title": "Timer clock 16 MHz, prescaler 64, you want an interrupt every 1 ms. Count-up timer, reload value ARR counts 0..ARR. What ARR?",
+    "topic": "embedded",
+    "type": "quiz",
+    "verify": {
+      "expect": "250 249",
+      "lang": "c"
+    }
   }
 ]

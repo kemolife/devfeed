@@ -1,0 +1,12 @@
+[
+ {"id":"oop-t1-abstract-new","type":"quiz","topic":"oop","tags":["oop-basics","exceptions"],"difficulty":1,
+  "title":"What does this print?","lang":"php",
+  "code":"abstract class Shape {\n    abstract public function area(): float;\n}\n\ntry {\n    $s = new Shape();\n} catch (Error $e) {\n    echo get_class($e);\n}",
+  "options":["Error","TypeError","Exception","Nothing, $s is created"],"answer":0,
+  "explain":"An abstract class is only a base. You cannot create an object from it: PHP throws Error, not Exception. A TypeError is a different class (wrong argument type). Create a child class that implements area() and use that.",
+  "verify":{"lang":"php","expect":"Error"}},
+ {"id":"git-t1-reset-soft","type":"quiz","topic":"git","tags":["git-history","git-safety"],"difficulty":1,
+  "title":"You committed too early. You run `git reset --soft HEAD~1`. What happens to your changes?",
+  "options":["They are deleted","The commit is removed, but the changes stay staged, ready to commit again","The changes stay, but unstaged and untracked files are lost","Git asks for a new commit message"],"answer":1,
+  "explain":"--soft moves the branch back one commit and keeps both the index and the files. Your work is staged again. --mixed (default) unstages it, --hard deletes it. Only do this on commits you have not pushed yet."}
+]

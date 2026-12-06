@@ -1,0 +1,178 @@
+[
+ {
+  "id": "fp-t1-hidden-csv-name",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "filesystem",
+   "validation"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: findFileActions() uses pathinfo() for the extension. A client uploads a file called \".csv\" (no name, only the extension). What does pathinfo() say?",
+  "lang": "php",
+  "code": "$p = '.csv';\necho pathinfo($p, PATHINFO_EXTENSION), '|',\n     pathinfo($p, PATHINFO_FILENAME), '|';",
+  "options": [
+   "csv| — the extension is csv and the name is empty, so the file is accepted",
+   "| — no extension, so the file is rejected",
+   "csv|.csv|",
+   "PHP throws an error"
+  ],
+  "answer": 0,
+  "explain": "PHP treats the text after the last dot as the extension, even when it is the start of the name. So \".csv\" looks like a valid CSV file with an empty name. It would be a hidden file in storage/. Fix: check that the name part is not empty, for example in a FileName value object.",
+  "verify": {
+   "lang": "php",
+   "expect": "csv||"
+  }
+ },
+ {
+  "id": "fp-t1-name-too-long",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "filesystem",
+   "error-handling"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: someone uploads a file with a 400-character name. Most file systems allow 255 bytes. What happens in FileNameResolver, where fopen($path, 'x') fails?",
+  "options": [
+   "It works, PHP cuts the name",
+   "fopen returns false with a warning, then the second file_exists() check is false, so the code throws StorageException and the user gets a 500",
+   "The code loops forever with name_1, name_2 …",
+   "The browser shows a 404"
+  ],
+  "answer": 1,
+  "explain": "Creating the file fails, but the file does not exist, so the resolver cannot count a new name. It stops with StorageException, which the controller maps to 500. A client mistake should be 4xx. Fix: validate the name length (for example max 100) before upload and answer 422."
+ },
+ {
+  "id": "fp-t1-storage-config",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "architecture",
+   "composer"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: the storage folder is a fixed path in index.php. On the server it must be another folder. What is the clean way?",
+  "options": [
+   "Edit index.php on the server by hand after each deploy",
+   "Read the path from an environment variable (for example STORAGE_DIR) in the composition root, with a safe default for local work",
+   "Use a global variable in FileService",
+   "Put the path in every test"
+  ],
+  "answer": 1,
+  "explain": "Configuration that changes per environment should come from outside the code: an environment variable or a config file that is not in git. Read it in one place, index.php, and pass it to FileService in the constructor. FileService stays simple and tests keep using a temp folder."
+ },
+ {
+  "id": "fp-t1-disk-fill",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "security",
+   "upload"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: each upload is limited to 1 MB. Someone sends the upload request 100000 times in a loop. What is the real problem and a first fix?",
+  "options": [
+   "No problem, 1 MB is small",
+   "The disk fills up: the limit is per file, not in total. Add authentication and a rate limit or a total quota for storage/",
+   "Only the CPU is slow, the files are deleted at night",
+   "The limit must be 10 MB instead"
+  ],
+  "answer": 1,
+  "explain": "A per-file limit does not stop many files. The storage can be filled, and then writes of other users fail. Fixes: require login, limit requests per client (rate limit), and check the total size or file count of storage/ before saving. Also delete old files by policy."
+ },
+ {
+  "id": "php-match-strict-vs-switch",
+  "type": "quiz",
+  "topic": "php",
+  "tags": [
+   "type-juggling",
+   "loose-compare"
+  ],
+  "difficulty": 2,
+  "title": "What does this print? (PHP 8)",
+  "lang": "php",
+  "code": "$x = '5';\n\necho match ($x) {\n    5 => 'int',\n    '5' => 'str',\n    default => 'none',\n}, ' ';\n\nswitch ($x) {\n    case 5: echo 'int'; break;\n    case '5': echo 'str'; break;\n}",
+  "options": [
+   "int int",
+   "str str",
+   "str int",
+   "none int"
+  ],
+  "answer": 2,
+  "explain": "match compares with === (strict): '5' is not 5, so it takes the second arm: str. switch compares with == (loose): '5' == 5 is true, so it takes the first case: int. Prefer match for new code, and remember it throws an error when no arm fits and there is no default.",
+  "verify": {
+   "lang": "php",
+   "expect": "str int"
+  }
+ },
+ {
+  "id": "oop-clone-shallow",
+  "type": "quiz",
+  "topic": "oop",
+  "tags": [
+   "objects-vs-arrays",
+   "copy-vs-handle"
+  ],
+  "difficulty": 2,
+  "title": "What does this print?",
+  "lang": "php",
+  "code": "class B { public int $n = 1; }\nclass A {\n    public function __construct(public B $b) {}\n}\n\n$a = new A(new B());\n$c = clone $a;\n$c->b->n = 2;\necho $a->b->n;",
+  "options": [
+   "1",
+   "2",
+   "Error: cannot clone",
+   "null"
+  ],
+  "answer": 1,
+  "explain": "clone makes a shallow copy. $c is a new A, but $c->b is the same B object, because objects are handles. Changing it through $c changes it for $a too. For a deep copy, implement __clone() and clone the inner objects there.",
+  "verify": {
+   "lang": "php",
+   "expect": "2"
+  }
+ },
+ {
+  "id": "js-var-loop-timeout",
+  "type": "quiz",
+  "topic": "js",
+  "tags": [
+   "scope",
+   "async"
+  ],
+  "difficulty": 2,
+  "title": "What does this print?",
+  "lang": "js",
+  "code": "const out = [];\nfor (var i = 0; i < 3; i++) {\n  setTimeout(() => out.push(i), 0);\n}\nsetTimeout(() => console.log(out.join(',')), 0);",
+  "options": [
+   "0,1,2",
+   "3,3,3",
+   "0,0,0",
+   "undefined"
+  ],
+  "answer": 1,
+  "explain": "var has one i for the whole function. The callbacks run after the loop ends, when i is 3. With let, each loop step gets its own i and the result is 0,1,2. Rule: use const and let, avoid var.",
+  "verify": {
+   "lang": "js",
+   "expect": "3,3,3"
+  }
+ },
+ {
+  "id": "git-stash-untracked",
+  "type": "quiz",
+  "topic": "git",
+  "tags": [
+   "git-basics",
+   "git-safety"
+  ],
+  "difficulty": 1,
+  "title": "You created a new file notes.txt (never added) and changed app.php. You run `git stash`. What is in the stash?",
+  "options": [
+   "Both files",
+   "Only the change in app.php. notes.txt stays, because untracked files need git stash -u",
+   "Nothing, stash needs git add first",
+   "Only notes.txt"
+  ],
+  "answer": 1,
+  "explain": "By default git stash saves changes of tracked files only. New untracked files stay in the working folder. Use git stash -u to include them. Check with git stash list and git status before you switch branch."
+ }
+]
