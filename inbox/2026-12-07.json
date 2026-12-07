@@ -1,0 +1,227 @@
+[
+ {
+  "id": "mine-w2-i2c-read-ack-seq",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "i2c",
+   "peripheral-timing"
+  ],
+  "difficulty": 2,
+  "title": "Master reads 3 data bytes from a sensor with I2C. Which ACK/NACK does the master send after bytes 1, 2, 3?",
+  "options": [
+   "ACK, ACK, ACK",
+   "ACK, ACK, NACK",
+   "NACK, NACK, NACK",
+   "ACK, NACK, NACK"
+  ],
+  "answer": 1,
+  "explain": "The receiver of a byte sends the ACK. In a read, the master receives the data bytes. It says ACK = send more. On the last byte it says NACK = stop now, then sends STOP. If it ACKs the last byte, the sensor keeps driving SDA and blocks the STOP.",
+  "origin": "mine",
+  "from": "MPU6050 · WHO_AM_I"
+ },
+ {
+  "id": "mine-w2-concept-i2c-read-reg",
+  "type": "concept",
+  "topic": "embedded",
+  "tags": [
+   "i2c",
+   "review-checklist"
+  ],
+  "difficulty": 1,
+  "title": "Read one I2C register: 5 steps",
+  "bullets": [
+   "START, then address byte 0xD0 (0x68 << 1, R/W = 0). The sensor ACKs.",
+   "Send the register number (0x75 for WHO_AM_I). The sensor ACKs.",
+   "Repeated START (no STOP in between), then address byte 0xD1 (R/W = 1). The sensor ACKs.",
+   "The sensor sends the data byte. The master sends NACK, because it wants only one byte.",
+   "STOP. If any ACK is missing: check address, wiring and pull-ups first."
+  ],
+  "origin": "mine",
+  "from": "MPU6050 · WHO_AM_I"
+ },
+ {
+  "id": "mine-w2-ad0-address",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "i2c",
+   "bit-manipulation"
+  ],
+  "difficulty": 1,
+  "title": "MPU6050 AD0 pin is tied to 3V3, so the 7-bit address is 0x69. What does this print (read address byte)?",
+  "options": [
+   "0xD2",
+   "0xD3",
+   "0x69",
+   "0xD1"
+  ],
+  "answer": 1,
+  "explain": "The address byte is the 7-bit address shifted left by 1, plus the R/W bit. For a read, R/W = 1. So (0x69 << 1) | 1 = 0xD2 | 1 = 0xD3. For a write it would be 0xD2. A common bug: pass the 8-bit value to a function that already shifts.",
+  "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint8_t addr = 0x69;\n    uint8_t rd = (uint8_t)((addr << 1) | 1);\n    printf(\"0x%X\\n\", rd);\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "0xD3"
+  },
+  "origin": "mine",
+  "from": "MPU6050 · AD0 pin"
+ },
+ {
+  "id": "mine-w2-submodule-hash",
+  "type": "quiz",
+  "topic": "git",
+  "tags": [
+   "review-checklist"
+  ],
+  "difficulty": 2,
+  "title": "tilt-monitor uses your driver repo as a git submodule. You push 3 new commits to the driver repo. What does tilt-monitor have now?",
+  "options": [
+   "The 3 new commits, automatically",
+   "Still the old commit hash, until you update and commit it",
+   "An error on the next git pull",
+   "A copy of the driver code in its own history"
+  ],
+  "answer": 1,
+  "explain": "A submodule stores one commit hash, not the code history. Like composer.lock, it only changes when you update it: git submodule update --remote, then git add and commit the new hash in the parent repo.",
+  "origin": "mine",
+  "from": "tilt-monitor · submodule"
+ },
+ {
+  "id": "mine-w2-submodule-push-order",
+  "type": "quiz",
+  "topic": "git",
+  "tags": [
+   "init-order",
+   "review-checklist"
+  ],
+  "difficulty": 2,
+  "title": "You fix the driver inside lib/stm32f4xx_driver and commit it there. Then you commit the new hash in tilt-monitor and push only tilt-monitor. A colleague runs git clone --recurse-submodules. What happens?",
+  "options": [
+   "It works, the hash is found",
+   "It fails: the commit hash does not exist on the driver remote",
+   "It uses the newest driver commit",
+   "It clones the driver without a checkout"
+  ],
+  "answer": 1,
+  "explain": "The parent repo points to a commit that only exists on your disk. The remote driver repo does not have it, so the clone fails. Rule: push the driver first, then commit and push the parent. Also run git checkout master in the submodule first, because it starts in detached HEAD.",
+  "origin": "mine",
+  "from": "tilt-monitor · submodule"
+ },
+ {
+  "id": "mine-w2-stlink-vanishes",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "power",
+   "debugging"
+  ],
+  "difficulty": 2,
+  "title": "You wire a GY-521 to the Nucleo. Then OpenOCD says open failed, and macOS shows no USB device at all. What is the most likely cause?",
+  "options": [
+   "The OpenOCD config file is wrong",
+   "A short between 3V3 and GND (or VCC and GND swapped) pulls the 3V3 rail down",
+   "The sensor address is wrong",
+   "The I2C pull-ups are too weak"
+  ],
+  "answer": 1,
+  "explain": "ST-LINK on the Nucleo runs from the same 3V3 rail as the F446. A short makes the rail sag, and ST-LINK resets or turns off. It then disappears from USB. Unplug, remove the sensor wires, check LD3, and wire again with the power off.",
+  "origin": "mine",
+  "from": "MPU6050 · wiring"
+ },
+ {
+  "id": "mine-w2-bug-gpio-led-pin",
+  "type": "bug",
+  "topic": "embedded",
+  "tags": [
+   "init-order",
+   "copy-paste"
+  ],
+  "difficulty": 2,
+  "title": "LD2 (PA5) stays dark, but PA0 changes. Tap the bug.",
+  "lang": "c",
+  "code": "GPIO_Handle_t led = {0};\nled.pGPIOx = GPIOA;\nled.Config.Speed = 5;\nled.Config.Mode = GPIO_MODE_OUT;\nGPIO_Init(&led);\nGPIO_WritePin(&led, 1);",
+  "bugLines": [
+   3
+  ],
+  "explain": "The line was meant to set the pin number, but it sets another field. Because of = {0}, PinNumber stays 0, so the driver configures PA0, not PA5. Zero-init hides a forgotten field. Fix: set PinNumber = 5, and let GPIO_Init reject bad configs.",
+  "fix": "led.Config.PinNumber = 5;",
+  "origin": "mine",
+  "from": "STM32 driver · gpio_led"
+ },
+ {
+  "id": "mine-w2-brr-9600",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "registers",
+   "integer-division"
+  ],
+  "difficulty": 2,
+  "title": "STM32F446 USART, 16 MHz clock, 16x oversampling. BRR value for 9600 baud (rounded)? What does this print?",
+  "options": [
+   "0x683",
+   "0x682",
+   "0x1A0",
+   "0x104"
+  ],
+  "answer": 0,
+  "explain": "USARTDIV = 16 MHz / (16 x 9600) = 104.1667. Mantissa 104, fraction 0.1667 x 16 = 2.67, rounded to 3. BRR = (104 << 4) | 3 = 0x683. The same value comes from clk / baud = 1667 = 0x683, because the fraction has 4 bits.",
+  "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint32_t clk = 16000000, baud = 9600;\n    uint32_t brr = (clk + baud / 2) / baud;\n    printf(\"0x%X\\n\", brr);\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "0x683"
+  },
+  "origin": "mine",
+  "from": "UART book · USART BRR"
+ },
+ {
+  "id": "mine-w2-uart-letter-u",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "bit-manipulation",
+   "peripheral-timing"
+  ],
+  "difficulty": 1,
+  "title": "UART 8N1 sends 'U' (0x55), LSB first. Which line levels do you see on the logic analyzer, start bit first? The program prints them.",
+  "options": [
+   "0101010101",
+   "0110101010",
+   "1010101010",
+   "0101010100"
+  ],
+  "answer": 0,
+  "explain": "Idle is 1. The start bit is 0. Then 8 data bits, LSB first: 0x55 = 01010101, LSB is 1, so the data goes 1,0,1,0,1,0,1,0. Then the stop bit 1. Whole frame: 0 10101010 1 = 0101010101. 'U' makes a perfect square wave, so it is great to check the baud rate.",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned char c = 0x55;\n    putchar('0');\n    for (int i = 0; i < 8; i++)\n        putchar('0' + ((c >> i) & 1));\n    putchar('1');\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "0101010101"
+  },
+  "origin": "mine",
+  "from": "UART book · 'U' on the analyzer"
+ },
+ {
+  "id": "mine-w2-linux-uart-file",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "review-checklist",
+   "registers"
+  ],
+  "difficulty": 1,
+  "title": "Next step: the Linux gateway reads the STM32 tilt line over UART. How does a Linux program talk to the UART?",
+  "options": [
+   "It writes to USART registers with mmap",
+   "It opens a file like /dev/ttyS0 and sets baud and 8N1 with termios",
+   "It needs the same BRR math as on the STM32",
+   "It uses I2C calls on the UART"
+  ],
+  "answer": 1,
+  "explain": "Linux has a kernel UART driver. The port is a file, for example /dev/ttyS0 or /dev/ttyUSB0. You open it, set speed and 8N1 with termios, then use read and write. The BRR and register work is hidden inside the kernel driver.",
+  "origin": "mine",
+  "from": "tilt-monitor · Linux gateway"
+ }
+]

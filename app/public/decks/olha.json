@@ -8455,5 +8455,185 @@
     "title": "You committed too early. You run `git reset --soft HEAD~1`. What happens to your changes?",
     "topic": "git",
     "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "code": "date_default_timezone_set('UTC');\n$time = false;   // filemtime() failed\necho date('Y-m-d', $time);",
+    "difficulty": 2,
+    "explain": "false is converted to 0 in a non-strict call, and 0 is the Unix epoch. So the API shows 1970-01-01 and nobody sees an error. Always check filemtime() === false and skip the file or return null.",
+    "id": "fp-t2-filemtime-false",
+    "lang": "php",
+    "options": [
+      "An exception",
+      "1970-01-01",
+      "Today's date",
+      "An empty string"
+    ],
+    "tags": [
+      "edge-cases"
+    ],
+    "title": "Senior asks: you add a modified date to the file list. Between scandir() and filemtime() someone deletes the file, and filemtime() returns false. What does the date show?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "1970-01-01",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "echo json_encode('<b>&', JSON_HEX_TAG | JSON_HEX_AMP);",
+    "difficulty": 2,
+    "explain": "The JSON stays valid, but the characters < and & become \\u003C and \\u0026. If this JSON is ever placed inside HTML (a script tag, an old page), it cannot create a tag. It is cheap defense in depth. Your jQuery .text() is the main protection.",
+    "id": "fp-t2-jsonresponse-hex",
+    "lang": "php",
+    "options": [
+      "\"<b>&\"",
+      "\"\\u003Cb\\u003E\\u0026\"",
+      "\"&lt;b&gt;&amp;\"",
+      "false"
+    ],
+    "tags": [
+      "review-checklist"
+    ],
+    "title": "Senior asks: Symfony JsonResponse escapes < > & in strings by default. Why does that matter when the API returns user file content? What does this print?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "\"\\u003Cb\\u003E\\u0026\"",
+      "lang": "php"
+    }
+  },
+  {
+    "bugLines": [
+      3,
+      4
+    ],
+    "code": "public function testReadMissingFile(): void\n{\n    $result = $this->service->read('nope.csv');\n    $this->expectException(FileNotFoundException::class);\n}",
+    "difficulty": 2,
+    "explain": "The exception is thrown on line 3, before PHPUnit knows it should expect one. The test ends with an error. Call expectException() first, then the code that throws.",
+    "fix": "public function testReadMissingFile(): void\n{\n    $this->expectException(FileNotFoundException::class);\n    $this->service->read('nope.csv');\n}",
+    "id": "fp-t2-bug-expect-exception-late",
+    "lang": "php",
+    "tags": [
+      "review-checklist"
+    ],
+    "title": "This test for a missing file fails with an error. Tap the bug.",
+    "topic": "project",
+    "type": "bug"
+  },
+  {
+    "answer": 1,
+    "code": "$name = \"a.csv\\n[ERROR] disk failed\";\n$message = 'Not found: ' . $name;\necho count(explode(\"\\n\", $message));",
+    "difficulty": 2,
+    "explain": "basename() does not remove \\n. One request writes two lines, and the second looks like a real error. Attackers use this to fake or hide log entries. Fix: strip control characters, or log with json_encode($name).",
+    "id": "fp-t2-log-injection",
+    "lang": "php",
+    "options": [
+      "1",
+      "2",
+      "0",
+      "It throws"
+    ],
+    "tags": [
+      "review-checklist"
+    ],
+    "title": "Senior asks: the controller does error_log(\"Not found: \" . $name). Someone sends a file name with a line break. How many log lines appear?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "2",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "$a = ['bb', 'a', 'cc', 'd'];\nusort($a, fn($x, $y) => strlen($x) <=> strlen($y));\necho implode(',', $a);",
+    "difficulty": 2,
+    "explain": "Since PHP 8.0 sorting is stable: equal elements keep their original order. 'a' stays before 'd', 'bb' before 'cc'. In PHP 7 the order of equal items was not guaranteed.",
+    "id": "php-t2-usort-stable",
+    "lang": "php",
+    "options": [
+      "a,d,bb,cc",
+      "d,a,cc,bb",
+      "a,d,cc,bb",
+      "bb,cc,a,d"
+    ],
+    "tags": [
+      "edge-cases"
+    ],
+    "title": "PHP 8. Sort by string length. Equal lengths: what is the order?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "a,d,bb,cc",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "const s = '😀';\nconsole.log(s.length, [...s].length);",
+    "difficulty": 2,
+    "explain": ".length counts UTF-16 code units. An emoji outside the basic plane needs 2 units (a surrogate pair). Spread uses the string iterator, which goes by code points, so it gives 1. Cutting with slice() can break an emoji in half.",
+    "id": "js-t2-emoji-length",
+    "lang": "js",
+    "options": [
+      "1 1",
+      "2 1",
+      "2 2",
+      "1 2"
+    ],
+    "tags": [
+      "edge-cases"
+    ],
+    "title": "What does Node print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "2 1",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "interface Shape {}\nclass Sq implements Shape {}\necho json_encode([\n    is_a('Sq', 'Shape'),\n    is_a('Sq', 'Shape', true),\n]);",
+    "difficulty": 2,
+    "explain": "By default is_a() expects an object. A string is not an object, so it returns false. The third argument allow_string = true makes it accept a class name. Prefer real objects and instanceof when you can.",
+    "id": "oop-t2-is-a-strings",
+    "lang": "php",
+    "options": [
+      "[true,true]",
+      "[false,true]",
+      "[false,false]",
+      "[true,false]"
+    ],
+    "tags": [
+      "edge-cases"
+    ],
+    "title": "PHP 8. is_a() with a class name as a string. What does this print?",
+    "topic": "oop",
+    "type": "quiz",
+    "verify": {
+      "expect": "[false,true]",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 1,
+    "explain": "git blame shows the last commit and author for each line. Then git show <hash> prints that commit's message and diff, so you see the reason. Use git log -L for the history of a line range.",
+    "id": "git-t2-blame-why",
+    "options": [
+      "git blame <file>, then git show <hash>",
+      "git diff, then git stash",
+      "git log --oneline only",
+      "git reflog, then git bisect"
+    ],
+    "tags": [
+      "review-checklist"
+    ],
+    "title": "You want to know who changed one line in a file and why. Which steps do you use?",
+    "topic": "git",
+    "type": "quiz"
   }
 ]
