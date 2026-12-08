@@ -1,0 +1,229 @@
+[
+ {
+  "id": "mine-w3-bug-flag-no-volatile",
+  "type": "bug",
+  "topic": "embedded",
+  "tags": [
+   "isr",
+   "volatile"
+  ],
+  "difficulty": 2,
+  "title": "Next topic, interrupts. The button ISR sets the flag, but loop() hangs forever at -O2. Tap the bug.",
+  "lang": "c",
+  "code": "bool pressed = false;\n\nvoid onButton() {\n  pressed = true;\n}\n\nvoid loop() {\n  while (!pressed) { }\n  Serial.println(\"hi\");\n  pressed = false;\n}",
+  "bugLines": [
+   1
+  ],
+  "explain": "loop() never writes pressed, so the compiler may read it once and spin on a register copy. It cannot see that an ISR changes it. Mark it volatile so every read goes to memory. volatile fixes visibility only, not atomicity.",
+  "fix": "volatile bool pressed = false;",
+  "origin": "mine",
+  "from": "Next step · interrupts"
+ },
+ {
+  "id": "mine-w3-avr-16bit-tear",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "atomicity",
+   "isr"
+  ],
+  "difficulty": 3,
+  "title": "Arduino Uno (8-bit AVR). An ISR does ticks++ on a volatile unsigned int. loop() copies it with unsigned int t = ticks;. What can go wrong?",
+  "options": [
+   "Nothing, volatile makes the read safe",
+   "t can be a mix of old and new bytes",
+   "The compiler refuses to build it",
+   "The ISR is skipped while loop reads"
+  ],
+  "answer": 1,
+  "explain": "The AVR reads a 16-bit value as two 8-bit loads. If the ISR fires between them, one byte is old and the other is new. For example 0x00FF becomes 0x01FF or 0x0000. volatile does not stop this. Disable interrupts around the copy, or use ATOMIC_BLOCK.",
+  "origin": "mine",
+  "from": "Next step · interrupts"
+ },
+ {
+  "id": "mine-w3-servo-kills-pwm",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "pwm",
+   "timers"
+  ],
+  "difficulty": 2,
+  "title": "Lesson 7 plan: a servo on pin 9 with the Servo library, plus an LED on pin 10 with analogWrite. The LED stops dimming. Why?",
+  "options": [
+   "Servo uses Timer1, which also drives PWM on pins 9 and 10",
+   "Servo needs all PWM pins free",
+   "analogWrite works on pin 9 only",
+   "The LED needs a bigger resistor"
+  ],
+  "answer": 0,
+  "explain": "On the Uno, the Servo library takes Timer1 to make its 50 Hz pulses. Pins 9 and 10 get their PWM from that same timer, so analogWrite on them stops working. Use pin 3, 5, 6 or 11 for the LED.",
+  "origin": "mine",
+  "from": "Next step · servo lesson 7"
+ },
+ {
+  "id": "mine-w3-exticr-pc13",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "registers",
+   "bit-manipulation"
+  ],
+  "difficulty": 2,
+  "title": "STM32F4: you route EXTI line 13 to port C. What does this print?",
+  "options": [
+   "EXTICR[3] shift 4 value 2",
+   "EXTICR[1] shift 4 value 2",
+   "EXTICR[3] shift 1 value 2",
+   "EXTICR[13] shift 0 value 3"
+  ],
+  "answer": 0,
+  "explain": "Each EXTICR register holds four 4-bit fields. Pin 13: register 13 / 4 = 3, field (13 % 4) * 4 = shift 4. Port C is 2 (A = 0, B = 1). Remember the SYSCFG clock must be on first, or the write is lost.",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    int pin = 13;   // PC13\n    int port = 2;   // A=0 B=1 C=2\n    int reg = pin / 4;\n    int shift = (pin % 4) * 4;\n    printf(\"EXTICR[%d] shift %d value %d\\n\", reg, shift, port);\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "EXTICR[3] shift 4 value 2"
+  },
+  "origin": "mine",
+  "from": "STM32 driver · EXTI/SYSCFG"
+ },
+ {
+  "id": "mine-w3-align-copy",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "boot",
+   "linker"
+  ],
+  "difficulty": 3,
+  "title": "Your Reset_Handler copies .data word by word (32 bit). Why must the linker script have ALIGN(4) at the end of .data?",
+  "options": [
+   "Without it the last word copy can run 1–3 bytes too far",
+   "It makes the code run faster",
+   "It is needed only for .bss",
+   "It moves .data into RAM"
+  ],
+  "answer": 0,
+  "explain": "A word copy loop stops when the pointer reaches the end symbol. If the end is not a multiple of 4, the pointer jumps past it. The loop then copies extra bytes, or never stops. ALIGN(4) keeps start and end on word boundaries.",
+  "origin": "mine",
+  "from": "Boot · reset to main()"
+ },
+ {
+  "id": "mine-w3-led-current",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "ohms-law",
+   "led"
+  ],
+  "difficulty": 1,
+  "title": "Red LED drops 1.8 V, supply is 5 V, resistor is 330 Ω. What does this print?",
+  "options": [
+   "9.7 mA",
+   "15.2 mA",
+   "6.0 mA",
+   "20.0 mA"
+  ],
+  "answer": 0,
+  "explain": "The resistor sees 5 - 1.8 = 3.2 V. I = 3.2 / 330 = 0.0097 A = 9.7 mA. That is a safe, clear brightness. A common mistake is to use the full 5 V in Ohm's law, which gives 15.2 mA.",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    float vcc = 5.0f, vf = 1.8f, r = 330.0f;\n    float ma = (vcc - vf) / r * 1000.0f;\n    printf(\"%.1f mA\\n\", ma);\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "9.7 mA"
+  },
+  "origin": "mine",
+  "from": "Tinkercad · LED + resistor"
+ },
+ {
+  "id": "mine-w3-blinker-by-value",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "copy-not-ref",
+   "pass-by-value"
+  ],
+  "difficulty": 2,
+  "title": "Lesson 2 struct Blinker, but toggle takes it by value. What does this print?",
+  "options": [
+   "0 0",
+   "1 2",
+   "0 2",
+   "1 0"
+  ],
+  "answer": 0,
+  "explain": "C passes the struct by value. toggle changes its own copy, and the copy dies on return. So led stays {0, 0}. Pass a pointer (Blinker *b) and write b->on. The Arduino C++ method in your lesson works because it uses this.",
+  "code": "#include <stdio.h>\n\ntypedef struct { int on; int count; } Blinker;\n\nvoid toggle(Blinker b) {\n    b.on = !b.on;\n    b.count++;\n}\n\nint main(void) {\n    Blinker led = {0, 0};\n    toggle(led);\n    toggle(led);\n    printf(\"%d %d\\n\", led.on, led.count);\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "0 0"
+  },
+  "origin": "mine",
+  "from": "Tinkercad lesson 2 · struct Blinker"
+ },
+ {
+  "id": "mine-w3-7805-aa",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "ldo-power",
+   "battery"
+  ],
+  "difficulty": 2,
+  "title": "You power a 7805 from three 1.5 V AA cells in series. What is at the 7805 output?",
+  "options": [
+   "Below 5 V: the input is too low for it",
+   "Exactly 5 V",
+   "Exactly 4.5 V",
+   "About 7.5 V"
+  ],
+  "answer": 0,
+  "explain": "Series cells add up: 3 x 1.5 = 4.5 V. A 7805 needs about 2 V more than its output, so at least ~7 V in. With 4.5 V it drops out and gives roughly 2.5 V or less, not 5 V. Use 4 AA plus a low-dropout regulator, or no regulator.",
+  "origin": "mine",
+  "from": "Tinkercad · 7805 + series batteries"
+ },
+ {
+  "id": "mine-w3-7805-caps",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "decoupling",
+   "ldo-power"
+  ],
+  "difficulty": 2,
+  "title": "Why do you put a capacitor close to the 7805 input and output pins, as in your circuit?",
+  "options": [
+   "It keeps the regulator stable and gives short current bursts",
+   "It raises the output voltage",
+   "It makes the chip cooler",
+   "It removes the need for GND"
+  ],
+  "answer": 0,
+  "explain": "Long wires add inductance, and the regulator can oscillate without a nearby capacitor. The caps also supply fast current spikes from the load. Use the datasheet values, often 0.33 µF at the input and 0.1 µF at the output.",
+  "origin": "mine",
+  "from": "Tinkercad · 7805 + caps"
+ },
+ {
+  "id": "mine-w3-rp2350-sio-set",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "rmw-race",
+   "registers"
+  ],
+  "difficulty": 3,
+  "title": "RP2350 bare metal: main does sio.gpio_out |= bit; an ISR does the same for another pin. What is the risk, and what is the fix?",
+  "options": [
+   "The ISR can fire between read and write, so one update is lost. Use GPIO_OUT_SET",
+   "No risk, SIO registers are atomic for |=",
+   "The compiler removes the |=",
+   "Both pins always toggle together"
+  ],
+  "answer": 0,
+  "explain": "|= is read, OR, write. An ISR in the middle writes its bit, then main writes back the old value and wipes it. SIO has GPIO_OUT_SET, GPIO_OUT_CLR and GPIO_OUT_XOR: a write sets only your bits, in one step.",
+  "origin": "mine",
+  "from": "RP2350 bare metal · SIO"
+ }
+]

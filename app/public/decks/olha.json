@@ -8635,5 +8635,187 @@
     "title": "You want to know who changed one line in a file and why. Which steps do you use?",
     "topic": "git",
     "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "$names = ['a.csv', 'B.csv', 'A.csv', 'b.csv'];\nsort($names);\necho implode(' ', $names);",
+    "difficulty": 2,
+    "explain": "scandir() sorts by byte value, and upper-case letters come before lower-case ones. So the list is not 'alphabetical' for a human. If the page needs a nice order, sort in code, for example with strcasecmp.",
+    "id": "fp-t3-scandir-order",
+    "lang": "php",
+    "options": [
+      "A.csv B.csv a.csv b.csv",
+      "a.csv A.csv b.csv B.csv",
+      "In the order of creation",
+      "a.csv b.csv A.csv B.csv"
+    ],
+    "tags": [
+      "filesystem",
+      "edge-cases"
+    ],
+    "title": "Senior asks: listFiles() uses scandir(). The folder holds a.csv, B.csv, A.csv, b.csv. In which order does the API list them? (sort() gives the same order here.)",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "A.csv B.csv a.csv b.csv",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "Path checks protect the folder, but not the data. Anyone who can reach the API can delete any file. Add authentication (a token or a session) and check permissions before delete. Add CSRF protection if you use cookies.",
+    "id": "fp-t3-delete-no-auth",
+    "options": [
+      "There is no login or permission check at all",
+      "DELETE is not a valid HTTP method",
+      "basename() is too slow",
+      "The file name is in the URL"
+    ],
+    "tags": [
+      "security",
+      "http"
+    ],
+    "title": "Senior asks: DELETE /?action=delete&file=fruits.csv works for everyone who knows the URL. What is the real problem?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "const params = new URLSearchParams({ id: 1, name: 'pear' });\nconsole.log(params.toString());",
+    "difficulty": 2,
+    "explain": "jQuery turns a plain object into a form-urlencoded string. The server tries json_decode on 'id=1&name=pear' and fails. Send JSON.stringify(obj) and set contentType: 'application/json'.",
+    "id": "fp-t3-jquery-data-object",
+    "lang": "js",
+    "options": [
+      "id=1&name=pear",
+      "{\"id\":1,\"name\":\"pear\"}",
+      "[1,\"pear\"]",
+      "An empty body"
+    ],
+    "tags": [
+      "json",
+      "jquery"
+    ],
+    "title": "Senior asks: app.js sends a JSON write with $.ajax({ method: 'POST', data: { id: 1, name: 'pear' } }). What body does the server get?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "id=1&name=pear",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": ".text() shows the string as plain text, so it is safe. .html() parses it as HTML, so the image fails to load and onerror runs: XSS. Keep .text() for anything that came from a user, even in error messages.",
+    "id": "fp-t3-error-html-xss",
+    "options": [
+      "The script in onerror runs in the browser",
+      "Nothing, JSON is always safe",
+      "The browser shows a broken image only",
+      "jQuery removes the tag"
+    ],
+    "tags": [
+      "xss",
+      "security"
+    ],
+    "title": "Senior asks: the API returns the message 'File <img src=x onerror=alert(1)> not found'. app.js shows it with .text(). Later a teammate changes it to .html(). What happens?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "var_dump(str_contains('abc', ''));",
+    "difficulty": 1,
+    "explain": "An empty string is found in every string, at position 0. So str_contains('abc', '') is true since PHP 8. This surprises people when the needle comes from a form field that can be empty. Check for '' first.",
+    "id": "php-t3-str-contains-empty",
+    "lang": "php",
+    "options": [
+      "bool(true)",
+      "bool(false)",
+      "A warning",
+      "null"
+    ],
+    "tags": [
+      "edge-cases",
+      "strings"
+    ],
+    "title": "PHP 8. What does this print?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "bool(true)",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "const a = [NaN];\nconsole.log(a.indexOf(NaN), a.includes(NaN));",
+    "difficulty": 2,
+    "explain": "indexOf uses strict equality (===), and NaN === NaN is false, so it finds nothing: -1. includes uses the SameValueZero rule, where NaN equals NaN, so it gives true. Use includes to look for NaN.",
+    "id": "js-t3-nan-includes",
+    "lang": "js",
+    "options": [
+      "-1 true",
+      "-1 false",
+      "0 true",
+      "0 false"
+    ],
+    "tags": [
+      "edge-cases",
+      "arrays"
+    ],
+    "title": "What does Node print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "-1 true",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "class Box {\n    public function __construct(public ArrayObject $items) {}\n}\n$a = new Box(new ArrayObject([1]));\n$b = clone $a;\n$b->items[] = 2;\necho count($a->items);",
+    "difficulty": 2,
+    "explain": "clone is shallow. The new Box gets its own property, but that property holds the same ArrayObject handle. So $b and $a share one list, and adding to $b changes $a too. Implement __clone() and clone the inner object there.",
+    "id": "oop-t3-clone-shallow",
+    "lang": "php",
+    "options": [
+      "2",
+      "1",
+      "0",
+      "An error"
+    ],
+    "tags": [
+      "objects-vs-arrays",
+      "oop-basics"
+    ],
+    "title": "PHP 8.1. clone copies the Box. What does this print?",
+    "topic": "oop",
+    "type": "quiz",
+    "verify": {
+      "expect": "2",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "By default git stash saves only tracked changes. The new file stays in your working folder and can follow you to the other branch. Use git stash -u to include untracked files, then git stash pop brings both back.",
+    "id": "git-t3-stash-untracked",
+    "options": [
+      "It stays in the folder, because stash skips untracked files",
+      "It is stashed together with A.php",
+      "It is deleted",
+      "git stash refuses to run"
+    ],
+    "tags": [
+      "git-basics",
+      "git-safety"
+    ],
+    "title": "You edited A.php (tracked) and created B.php (new, not added). You run git stash and then git switch other-branch. What happens to B.php?",
+    "topic": "git",
+    "type": "quiz"
   }
 ]
