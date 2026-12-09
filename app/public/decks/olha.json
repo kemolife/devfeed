@@ -8817,5 +8817,185 @@
     "title": "You edited A.php (tracked) and created B.php (new, not added). You run git stash and then git switch other-branch. What happens to B.php?",
     "topic": "git",
     "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "$header = ['name', 'qty'];\n$row = ['qty' => 3, 'name' => 'pear'];\necho implode(',', array_values($row)), '|';\necho implode(',', array_map(fn($h) => $row[$h], $header));",
+    "difficulty": 2,
+    "explain": "JSON objects have no guaranteed key order for the client. array_values() keeps the order of the request, so 3 goes into the name column. Map over the header names and read $row[$h] for each. Then the order of the request does not matter.",
+    "id": "fp-t4-csv-header-order",
+    "lang": "php",
+    "options": [
+      "array_values() gives 3,pear: the values land in the wrong columns",
+      "array_values() is slower",
+      "array_values() removes the keys, so fputcsv fails",
+      "There is no difference"
+    ],
+    "tags": [
+      "csv",
+      "edge-cases"
+    ],
+    "title": "Senior asks: a client writes the row {\"qty\": 3, \"name\": \"pear\"} to a CSV with header name,qty. Why must you build the line from the header, not from array_values()?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "3,pear|pear,3",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "echo basename(trim(' ../a.csv '));",
+    "difficulty": 2,
+    "explain": "trim() removes the outer spaces, then basename() cuts everything before the last slash. So only a.csv is left and the path part is gone. The order matters: if you checked the raw string first and trimmed later, a check could pass on a different value than the one you use.",
+    "id": "fp-t4-trim-then-basename",
+    "lang": "php",
+    "options": [
+      "a.csv",
+      "../a.csv",
+      "' ../a.csv '",
+      "Nothing: it throws an error"
+    ],
+    "tags": [
+      "filesystem",
+      "security"
+    ],
+    "title": "Senior asks: getRequired() trims the file name, then basename() runs. A client sends ' ../a.csv ' (with spaces). Which file is used?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "a.csv",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 3,
+    "explain": "Check and write are two steps, so another request can run between them (a race). Both answer 201 and the last write wins. If the status must be exact, create the file atomically, for example fopen($path, 'x') like FileNameResolver does, and use LOCK_EX for the content.",
+    "id": "fp-t4-new-file-race",
+    "options": [
+      "Both see 'not exists' and both answer 201, but only one really created it",
+      "The second request always gets a 409",
+      "The file is saved twice with two names",
+      "Nothing: PHP runs one request at a time"
+    ],
+    "tags": [
+      "concurrency",
+      "http"
+    ],
+    "title": "Senior asks: write() checks file_exists() to decide between 201 (created) and 200 (updated), and then writes. Two requests for the same new file arrive at the same time. What can happen?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "bullets": [
+      "Today a file name is a plain string, and trim() and basename() are repeated in three places. One class does it once.",
+      "The constructor validates (not empty, allowed extension, no path). A FileName that exists is always valid, so other code needs no checks.",
+      "It is readonly: nobody can change the name after the check. This removes a whole kind of bug.",
+      "A method like FileService::read(FileName $name) says what it needs. A string could be anything, and the type tells the reader."
+    ],
+    "difficulty": 2,
+    "id": "fp-t4-concept-filename-vo",
+    "tags": [
+      "oop",
+      "architecture",
+      "review-checklist"
+    ],
+    "title": "file_processing: a FileName value object, 4 reasons",
+    "topic": "project",
+    "type": "concept"
+  },
+  {
+    "answer": 0,
+    "code": "echo '0' ?: 'empty', ' ', '0' ?? 'empty';",
+    "difficulty": 2,
+    "explain": "?: (Elvis) uses the left side only if it is truthy. The string '0' is falsy in PHP, so you get 'empty'. ?? uses the left side if it is set and not null. '0' is set, so you get '0'. Use ?? for 'missing value', and ?: only when empty values should be replaced too.",
+    "id": "php-t4-elvis-vs-coalesce",
+    "lang": "php",
+    "options": [
+      "empty 0",
+      "0 0",
+      "empty empty",
+      "0 empty"
+    ],
+    "tags": [
+      "type-juggling"
+    ],
+    "title": "What does this print? Think about the string '0'.",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "empty 0",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "class P {\n    public function __construct(\n        public readonly int $x\n    ) {}\n}\n$p = new P(1);\ntry {\n    $p->x = 2;\n} catch (Error $e) {\n    echo get_class($e);\n}",
+    "difficulty": 2,
+    "explain": "Writing to a readonly property outside the constructor throws the class Error (message: Cannot modify readonly property). It is not an Exception, so catch (Exception) would not catch it. Readonly makes value objects safe: the state is set once.",
+    "id": "oop-t4-readonly-write",
+    "lang": "php",
+    "options": [
+      "Error",
+      "Nothing: the value is changed",
+      "TypeError",
+      "Exception"
+    ],
+    "tags": [
+      "readonly",
+      "value-object"
+    ],
+    "title": "A class has a readonly promoted property $x. You try to set it again after construction. What does the code print?",
+    "topic": "oop",
+    "type": "quiz",
+    "verify": {
+      "expect": "Error",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "console.log(['10', '10', '10'].map(parseInt).join(','));",
+    "difficulty": 2,
+    "explain": "map passes three arguments: value, index, array. parseInt takes (string, radix), so the index becomes the radix. Radix 0 means 10, radix 1 is invalid (NaN), radix 2 reads '10' as binary = 2. Write map(s => parseInt(s, 10)) or use Number.",
+    "id": "js-t4-map-parseint",
+    "lang": "js",
+    "options": [
+      "10,NaN,2",
+      "10,10,10",
+      "10,1,2",
+      "NaN,NaN,NaN"
+    ],
+    "tags": [
+      "coercion",
+      "callbacks"
+    ],
+    "title": "What does this print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "10,NaN,2",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "A normal push is rejected after an amend, because the history changed. --force overwrites anything on the remote, including a teammate's new commit. --force-with-lease refuses if the remote branch is not what you last fetched, so you do not destroy work you have not seen. Best is not to amend shared commits at all.",
+    "id": "git-t4-force-with-lease",
+    "options": [
+      "git push --force-with-lease",
+      "git push --force",
+      "git push (it will just work)",
+      "git push --delete, then push again"
+    ],
+    "tags": [
+      "force-push",
+      "review-checklist"
+    ],
+    "title": "You amended a commit that is already pushed to your Bitbucket branch. A teammate may have pushed to the same branch. Which push is the safest?",
+    "topic": "git",
+    "type": "quiz"
   }
 ]

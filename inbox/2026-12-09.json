@@ -1,0 +1,234 @@
+[
+ {
+  "id": "mine-g1-struct-padding-size",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "struct-padding",
+   "alignment"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "RP2350 bare metal · register structs",
+  "title": "A packet struct has u8, u32, u8. On a 32-bit target, what do sizeof(Bad) and sizeof(Good) print?",
+  "options": [
+   "12 8",
+   "6 6",
+   "12 12",
+   "8 6"
+  ],
+  "answer": 0,
+  "explain": "The compiler pads Bad: 1 + 3 padding + 4 + 1 + 3 tail padding = 12. Good puts the u32 first: 4 + 1 + 1 + 2 tail padding = 8. Order members from big to small. Use packed only for wire formats, and then copy fields out.",
+  "code": "#include <stdio.h>\n#include <stdint.h>\ntypedef struct {\n    uint8_t a; uint32_t b; uint8_t c;\n} Bad;\ntypedef struct {\n    uint32_t b; uint8_t a; uint8_t c;\n} Good;\nint main(void) {\n    printf(\"%zu %zu\", sizeof(Bad), sizeof(Good));\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "12 8"
+  }
+ },
+ {
+  "id": "mine-g1-rs-from-le-bytes",
+  "type": "quiz",
+  "topic": "rust",
+  "tags": [
+   "endianness",
+   "bit-manipulation"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Tinkercad lesson 6 · ADC bytes, in Rust",
+  "title": "A sensor sends two bytes, low byte first: [0x34, 0x12]. What do these two lines print?",
+  "options": [
+   "0x1234, then 0x3412",
+   "0x3412, then 0x1234",
+   "0x1234, then 0x1234",
+   "0x34, then 0x12"
+  ],
+  "answer": 0,
+  "explain": "from_le_bytes reads the first byte as the low byte, so you get 0x1234. from_be_bytes reads the first byte as the high byte: 0x3412. Do not shift and OR by hand when a std function says the byte order in its name.",
+  "code": "fn main() {\n    let b = [0x34u8, 0x12];\n    println!(\"{:#x}\", u16::from_le_bytes(b));\n    println!(\"{:#x}\", u16::from_be_bytes(b));\n}",
+  "lang": "rust",
+  "verify": {
+   "lang": "rust",
+   "expect": "0x1234\n0x3412"
+  }
+ },
+ {
+  "id": "mine-g1-sections-where",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "memory-layout",
+   "boot"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Boot from reset to main() · sections",
+  "title": "Reset_Handler copies one section from flash to RAM and zeroes another. Where do these three globals live? int a = 5; int b; const int c = 7;",
+  "options": [
+   "a: .data, b: .bss, c: .rodata (flash only)",
+   "a: .bss, b: .data, c: .data",
+   "a: .data, b: .data, c: .bss",
+   "All three are in .data"
+  ],
+  "answer": 0,
+  "explain": "A global with a non-zero start value goes to .data: its start value is stored in flash and copied to RAM at boot. A global without a value goes to .bss: boot code zeroes it, nothing is stored in flash. A const global usually stays in .rodata in flash and uses no RAM."
+ },
+ {
+  "id": "mine-g1-servo-brownout",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "power",
+   "servo"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Tinkercad lesson 7 · servo",
+  "title": "Your Uno runs a servo from its 5 V pin. When the servo starts to move, the board resets. What is the most likely cause, and the fix?",
+  "options": [
+   "The servo pulls a current spike, the 5 V rail drops. Use a separate servo supply (common ground) and a big capacitor",
+   "The servo signal pin is 3.3 V",
+   "The servo needs a pull-up on the signal wire",
+   "millis() wrapped and reset the board"
+  ],
+  "answer": 0,
+  "explain": "A servo motor can pull several hundred mA at start or under load. The board rail dips below the brown-out level and the MCU resets. Power the servo from its own 5 V supply, join the grounds, and add a 470 µF capacitor near the servo power pins."
+ },
+ {
+  "id": "mine-g1-schmitt-debounce",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "debounce",
+   "hysteresis",
+   "logic-levels"
+  ],
+  "difficulty": 3,
+  "origin": "mine",
+  "from": "Tinkercad lesson 3 · button debounce",
+  "title": "You debounce a button with an RC filter, then feed a normal 74HC04 inverter. The output sometimes chatters. What fixes this in hardware?",
+  "options": [
+   "Use a Schmitt-trigger input (74HC14): it has two thresholds",
+   "Use a smaller resistor so the edge is faster",
+   "Add a second inverter in series",
+   "Connect the input to 12 V"
+  ],
+  "answer": 0,
+  "explain": "A slow RC edge stays a long time near the single switching threshold. Noise then makes the output toggle. A Schmitt trigger has two thresholds (hysteresis), like your LDR night light: it switches up at a high level and down at a lower level, so noise cannot toggle it."
+ },
+ {
+  "id": "mine-g1-angle-negative-mod",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "signed-division",
+   "integer-division"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Tinkercad lesson 7 · servo angle",
+  "title": "You move a servo by delta degrees and wrap with %. angle = 10, delta = -30. What does this print (wrapped, then fixed)?",
+  "options": [
+   "-20 340",
+   "340 340",
+   "-20 -20",
+   "20 340"
+  ],
+  "answer": 0,
+  "explain": "In C, the result of % has the sign of the left side. (10 - 30) % 360 is -20, and writing -20 to a servo is wrong. Add 360 first and take % again: ((x % 360) + 360) % 360 = 340.",
+  "code": "#include <stdio.h>\nint main(void) {\n    int angle = 10, delta = -30;\n    int a = (angle + delta) % 360;\n    int b = ((angle + delta) % 360 + 360) % 360;\n    printf(\"%d %d\", a, b);\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "-20 340"
+  }
+ },
+ {
+  "id": "mine-g1-bug-sizeof-param",
+  "type": "bug",
+  "topic": "embedded",
+  "tags": [
+   "array-decay",
+   "buffer-overflow"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "UART lesson · Serial parser",
+  "title": "The UART send function sends 4 or 8 bytes instead of the whole message. Tap the bug.",
+  "lang": "c",
+  "code": "void uart_send(const uint8_t buf[]) {\n    for (size_t i = 0; i < sizeof(buf); i++) {\n        uart_put(buf[i]);\n    }\n}",
+  "bugLines": [
+   2
+  ],
+  "explain": "A parameter written as buf[] is a pointer. sizeof(buf) is the pointer size (4 or 8 bytes), not the array size. Pass the length as a second argument.",
+  "fix": "void uart_send(const uint8_t *buf, size_t len) {\n    for (size_t i = 0; i < len; i++) {\n        uart_put(buf[i]);\n    }\n}"
+ },
+ {
+  "id": "mine-g1-pr-uart-rx-isr",
+  "type": "pr",
+  "topic": "embedded",
+  "tags": [
+   "isr",
+   "buffer-overflow",
+   "ignored-error"
+  ],
+  "difficulty": 3,
+  "origin": "mine",
+  "from": "STM32 driver · UART RX",
+  "title": "Store received bytes in the RX ISR",
+  "lang": "c",
+  "pr": {
+   "title": "Store received bytes in the RX ISR",
+   "author": "junior-dev",
+   "body": "Bytes now go to a ring buffer. Simple and fast.",
+   "verdict": "changes"
+  },
+  "diff": " static uint8_t buf[64];\n static volatile uint8_t head;\n \n void USART2_IRQHandler(void) {\n+    buf[head++] = (uint8_t)USART2->DR;\n }",
+  "explain": "head is a uint8_t, so it wraps at 256, not at 64. The write goes outside buf after 64 bytes. Wrap head at the buffer size. Also decide what to do when the buffer is full (drop the byte, count the loss), and have the reader own a separate tail index.",
+  "fix": "#define RX_SIZE 64u\nstatic uint8_t buf[RX_SIZE];\nstatic volatile uint8_t head, tail;\nstatic volatile uint8_t lost;\n\nvoid USART2_IRQHandler(void) {\n    uint8_t b = (uint8_t)USART2->DR;   // read clears the flag\n    uint8_t next = (head + 1u) % RX_SIZE;\n    if (next == tail) {\n        lost++;                        // full: drop and count\n    } else {\n        buf[head] = b;\n        head = next;\n    }\n}"
+ },
+ {
+  "id": "mine-g1-pr-blink-millis",
+  "type": "pr",
+  "topic": "c",
+  "tags": [
+   "millis",
+   "blocking-delay"
+  ],
+  "difficulty": 1,
+  "origin": "mine",
+  "from": "Tinkercad lesson 1 · Blink with millis",
+  "title": "Blink without delay()",
+  "lang": "c",
+  "pr": {
+   "title": "Blink without delay()",
+   "author": "junior-dev",
+   "body": "Removed delay(). Uses unsigned subtraction so it survives the millis() wrap.",
+   "verdict": "approve"
+  },
+  "diff": " static uint32_t last;\n \n void loop() {\n-    digitalWrite(LED, HIGH); delay(500);\n-    digitalWrite(LED, LOW);  delay(500);\n+    uint32_t now = millis();\n+    if (now - last >= 500u) {\n+        last += 500u;\n+        digitalWrite(LED, !digitalRead(LED));\n+    }\n }",
+  "explain": "This is correct. now - last on unsigned values is right even after millis() wraps. last += 500 keeps the rhythm without drift, and loop() stays free for other work. One thing to watch: if loop() is blocked for more than 500 ms, it toggles in quick bursts to catch up."
+ },
+ {
+  "id": "mine-g1-concept-periph-bringup",
+  "type": "concept",
+  "topic": "embedded",
+  "tags": [
+   "registers",
+   "init-order",
+   "review-checklist"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "STM32 driver · GPIO_Init, RCC errata",
+  "title": "New STM32 peripheral: 5 steps in order",
+  "bullets": [
+   "1. Enable the clock in RCC first. Writes to a peripheral without a clock are silently ignored.",
+   "2. Read the RCC register back (or add a short barrier). The errata says the clock may need a delay.",
+   "3. Configure pins: mode, alternate function number, pull. Do it before you enable the peripheral.",
+   "4. Configure the peripheral (baud, prescaler, mode) while it is still disabled.",
+   "5. Enable it last. Enable its interrupt in NVIC only after the handler and its flag clearing are ready."
+  ]
+ }
+]
