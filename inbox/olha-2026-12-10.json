@@ -1,0 +1,176 @@
+[
+ {
+  "id": "fp-t5-action-case-405",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "http",
+   "edge-cases"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: the controller lowercases the action. A browser opens ?action=DELETE with a normal GET. What happens?",
+  "options": [
+   "405: delete needs the DELETE method",
+   "The file is deleted",
+   "404: unknown action",
+   "400: bad request"
+  ],
+  "answer": 0,
+  "explain": "Lowercasing only fixes the spelling of the action name. The allowed HTTP method is a separate check in ACTION_METHODS: delete needs DELETE, and the request is GET. So you get MethodNotAllowed and 405. Good: a link or a bot cannot delete files with a GET.",
+  "code": "$map = ['delete' => 'DELETE'];\n$action = strtolower('DELETE');\n$needed = $map[$action] ?? 'none';\n$method = 'GET';\necho $needed === $method ? 'run' : '405';",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "405"
+  }
+ },
+ {
+  "id": "fp-t5-final-service-mock",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "testing",
+   "oop"
+  ],
+  "difficulty": 3,
+  "title": "Senior asks: FileControllerTest mocks the concrete FileService. You mark FileService as final. What happens to the test?",
+  "options": [
+   "PHPUnit cannot create the mock: a final class cannot be doubled",
+   "The test passes: mocks ignore final",
+   "The test passes but is slower",
+   "PHP refuses to start"
+  ],
+  "answer": 0,
+  "explain": "A mock is a generated subclass. A final class has no subclasses, so PHPUnit stops with an error. The clean fix is an interface, for example FileServiceInterface. The controller depends on the interface, the test mocks the interface, and FileService can be final. This also follows 'depend on contracts'."
+ },
+ {
+  "id": "fp-t5-hidden-files-list",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "filesystem",
+   "edge-cases"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: storage/ has .gitkeep, .hidden.csv, a.csv and notes.txt. listFiles() keeps files with a csv or json extension (from pathinfo). What does the user see?",
+  "options": [
+   ".hidden.csv,a.csv",
+   "a.csv",
+   ".gitkeep,.hidden.csv,a.csv,notes.txt",
+   ".gitkeep,a.csv"
+  ],
+  "answer": 0,
+  "explain": "scandir() returns hidden files too. pathinfo gives the extension csv for .hidden.csv, but 'gitkeep' for .gitkeep and 'txt' for notes.txt. So a hidden csv file is listed. If you do not want that, skip names that start with a dot.",
+  "code": "$files = ['.gitkeep', '.hidden.csv', 'a.csv', 'notes.txt'];\n$ok = array_filter($files, fn($f) =>\n    in_array(pathinfo($f, PATHINFO_EXTENSION),\n        ['csv', 'json'], true));\necho implode(',', $ok);",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": ".hidden.csv,a.csv"
+  }
+ },
+ {
+  "id": "fp-t5-concept-to-symfony",
+  "type": "concept",
+  "topic": "project",
+  "tags": [
+   "symfony",
+   "architecture"
+  ],
+  "difficulty": 3,
+  "title": "file_processing in full Symfony: 4 changes",
+  "bullets": [
+   "1. Routes: replace ?action=... and the match with #[Route('/files/{name}', methods: ['GET'])] on controller methods. The HTTP method check comes for free.",
+   "2. Services: remove the manual new in index.php. Autowiring builds FileService. The $storageDir string comes from a parameter in services.yaml.",
+   "3. Errors: the exception-to-status map moves into an exception listener or into #[WithHttpStatus] on the exceptions.",
+   "4. Tests: use WebTestCase for the whole request flow, and keep your unit tests for the file classes."
+  ]
+ },
+ {
+  "id": "php-t5-generator-twice",
+  "type": "quiz",
+  "topic": "php",
+  "tags": [
+   "generators"
+  ],
+  "difficulty": 3,
+  "title": "PHP 8. A generator is looped twice. What does this print?",
+  "options": [
+   "12 Exception",
+   "1212",
+   "12",
+   "1 Exception"
+  ],
+  "answer": 0,
+  "explain": "A generator can be traversed only once. After the first foreach it is closed. The second foreach throws an Exception (Cannot traverse an already closed generator). If you need the values twice, call the generator function again or use iterator_to_array once.",
+  "code": "function g() { yield 1; yield 2; }\n$g = g();\nforeach ($g as $v) echo $v;\ntry {\n    foreach ($g as $v) echo $v;\n} catch (Exception $e) {\n    echo ' ', get_class($e);\n}",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "12 Exception"
+  }
+ },
+ {
+  "id": "js-t5-then-non-function",
+  "type": "quiz",
+  "topic": "js",
+  "tags": [
+   "promises"
+  ],
+  "difficulty": 3,
+  "title": "What does Node print?",
+  "options": [
+   "1",
+   "2",
+   "undefined",
+   "Nothing: a TypeError"
+  ],
+  "answer": 0,
+  "explain": "then() expects a function. If you pass something else, like the number 2, it is ignored and the value 1 passes through to the next then. Nothing is thrown. A common mistake is then(doWork()) instead of then(doWork): the call runs at once and its result is ignored.",
+  "code": "Promise.resolve(1)\n    .then(2)\n    .then(console.log);",
+  "lang": "js",
+  "verify": {
+   "lang": "js",
+   "expect": "1"
+  }
+ },
+ {
+  "id": "git-t5-merge-ff",
+  "type": "quiz",
+  "topic": "git",
+  "tags": [
+   "merge",
+   "history"
+  ],
+  "difficulty": 2,
+  "title": "main has no new commits since you created feature. You run git merge feature on main. What does the history look like?",
+  "options": [
+   "Fast-forward: main just moves to the last feature commit, no merge commit",
+   "A new merge commit is always created",
+   "Git asks you to rebase first",
+   "The feature commits are squashed into one"
+  ],
+  "answer": 0,
+  "explain": "If main is a direct ancestor of feature, git only moves the main pointer forward (fast-forward). No merge commit appears. Use git merge --no-ff if you want an explicit merge commit that shows the branch in the history. Bitbucket can do either when you merge a PR."
+ },
+ {
+  "id": "jq-t5-data-vs-attr",
+  "type": "quiz",
+  "topic": "jquery",
+  "tags": [
+   "types",
+   "dom"
+  ],
+  "difficulty": 2,
+  "title": "HTML: <div id=\"a\" data-id=\"5\"></div>. What does this show?",
+  "options": [
+   "number string",
+   "string string",
+   "number number",
+   "string number"
+  ],
+  "answer": 0,
+  "explain": ".data() converts the value: the text 5 becomes the number 5 (also true, false, null and JSON). .attr() always gives the raw string. This surprises people when they compare with === or build a URL. Know which one you call.",
+  "code": "var d = $('#a');\nalert(typeof d.data('id') + ' ' +\n      typeof d.attr('data-id'));",
+  "lang": "js"
+ }
+]

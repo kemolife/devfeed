@@ -8997,5 +8997,179 @@
     "title": "You amended a commit that is already pushed to your Bitbucket branch. A teammate may have pushed to the same branch. Which push is the safest?",
     "topic": "git",
     "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "$map = ['delete' => 'DELETE'];\n$action = strtolower('DELETE');\n$needed = $map[$action] ?? 'none';\n$method = 'GET';\necho $needed === $method ? 'run' : '405';",
+    "difficulty": 2,
+    "explain": "Lowercasing only fixes the spelling of the action name. The allowed HTTP method is a separate check in ACTION_METHODS: delete needs DELETE, and the request is GET. So you get MethodNotAllowed and 405. Good: a link or a bot cannot delete files with a GET.",
+    "id": "fp-t5-action-case-405",
+    "lang": "php",
+    "options": [
+      "405: delete needs the DELETE method",
+      "The file is deleted",
+      "404: unknown action",
+      "400: bad request"
+    ],
+    "tags": [
+      "http",
+      "edge-cases"
+    ],
+    "title": "Senior asks: the controller lowercases the action. A browser opens ?action=DELETE with a normal GET. What happens?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "405",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 3,
+    "explain": "A mock is a generated subclass. A final class has no subclasses, so PHPUnit stops with an error. The clean fix is an interface, for example FileServiceInterface. The controller depends on the interface, the test mocks the interface, and FileService can be final. This also follows 'depend on contracts'.",
+    "id": "fp-t5-final-service-mock",
+    "options": [
+      "PHPUnit cannot create the mock: a final class cannot be doubled",
+      "The test passes: mocks ignore final",
+      "The test passes but is slower",
+      "PHP refuses to start"
+    ],
+    "tags": [
+      "testing",
+      "oop"
+    ],
+    "title": "Senior asks: FileControllerTest mocks the concrete FileService. You mark FileService as final. What happens to the test?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "$files = ['.gitkeep', '.hidden.csv', 'a.csv', 'notes.txt'];\n$ok = array_filter($files, fn($f) =>\n    in_array(pathinfo($f, PATHINFO_EXTENSION),\n        ['csv', 'json'], true));\necho implode(',', $ok);",
+    "difficulty": 2,
+    "explain": "scandir() returns hidden files too. pathinfo gives the extension csv for .hidden.csv, but 'gitkeep' for .gitkeep and 'txt' for notes.txt. So a hidden csv file is listed. If you do not want that, skip names that start with a dot.",
+    "id": "fp-t5-hidden-files-list",
+    "lang": "php",
+    "options": [
+      ".hidden.csv,a.csv",
+      "a.csv",
+      ".gitkeep,.hidden.csv,a.csv,notes.txt",
+      ".gitkeep,a.csv"
+    ],
+    "tags": [
+      "filesystem",
+      "edge-cases"
+    ],
+    "title": "Senior asks: storage/ has .gitkeep, .hidden.csv, a.csv and notes.txt. listFiles() keeps files with a csv or json extension (from pathinfo). What does the user see?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": ".hidden.csv,a.csv",
+      "lang": "php"
+    }
+  },
+  {
+    "bullets": [
+      "1. Routes: replace ?action=... and the match with #[Route('/files/{name}', methods: ['GET'])] on controller methods. The HTTP method check comes for free.",
+      "2. Services: remove the manual new in index.php. Autowiring builds FileService. The $storageDir string comes from a parameter in services.yaml.",
+      "3. Errors: the exception-to-status map moves into an exception listener or into #[WithHttpStatus] on the exceptions.",
+      "4. Tests: use WebTestCase for the whole request flow, and keep your unit tests for the file classes."
+    ],
+    "difficulty": 3,
+    "id": "fp-t5-concept-to-symfony",
+    "tags": [
+      "symfony",
+      "architecture"
+    ],
+    "title": "file_processing in full Symfony: 4 changes",
+    "topic": "project",
+    "type": "concept"
+  },
+  {
+    "answer": 0,
+    "code": "function g() { yield 1; yield 2; }\n$g = g();\nforeach ($g as $v) echo $v;\ntry {\n    foreach ($g as $v) echo $v;\n} catch (Exception $e) {\n    echo ' ', get_class($e);\n}",
+    "difficulty": 3,
+    "explain": "A generator can be traversed only once. After the first foreach it is closed. The second foreach throws an Exception (Cannot traverse an already closed generator). If you need the values twice, call the generator function again or use iterator_to_array once.",
+    "id": "php-t5-generator-twice",
+    "lang": "php",
+    "options": [
+      "12 Exception",
+      "1212",
+      "12",
+      "1 Exception"
+    ],
+    "tags": [
+      "generators"
+    ],
+    "title": "PHP 8. A generator is looped twice. What does this print?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "12 Exception",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "Promise.resolve(1)\n    .then(2)\n    .then(console.log);",
+    "difficulty": 3,
+    "explain": "then() expects a function. If you pass something else, like the number 2, it is ignored and the value 1 passes through to the next then. Nothing is thrown. A common mistake is then(doWork()) instead of then(doWork): the call runs at once and its result is ignored.",
+    "id": "js-t5-then-non-function",
+    "lang": "js",
+    "options": [
+      "1",
+      "2",
+      "undefined",
+      "Nothing: a TypeError"
+    ],
+    "tags": [
+      "promises"
+    ],
+    "title": "What does Node print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "1",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "If main is a direct ancestor of feature, git only moves the main pointer forward (fast-forward). No merge commit appears. Use git merge --no-ff if you want an explicit merge commit that shows the branch in the history. Bitbucket can do either when you merge a PR.",
+    "id": "git-t5-merge-ff",
+    "options": [
+      "Fast-forward: main just moves to the last feature commit, no merge commit",
+      "A new merge commit is always created",
+      "Git asks you to rebase first",
+      "The feature commits are squashed into one"
+    ],
+    "tags": [
+      "merge",
+      "history"
+    ],
+    "title": "main has no new commits since you created feature. You run git merge feature on main. What does the history look like?",
+    "topic": "git",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "var d = $('#a');\nalert(typeof d.data('id') + ' ' +\n      typeof d.attr('data-id'));",
+    "difficulty": 2,
+    "explain": ".data() converts the value: the text 5 becomes the number 5 (also true, false, null and JSON). .attr() always gives the raw string. This surprises people when they compare with === or build a URL. Know which one you call.",
+    "id": "jq-t5-data-vs-attr",
+    "lang": "js",
+    "options": [
+      "number string",
+      "string string",
+      "number number",
+      "string number"
+    ],
+    "tags": [
+      "types",
+      "dom"
+    ],
+    "title": "HTML: <div id=\"a\" data-id=\"5\"></div>. What does this show?",
+    "topic": "jquery",
+    "type": "quiz"
   }
 ]

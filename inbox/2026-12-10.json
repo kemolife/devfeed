@@ -1,0 +1,231 @@
+[
+ {
+  "id": "mine-g2-servo-angle-int",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "integer-division",
+   "int-size"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Tinkercad lesson 7 prep · servo",
+  "title": "Servo angle 90 to pulse in us, with long (32-bit like on the Uno). What do a and b print?",
+  "options": [
+   "1000 1500",
+   "1500 1500",
+   "1000 1000",
+   "1500 1000"
+  ],
+  "answer": 0,
+  "explain": "In a, angle / 180 is integer division: 90 / 180 = 0, so the result is 1000. In b, you multiply first: 90 * 1000 / 180 = 500, so 1500. Multiply first, divide last. On the Uno an int is 16-bit, so 90 * 1000 would overflow: use long or 1000L.",
+  "code": "#include <stdio.h>\nint main(void) {\n    long angle = 90;\n    long a = 1000 + (angle / 180) * 1000;\n    long b = 1000 + angle * 1000 / 180;\n    printf(\"%ld %ld\", a, b);\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "1000 1500"
+  }
+ },
+ {
+  "id": "mine-g2-timer1-top-50hz",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "pwm",
+   "timers"
+  ],
+  "difficulty": 3,
+  "origin": "mine",
+  "from": "Tinkercad lesson 7 prep · servo PWM",
+  "title": "Servo needs 50 Hz. Timer1 on the Uno: 16 MHz, prescaler 8, TOP in ICR1. What is the ICR1 value?",
+  "options": [
+   "39999",
+   "40000",
+   "3999",
+   "19999"
+  ],
+  "answer": 0,
+  "explain": "One tick = 8 / 16 MHz = 0.5 us. 20 ms = 40000 ticks. The timer counts 0 to TOP, that is TOP + 1 steps, so TOP = 39999. It fits in 16 bits (max 65535). With the 8-bit Timer0 this period does not fit, so the servo library uses Timer1.",
+  "code": "#include <stdio.h>\n#include <stdint.h>\nint main(void) {\n    uint32_t f_cpu = 16000000u;\n    uint32_t prescaler = 8u;\n    uint32_t hz = 50u;\n    uint32_t top = f_cpu / prescaler / hz - 1u;\n    printf(\"%u\", (unsigned)top);\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "39999"
+  }
+ },
+ {
+  "id": "mine-g2-bug-reset-copy-le",
+  "type": "bug",
+  "topic": "embedded",
+  "tags": [
+   "boot",
+   "off-by-one"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Boot from reset to main() · .data copy",
+  "title": "Reset_Handler copies .data from flash to RAM. The first word of .bss is sometimes wrong. Tap the bug.",
+  "lang": "c",
+  "code": "extern uint32_t _sidata, _sdata, _edata;\nvoid Reset_Handler(void) {\n    uint32_t *src = &_sidata;\n    uint32_t *dst = &_sdata;\n    while (dst <= &_edata) {\n        *dst++ = *src++;\n    }\n    main();\n}",
+  "bugLines": [
+   5
+  ],
+  "explain": "_edata is the address just after the last .data word. With <= the loop copies one word too many. It overwrites the first word after .data, here the start of .bss. Use <. Do the same check on your .bss clear loop.",
+  "fix": "extern uint32_t _sidata, _sdata, _edata;\nvoid Reset_Handler(void) {\n    uint32_t *src = &_sidata;\n    uint32_t *dst = &_sdata;\n    while (dst < &_edata) {   // end is exclusive\n        *dst++ = *src++;\n    }\n    main();\n}"
+ },
+ {
+  "id": "mine-g2-bsrr-atomic",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "rmw-race",
+   "gpio",
+   "registers"
+  ],
+  "difficulty": 3,
+  "origin": "mine",
+  "from": "STM32 driver · GPIO write",
+  "title": "main() sets PA5 with GPIOA->ODR |= (1u << 5). An ISR also changes PA6 in ODR. Which write to PA5 is safe against the ISR?",
+  "options": [
+   "GPIOA->BSRR = (1u << 5)",
+   "GPIOA->ODR |= (1u << 5) with volatile",
+   "GPIOA->ODR = GPIOA->ODR | 0x20",
+   "All of them are the same"
+  ],
+  "answer": 0,
+  "explain": "ODR |= is read-modify-write: the ISR can run between the read and the write, and its change to PA6 is lost. BSRR is write-only: bits 0 to 15 set pins, bits 16 to 31 reset pins, and 0 bits do nothing. One store, so it cannot race. volatile does not make RMW atomic."
+ },
+ {
+  "id": "mine-g2-concept-reg-struct",
+  "type": "concept",
+  "topic": "cpp",
+  "tags": [
+   "registers",
+   "reinterpret-cast",
+   "review-checklist"
+  ],
+  "difficulty": 3,
+  "origin": "mine",
+  "from": "RP2350 bare metal · at<Regs>() + reinterpret_cast",
+  "title": "Register block as a struct: 4 checks",
+  "bullets": [
+   "1. Members are volatile, or the compiler may drop, merge or reorder your register writes.",
+   "2. static_assert on sizeof and offsetof against the datasheet. A missing reserved field shifts every register after it.",
+   "3. The address comes from one constexpr base. Cast it once in a helper like at<Regs>(), not in every driver.",
+   "4. Access with the right width: 32-bit registers get uint32_t members. A byte write to a word register can behave differently."
+  ]
+ },
+ {
+  "id": "mine-g2-74hc00-unused-inputs",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "logic-levels",
+   "breadboard"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Tinkercad · 74HC00 NAND",
+  "title": "You use one gate of the 74HC00. The inputs of the other three gates are not connected. What is the problem?",
+  "options": [
+   "Floating CMOS inputs pick up noise, can oscillate and waste current",
+   "Nothing: unused inputs read as LOW",
+   "The chip will not power on",
+   "The used gate stops working"
+  ],
+  "answer": 0,
+  "explain": "A CMOS input has a very high impedance, so a floating input drifts and can sit in the middle of the voltage range. Then the gate draws extra current and makes noise on the supply. Tie every unused input to GND or VCC (VCC through a resistor is fine) and leave unused outputs open."
+ },
+ {
+  "id": "mine-g2-led-resistor-e12",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "ohms-law",
+   "led"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Tinkercad · LED + resistor",
+  "title": "5 V supply, red LED drops 2 V, you want 10 mA. The E12 values are 270, 330, 390 ohm. Which one do you pick and what current flows?",
+  "options": [
+   "330 ohm, about 9 mA",
+   "270 ohm, about 11 mA",
+   "390 ohm, about 7.7 mA",
+   "300 ohm, exactly 10 mA"
+  ],
+  "answer": 0,
+  "explain": "R = (5 - 2) V / 10 mA = 300 ohm. There is no 300 in E12. Choose the next higher value, 330 ohm: I = 3 V / 330 = 9.1 mA. The LED is slightly dimmer but safe. A lower value (270 ohm) gives 11 mA, a bit over your target."
+ },
+ {
+  "id": "mine-g2-rs-adc-as-u8",
+  "type": "quiz",
+  "topic": "rust",
+  "tags": [
+   "integer-truncation",
+   "narrowing"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Tinkercad lesson 6 · TMP36, in Rust",
+  "title": "An ADC reading 300 is stored in a u16. What does this Rust code print?",
+  "options": [
+   "44 true",
+   "300 false",
+   "255 true",
+   "44 false"
+  ],
+  "answer": 0,
+  "explain": "as u8 keeps only the low 8 bits: 300 = 0x12C, so you get 0x2C = 44. No error, no warning. This is the same bug as the truncated TMP36 value in C. u8::try_from checks the range and returns Err, so is_err() is true. Prefer try_from when the value comes from hardware.",
+  "code": "use std::convert::TryFrom;\nfn main() {\n    let adc: u16 = 300;\n    println!(\"{} {}\", adc as u8, u8::try_from(adc).is_err());\n}",
+  "lang": "rust",
+  "verify": {
+   "lang": "rust",
+   "expect": "44 true"
+  }
+ },
+ {
+  "id": "mine-g2-pr-button-count",
+  "type": "pr",
+  "topic": "c",
+  "tags": [
+   "edge-detection",
+   "debounce"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Tinkercad lesson 3 · button + debounce",
+  "title": "Count button presses with a 50 ms debounce",
+  "lang": "c",
+  "pr": {
+   "title": "Count button presses with a 50 ms debounce",
+   "author": "junior-dev",
+   "body": "Added a debounce with millis(). One press adds one to the counter.",
+   "verdict": "changes"
+  },
+  "diff": " unsigned long last;\n int count;\n \n void loop() {\n+    if (digitalRead(BTN) == LOW && millis() - last > 50) {\n+        count++;\n+        last = millis();\n+    }\n }",
+  "explain": "This is a level check, not an edge check. While the button is held down LOW, the counter goes up every 50 ms. Debounce only removes bounce. Remember the last stable state and count only the change from HIGH to LOW.",
+  "fix": "unsigned long last;\nint count;\nint prev = HIGH;\n\nvoid loop() {\n    int now = digitalRead(BTN);\n    if (now == LOW && prev == HIGH &&\n        millis() - last > 50) {\n        count++;          // once per press\n        last = millis();\n    }\n    prev = now;\n}"
+ },
+ {
+  "id": "mine-g2-rc-debounce-tau",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "rc-filter",
+   "debounce"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Tinkercad lesson 3 · hardware debounce",
+  "title": "Button debounce with an RC filter: R = 10 kohm, C = 100 nF. What is the time constant, and is it enough for about 5 ms of bounce?",
+  "options": [
+   "1 ms; after 5 time constants (5 ms) the voltage is about 99%",
+   "10 ms; far too slow",
+   "0.1 ms; too fast",
+   "1 s; the button feels broken"
+  ],
+  "answer": 0,
+  "explain": "tau = R * C = 10000 ohm * 100e-9 F = 1 ms. A capacitor reaches about 99% after 5 tau, so 5 ms. That roughly covers the bounce. A Schmitt-trigger input after the RC avoids a slow, noisy edge in the middle zone."
+ }
+]
