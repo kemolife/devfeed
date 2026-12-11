@@ -9171,5 +9171,190 @@
     "title": "HTML: <div id=\"a\" data-id=\"5\"></div>. What does this show?",
     "topic": "jquery",
     "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "$cell = '=1+1';\nif ($cell !== '' && strpbrk($cell[0], '=+-@') !== false) {\n    $cell = \"'\" . $cell;\n}\necho $cell;",
+    "difficulty": 3,
+    "explain": "A CSV file has no types. Excel and other tools treat a cell that starts with =, +, - or @ as a formula. It can read local data or open links (CSV injection). Prefix such cells with a single quote when you write them. Trade-off: a negative number like -5 also gets the quote, so check the column type first.",
+    "id": "fp-t6-csv-formula",
+    "lang": "php",
+    "options": [
+      "Excel runs the cell as a formula. Prefix risky cells with a quote: '=1+1",
+      "No risk, CSV is plain text, it prints =1+1",
+      "Use htmlspecialchars: it prints &#61;1+1",
+      "Use json_encode: it prints \"=1+1\""
+    ],
+    "tags": [
+      "security",
+      "csv"
+    ],
+    "title": "Senior asks: a user saves the cell =1+1 through write(). Later someone opens the CSV in Excel. What is the risk, and what does the code below print?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "'=1+1",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "$taken = ['fruits.csv'];\n$name = 'fruits';\n$ext = 'csv';\n$i = 0;\ndo {\n    $file = $i ? \"{$name}_{$i}.{$ext}\" : \"{$name}.{$ext}\";\n    $i++;\n} while (in_array($file, $taken));\necho $file;",
+    "difficulty": 2,
+    "explain": "The first name is taken, so the counter goes to 1 and the name becomes fruits_1.csv. This is the test to write first: create fruits.csv, ask for the same name, expect fruits_1.csv. Then add a second test: fruits.csv and fruits_1.csv exist, expect fruits_2.csv. Use a temp folder, not storage/.",
+    "id": "fp-t6-resolver-test",
+    "lang": "php",
+    "options": [
+      "fruits_1.csv",
+      "fruits.csv (overwritten)",
+      "fruits_0.csv",
+      "fruits1.csv"
+    ],
+    "tags": [
+      "testing",
+      "edge-cases"
+    ],
+    "title": "Senior asks: FileNameResolver has no tests. fruits.csv already exists. What does reserveFreeName() give for a new fruits.csv? This sketch shows the rule.",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "fruits_1.csv",
+      "lang": "php"
+    }
+  },
+  {
+    "diff": " $.ajax(options).fail(function (xhr) {\n-    $('#error').text(getErrorMessage(xhr));\n+    $('#error').html('<b>' + getErrorMessage(xhr) + '</b>');\n });",
+    "difficulty": 2,
+    "explain": "The API puts user input into its messages, for example the file name. .html() turns that text into markup. A file name like <img src=x onerror=...> then runs script in the page (XSS). Keep .text() and do the styling with CSS or .css(). 'Our own API' is not a safe source if it repeats user input.",
+    "fix": "$.ajax(options).fail(function (xhr) {\n    $('#error')\n        .text(getErrorMessage(xhr))   // text, never html\n        .css('font-weight', 'bold');\n});",
+    "id": "fp-t6-pr-error-html",
+    "lang": "js",
+    "pr": {
+      "author": "copilot-bot",
+      "body": "The error text is now bold. Error messages come from our own API, so it is safe.",
+      "title": "Make the error message bold",
+      "verdict": "changes"
+    },
+    "tags": [
+      "xss",
+      "jquery"
+    ],
+    "topic": "project",
+    "type": "pr"
+  },
+  {
+    "answer": 0,
+    "difficulty": 1,
+    "explain": "A good message says what the change does, in the imperative mood, and names the place. In six months git log is the only story of the project. 'fix' or 'v-1' says nothing. If the change has a reason that is not clear from the code, add one line in the body.",
+    "id": "fp-t6-commit-message",
+    "options": [
+      "Use HttpFoundation Request and Response in FileController",
+      "fix",
+      "more changes to the controller",
+      "HttpFoundation"
+    ],
+    "tags": [
+      "git",
+      "review-checklist"
+    ],
+    "title": "Senior asks: your history has commits named 'v-1' and '+debuger'. Which message is best for the commit that replaced $_GET and echo with HttpFoundation?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "echo round(2.5), ' ', round(-2.5), ' ', round(3.5);",
+    "difficulty": 2,
+    "explain": "round() rounds half values away from zero: 2.5 becomes 3 and -2.5 becomes -3. This is not banker's rounding. If you need to round half to even, pass the mode PHP_ROUND_HALF_EVEN as the third argument. Never use round() on floats for exact money: keep cents as integers.",
+    "id": "php-t6-round-half",
+    "lang": "php",
+    "options": [
+      "3 -3 4",
+      "2 -2 4",
+      "3 -2 4",
+      "2 -3 3"
+    ],
+    "tags": [
+      "float-precision",
+      "edge-cases"
+    ],
+    "title": "PHP 8. What does this print?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "3 -3 4",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "enum Status: string {\n    case Active = 'a';\n    case Off = 'o';\n}\necho Status::from('a')->name, ' ';\necho Status::tryFrom('x')?->name ?? 'none';",
+    "difficulty": 2,
+    "explain": "from() finds the case by its value and ->name is the case name: Active. tryFrom() returns null for an unknown value, so ?-> and ?? give 'none'. from('x') would throw a ValueError. Use tryFrom() for user input and handle null. Use from() when a wrong value is a bug.",
+    "id": "oop-t6-enum-from",
+    "lang": "php",
+    "options": [
+      "Active none",
+      "a none",
+      "Active ValueError",
+      "Active null"
+    ],
+    "tags": [
+      "enum",
+      "edge-cases"
+    ],
+    "title": "PHP 8.1 backed enum. What does this print?",
+    "topic": "oop",
+    "type": "quiz",
+    "verify": {
+      "expect": "Active none",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "const rows = Array(3).fill([]);\nrows[0].push(1);\nconsole.log(rows.length, rows[2].length);",
+    "difficulty": 2,
+    "explain": "fill([]) creates one array and puts the same reference in all three slots. rows[0] and rows[2] are the same array, so the push shows up in every row. Build separate arrays: Array.from({ length: 3 }, () => []). The same trap exists with objects.",
+    "id": "js-t6-fill-shared",
+    "lang": "js",
+    "options": [
+      "3 1",
+      "3 0",
+      "1 1",
+      "3 3"
+    ],
+    "tags": [
+      "reference",
+      "edge-cases"
+    ],
+    "title": "What does Node print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "3 1",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "$product = new Product();\n$product->setName($name);\n$em->persist($product);\n\nreturn $this->json(['id' => $product->getId()], 201);",
+    "difficulty": 2,
+    "explain": "persist() only puts the object under Doctrine's control. The INSERT runs on flush(). Without it nothing is saved, and getId() is still null for an auto-increment id. Call flush() once, after all persist() calls, and not inside a loop.",
+    "id": "symfony-t6-persist-no-flush",
+    "lang": "php",
+    "options": [
+      "There is no $em->flush(): persist() only tells Doctrine to track the object",
+      "persist() is slow and runs in the background",
+      "The controller must call $em->commit()",
+      "Doctrine saves objects only on the next request"
+    ],
+    "tags": [
+      "doctrine",
+      "edge-cases"
+    ],
+    "title": "A Symfony controller creates a Product. The page answers 201, but the table stays empty. Why?",
+    "topic": "symfony",
+    "type": "quiz"
   }
 ]
