@@ -1,0 +1,228 @@
+[
+{
+"id": "mine-g1-rc-after-tau",
+"type": "quiz",
+"topic": "electronics",
+"tags": [
+"rc-filter",
+"debounce"
+],
+"difficulty": 2,
+"title": "Debounce RC from before: R = 10 kΩ, C = 10 µF, a 5 V step is applied. About what voltage is on the capacitor after one time constant (100 ms)?",
+"options": [
+"About 3.2 V (63%)",
+"5 V (fully charged)",
+"2.5 V (50%)",
+"About 4.5 V (90%)"
+],
+"answer": 0,
+"explain": "After one tau the capacitor reaches 63% of the step: 5 V × 0.63 = 3.16 V. It needs about 5 tau to be nearly full. That is why a bigger RC makes a slower, smoother debounce.",
+"origin": "mine",
+"from": "Tinkercad · debounce RC"
+},
+{
+"id": "mine-g1-u8-shift-store",
+"type": "quiz",
+"topic": "c",
+"tags": [
+"integer-promotion",
+"truncation"
+],
+"difficulty": 2,
+"title": "uint8_t is shifted left. What does this print?",
+"options": [
+"02 102",
+"02 02",
+"102 102",
+"82 102"
+],
+"answer": 0,
+"explain": "x << 1 is computed as int, so wide = 0x102. Storing it back into uint8_t keeps only the low 8 bits: 0x02. The top bit is lost. Same idea as your register mask review.",
+"code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint8_t x = 0x81;\n    int wide = x << 1;\n    x = x << 1;\n    printf(\"%02X %X\", x, wide);\n}",
+"lang": "c",
+"verify": {
+"lang": "c",
+"expect": "02 102"
+},
+"origin": "mine",
+"from": "STM32 driver · register masks"
+},
+{
+"id": "mine-g1-servo-2ms-ticks",
+"type": "quiz",
+"topic": "embedded",
+"tags": [
+"pwm",
+"timers"
+],
+"difficulty": 2,
+"title": "Servo prep: Timer1, 16 MHz clock, prescaler 8. The servo end position is a 2 ms pulse. How many ticks is that?",
+"options": [
+"2000",
+"4000",
+"16000",
+"32000"
+],
+"answer": 1,
+"explain": "16 MHz / 8 = 2 MHz, so one tick is 0.5 µs. 2 ms = 2000 µs = 4000 ticks. The centre 1.5 ms is 3000 ticks and the 1 ms end is 2000 ticks.",
+"origin": "mine",
+"from": "Tinkercad lesson 7 · servo"
+},
+{
+"id": "mine-g1-bug-servo-map",
+"type": "bug",
+"topic": "c",
+"tags": [
+"integer-division",
+"resolution"
+],
+"difficulty": 2,
+"lang": "cpp",
+"title": "Pot on A0 should turn the servo from 0 to 180. It stays at 0 and jumps to 180 only at the very end. Tap the bug.",
+"code": "int raw = analogRead(A0);\nint angle = raw / 1023 * 180;\nservo.write(angle);",
+"bugLines": [
+2
+],
+"explain": "raw / 1023 is integer division: it is 0 for every value below 1023. So angle is 0, and 180 only at 1023. Multiply first. On the Uno int is 16-bit, so raw * 180 overflows: use long.",
+"fix": "int raw = analogRead(A0);\nint angle = (long)raw * 180 / 1023;\nservo.write(angle);",
+"origin": "mine",
+"from": "Tinkercad lesson 7 · servo + pot"
+},
+{
+"id": "mine-g1-concept-reset-steps",
+"type": "concept",
+"topic": "embedded",
+"tags": [
+"boot",
+"review-checklist"
+],
+"difficulty": 2,
+"title": "Reset_Handler: what must happen before main()",
+"bullets": [
+"The CPU loads SP from word 0 and PC from word 1 of the vector table. No code runs for this.",
+"Copy .data from flash (load address) to RAM. Without it, int counter = 5 is garbage.",
+"Zero .bss from _sbss to _ebss. Without it, static int n is garbage.",
+"Run C++ global constructors and SystemInit if the project needs them.",
+"Call main(). Then add a loop: if main returns, the CPU runs into random code."
+],
+"origin": "mine",
+"from": "Boot · reset to main()"
+},
+{
+"id": "mine-g1-pulldown-current",
+"type": "quiz",
+"topic": "electronics",
+"tags": [
+"pull-up",
+"ohms-law"
+],
+"difficulty": 1,
+"title": "Button between 5 V and the pin, with a 10 kΩ pull-down to GND. The button is pressed. How much current flows through the resistor?",
+"options": [
+"5 mA",
+"0.5 mA",
+"50 mA",
+"0 mA"
+],
+"answer": 1,
+"explain": "With the button pressed, 5 V is across 10 kΩ: I = 5 / 10000 = 0.5 mA. The pin input draws almost nothing. Released, the resistor holds the pin at 0 V.",
+"origin": "mine",
+"from": "Tinkercad · button + resistor"
+},
+{
+"id": "mine-g1-pwm-490",
+"type": "quiz",
+"topic": "embedded",
+"tags": [
+"pwm",
+"timers"
+],
+"difficulty": 2,
+"title": "Uno pin 9 uses phase-correct 8-bit PWM (counts up to 255 and down again = 510 steps per period), prescaler 64. What does this print (Hz, integer)?",
+"options": [
+"490",
+"977",
+"245",
+"31372"
+],
+"answer": 0,
+"explain": "One period is 510 ticks: 16 000 000 / (64 × 510) = 490.19, so 490 Hz in integer math. Fast PWM (256 steps) would give 976 Hz. This is why analogWrite(9) is 490 Hz.",
+"code": "#include <stdio.h>\n\nint main(void) {\n    long f = 16000000L;\n    printf(\"%ld\", f / (64L * 510));\n}",
+"lang": "c",
+"verify": {
+"lang": "c",
+"expect": "490"
+},
+"origin": "mine",
+"from": "Tinkercad lesson 4 · PWM"
+},
+{
+"id": "mine-g1-rs-try-from",
+"type": "quiz",
+"topic": "rust",
+"tags": [
+"truncation",
+"narrowing"
+],
+"difficulty": 1,
+"title": "A sensor value is 300. Two ways to get a u8. What does this print?",
+"options": [
+"44 true",
+"255 false",
+"44 false",
+"300 true"
+],
+"answer": 0,
+"explain": "as keeps the low 8 bits: 300 - 256 = 44, with no warning. u8::try_from(300) returns Err, so is_err() is true. Use try_from when a wrong value must be noticed.",
+"code": "fn main() {\n    let v: i32 = 300;\n    println!(\"{} {}\", v as u8, u8::try_from(v).is_err());\n}",
+"lang": "rust",
+"verify": {
+"lang": "rust",
+"expect": "44 true"
+},
+"origin": "mine",
+"from": "Rust practice · as casts"
+},
+{
+"id": "mine-g1-pr-1u-shift",
+"type": "pr",
+"topic": "embedded",
+"tags": [
+"shift-ub",
+"bit-manipulation"
+],
+"difficulty": 2,
+"lang": "c",
+"pr": {
+"title": "Use 1u for the bit 31 mask",
+"author": "alex",
+"body": "1 << 31 shifts a signed int into the sign bit. That is undefined in C. Now the mask is unsigned.",
+"verdict": "approve"
+},
+"diff": " void pin15_reset(void) {\n-    GPIOA->BSRR = (1 << 31);\n+    GPIOA->BSRR = (1u << 31);\n }",
+"explain": "Good fix. 1 is a signed int, and 1 << 31 overflows it, which is undefined behaviour in C. 1u is unsigned, so the result 0x80000000 is well defined. Same as your first GPIO_Init review.",
+"origin": "mine",
+"from": "STM32 driver · BSRR"
+},
+{
+"id": "mine-g1-leds-three-series",
+"type": "quiz",
+"topic": "electronics",
+"tags": [
+"led",
+"ohms-law"
+],
+"difficulty": 2,
+"title": "5 V supply, three red LEDs in series (Vf = 2 V each), one 100 Ω resistor. What happens?",
+"options": [
+"Almost no current: the LEDs stay dark",
+"50 mA flows and they light",
+"10 mA flows",
+"The resistor burns"
+],
+"answer": 0,
+"explain": "Three LEDs need 6 V to start conducting. The supply gives only 5 V, so there is no real current and the LEDs stay dark. Use two LEDs in series (4 V) and a resistor for the 1 V left, or put the LEDs in parallel, each with its own resistor.",
+"origin": "mine",
+"from": "Tinkercad · LEDs in series"
+}
+]

@@ -9356,5 +9356,186 @@
     "title": "A Symfony controller creates a Product. The page answers 201, but the table stays empty. Why?",
     "topic": "symfony",
     "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "class FileNotFoundException extends RuntimeException\n{\n    public function __construct(string $file)\n    {\n        parent::__construct(\"File not found: $file\");\n    }\n}\n\n$e = new FileNotFoundException('a.csv');\necho $e->getMessage() . ' ' . $e->getCode();",
+    "difficulty": 2,
+    "explain": "parent::__construct receives only the message, so the code stays at its default 0. The HTTP code is not stored in the exception. In your project the controller maps the class to a status, so callers only write new FileNotFoundException($name).",
+    "id": "fp-t7-exception-ctor-message",
+    "lang": "php",
+    "options": [
+      "File not found: a.csv 0",
+      "File not found: a.csv 404",
+      "a.csv 0",
+      "Error: constructor needs a code"
+    ],
+    "tags": [
+      "exceptions",
+      "oop"
+    ],
+    "title": "Senior asks: your exceptions build their message in the constructor, like this. What does this print?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "File not found: a.csv 0",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "reserveFreeName() creates the file with fopen($path, 'x'). That is a side effect on disk. Do the checks that can fail first, then the step that changes things. Otherwise a rejected upload leaves junk behind and you need cleanup code.",
+    "id": "fp-t7-upload-validate-first",
+    "options": [
+      "Reserving creates a real empty file. If validation ran after it, every bad upload would leave an empty file in storage/",
+      "It is faster, because reading is cheaper than reserving",
+      "PHP requires validation before any fopen()",
+      "So the user gets a better file name"
+    ],
+    "tags": [
+      "upload",
+      "architecture"
+    ],
+    "title": "Senior asks: upload() reads the temp file to check it is valid, and only then calls reserveFreeName(). Why this order?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "difficulty": 1,
+    "explain": "After -- Composer stops reading options and hands the rest to the script. Without it, Composer may try to read --filter as its own option. Short form: composer test works because test is a custom script name.",
+    "id": "fp-t7-composer-script-args",
+    "options": [
+      "composer test -- --filter FileNameResolverTest",
+      "composer test --filter FileNameResolverTest",
+      "composer --filter FileNameResolverTest test",
+      "composer install --filter FileNameResolverTest"
+    ],
+    "tags": [
+      "composer",
+      "testing"
+    ],
+    "title": "Senior asks: composer.json has the script \"test\". You want to run only one test class. Which command passes the filter to PHPUnit?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "file_put_contents('t.csv', \"id,fruit\\n1,apple\\n\");\n$f = new SplFileObject('t.csv');\n$f->setFlags(SplFileObject::READ_CSV);\n$n = 0;\nforeach ($f as $row) {\n    $n++;\n}\necho $n;\nunlink('t.csv');",
+    "difficulty": 3,
+    "explain": "A file that ends with a newline gives one extra last row: [null]. With only READ_CSV, foreach shows it, so array_combine or the column check would fail on it. READ_AHEAD + SKIP_EMPTY + DROP_NEW_LINE together skip blank lines. Keep all three flags.",
+    "id": "fp-t7-csv-trailing-row",
+    "lang": "php",
+    "options": [
+      "3 (a last empty row [null] appears)",
+      "2",
+      "1",
+      "0"
+    ],
+    "tags": [
+      "csv",
+      "edge-cases"
+    ],
+    "title": "Senior asks: why does CsvFileActions::read() set READ_AHEAD, SKIP_EMPTY and DROP_NEW_LINE on SplFileObject? Here the file has a header, 1 row and a final newline, with only READ_CSV set. What does this print (rows seen)?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "3",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "final class Email\n{\n    private function __construct(public readonly string $v) {}\n\n    public static function from(string $s): self\n    {\n        if (!str_contains($s, '@')) {\n            throw new InvalidArgumentException('bad');\n        }\n        return new self($s);\n    }\n}\ntry { new Email('a@b'); } catch (Error $e) { echo 'Error'; }\necho Email::from('a@b')->v;",
+    "difficulty": 2,
+    "explain": "new Email() from outside the class throws Error, because the constructor is private. The catch prints Error. Then the named constructor from() is allowed, because it is inside the class, and prints a@b. This forces every Email through the check.",
+    "id": "oop-private-ctor-factory",
+    "lang": "php",
+    "options": [
+      "Errora@b",
+      "a@bErrorX",
+      "a@b",
+      "Error"
+    ],
+    "tags": [
+      "encapsulation",
+      "value-object"
+    ],
+    "title": "A value object with a private constructor. What does this print?",
+    "topic": "oop",
+    "type": "quiz",
+    "verify": {
+      "expect": "Errora@b",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "const { a = 1, b = 1 } = { a: null, b: undefined };\nconsole.log(a, b);",
+    "difficulty": 2,
+    "explain": "A default value is used only when the value is undefined. null is a real value, so a stays null. b is undefined, so it gets 1. Use ?? if you want null to get the default too.",
+    "id": "js-destructure-default-null",
+    "lang": "js",
+    "options": [
+      "null 1",
+      "1 1",
+      "null null",
+      "undefined 1"
+    ],
+    "tags": [
+      "destructuring",
+      "null-vs-undefined"
+    ],
+    "title": "What does Node print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "null 1",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "cherry-pick copies the change of that one commit and makes a new commit on your branch. The hash differs, because the parent differs. The original stays on feature. If you merge feature later, Git usually handles it, but conflicts can happen.",
+    "id": "git-cherry-pick-new-hash",
+    "options": [
+      "A new commit with the same change but a new hash is made on main",
+      "The commit moves from feature to main (feature loses it)",
+      "The whole feature branch is merged",
+      "Nothing, cherry-pick only shows the diff"
+    ],
+    "tags": [
+      "git-history",
+      "git-basics"
+    ],
+    "title": "On branch main you run git cherry-pick abc123, a commit from branch feature. What happens?",
+    "topic": "git",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "var_dump('5' + '5.5');\ntry {\n    echo 'abc' + 1;\n} catch (TypeError $e) {\n    echo 'TypeError';\n}",
+    "difficulty": 2,
+    "explain": "Numeric strings are converted for +. '5' + '5.5' becomes a float: 10.5. In PHP 8, a non-numeric string like 'abc' in arithmetic throws TypeError (PHP 7 only gave a warning and used 0). Validate input before you calculate.",
+    "id": "php-numeric-string-add",
+    "lang": "php",
+    "options": [
+      "float(10.5) then TypeError",
+      "int(10) then 1",
+      "float(10.5) then 1",
+      "string(3) \"5.5\" then TypeError"
+    ],
+    "tags": [
+      "type-juggling"
+    ],
+    "title": "PHP 8. What does this print?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "float(10.5)\nTypeError",
+      "lang": "php"
+    }
   }
 ]
