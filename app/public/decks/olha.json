@@ -9537,5 +9537,194 @@
       "expect": "float(10.5)\nTypeError",
       "lang": "php"
     }
+  },
+  {
+    "answer": 0,
+    "code": "$names = ['notes.txt', 'a.csv', 'b.json'];\n$ok = array_filter($names, fn($n) =>\n    str_ends_with($n, '.csv')\n    || str_ends_with($n, '.json'));\necho json_encode($ok);",
+    "difficulty": 2,
+    "explain": "array_filter keeps the original keys: 1 and 2. The keys are not 0, 1, so json_encode writes an object, not a list. The jQuery code that expects an array breaks. Wrap the result with array_values().",
+    "id": "fp-t8-array-filter-keys",
+    "lang": "php",
+    "options": [
+      "{\"1\":\"a.csv\",\"2\":\"b.json\"}",
+      "[\"a.csv\",\"b.json\"]",
+      "[null,\"a.csv\",\"b.json\"]",
+      "[\"notes.txt\"]"
+    ],
+    "tags": [
+      "arrays",
+      "api-design"
+    ],
+    "title": "Senior asks: you filter the file names with array_filter and return JSON. What does the page get?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "{\"1\":\"a.csv\",\"2\":\"b.json\"}",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "class FileService\n{\n    public function __construct(\n        private readonly string $storage\n    ) {}\n\n    public function move(string $p): void\n    {\n        $this->storage = $p;\n    }\n}\n\ntry {\n    (new FileService('a'))->move('b');\n} catch (Error $e) {\n    echo $e->getMessage();\n}",
+    "difficulty": 2,
+    "explain": "A readonly property can be set once, inside the class, at construction. A second write throws an Error. This protects the service: its storage folder cannot change in the middle of a request. For another folder, make a new object.",
+    "id": "fp-t8-readonly-storage",
+    "lang": "php",
+    "options": [
+      "Cannot modify readonly property FileService::$storage",
+      "Nothing, the value changes to b",
+      "A warning is printed and the value stays a",
+      "Only a deprecation notice"
+    ],
+    "tags": [
+      "oop",
+      "readonly"
+    ],
+    "title": "Senior asks: FileService has a readonly storage path. A new method tries to change it. What happens?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "Cannot modify readonly property FileService::$storage",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "$n = 'evil.csv.php';\n\necho str_contains($n, '.csv') ? 'yes' : 'no';\necho ' ';\necho pathinfo($n, PATHINFO_EXTENSION);",
+    "difficulty": 2,
+    "explain": "str_contains finds .csv anywhere in the name, so the check passes. The real extension is the last part: php. Always take the extension with pathinfo() and compare it to a list of allowed values.",
+    "id": "fp-t8-str-contains-ext",
+    "lang": "php",
+    "options": [
+      "yes php",
+      "no csv",
+      "yes csv",
+      "no php"
+    ],
+    "tags": [
+      "validation",
+      "security"
+    ],
+    "title": "Senior asks: a PR checks the extension with str_contains($name, '.csv'). A user uploads evil.csv.php. What do you get?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "yes php",
+      "lang": "php"
+    }
+  },
+  {
+    "diff": " protected function readContent(string $path): string\n {\n-    return file_get_contents($path);\n+    return @file_get_contents($path);\n }",
+    "difficulty": 2,
+    "explain": "The @ hides the warning, but the function still returns false on error. The return type is string, so with strict_types you get a TypeError, or an empty string without it. Check for false yourself and throw a clear exception, so the controller can answer with a real error.",
+    "fix": "protected function readContent(string $path): string\n{\n    $content = file_get_contents($path);\n\n    if ($content === false) {\n        throw new RuntimeException('Cannot read the file.');\n    }\n\n    return $content;\n}",
+    "id": "fp-t8-pr-silence-at",
+    "lang": "php",
+    "pr": {
+      "author": "copilot-bot",
+      "body": "file_get_contents prints a warning when the file is locked or gone. Add @ so the logs stay clean.",
+      "title": "Hide the warning in readContent",
+      "verdict": "changes"
+    },
+    "tags": [
+      "error-handling",
+      "ai-code-review"
+    ],
+    "topic": "project",
+    "type": "pr"
+  },
+  {
+    "answer": 0,
+    "code": "var_dump('10' == '1e1');\nvar_dump('abc' == 0);\nvar_dump('10' === '1e1');",
+    "difficulty": 2,
+    "explain": "Two numeric strings are compared as numbers with ==: 10 and 1e1 are both 10. In PHP 8, 'abc' == 0 is false (PHP 7 said true). === compares the text, so it is false. Prefer === for ids and file names.",
+    "id": "fp-t8-loose-eq-numeric",
+    "lang": "php",
+    "options": [
+      "bool(true) bool(false) bool(false)",
+      "bool(false) bool(false) bool(false)",
+      "bool(true) bool(true) bool(false)",
+      "bool(true) bool(false) bool(true)"
+    ],
+    "tags": [
+      "coercion",
+      "type-juggling"
+    ],
+    "title": "Two numeric strings compared with ==. What does this print?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "bool(true)\nbool(false)\nbool(false)",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "const sizes = [10, 9, 1];\nsizes.sort();\nconsole.log(sizes);",
+    "difficulty": 1,
+    "explain": "Without a compare function, sort() turns the values into strings and sorts them as text. '1' < '10' < '9'. For numbers, write sort((a, b) => a - b).",
+    "id": "fp-t8-js-sort-default",
+    "lang": "js",
+    "options": [
+      "[ 1, 10, 9 ]",
+      "[ 1, 9, 10 ]",
+      "[ 10, 9, 1 ]",
+      "[ 9, 10, 1 ]"
+    ],
+    "tags": [
+      "coercion",
+      "arrays"
+    ],
+    "title": "Sort the file sizes in the browser. What does this print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "[ 1, 10, 9 ]",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "class Base\n{\n    public static function make(): static\n    {\n        return new static();\n    }\n}\n\nclass Child extends Base {}\n\necho get_class(Child::make());",
+    "difficulty": 2,
+    "explain": "static means the class that was called, here Child (late static binding). With new self() you would get Base. The return type static says the same: the method returns an object of the called class.",
+    "id": "fp-t8-static-return-type",
+    "lang": "php",
+    "options": [
+      "Child",
+      "Base",
+      "Error: cannot instantiate",
+      "Nothing"
+    ],
+    "tags": [
+      "static",
+      "inheritance"
+    ],
+    "title": "A factory method with new static(). What does this print?",
+    "topic": "oop",
+    "type": "quiz",
+    "verify": {
+      "expect": "Child",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 1,
+    "explain": "Git keeps the old commit. Anyone who cloned or fetched can read the key. First revoke and replace the key. Then clean the history if you need to, and add .env to .gitignore. Rewriting history alone does not make the old key safe.",
+    "id": "fp-t8-git-secret-pushed",
+    "options": [
+      "No: the key is still in history. Revoke it and make a new one",
+      "Yes: the file is gone from the branch",
+      "Yes, if you also run git gc",
+      "No, but only if the repo is public"
+    ],
+    "tags": [
+      "secrets",
+      "git-history"
+    ],
+    "title": "You pushed a commit with an API key in .env. The next commit deletes the file. Are you safe?",
+    "topic": "git",
+    "type": "quiz"
   }
 ]

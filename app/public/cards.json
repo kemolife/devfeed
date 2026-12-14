@@ -12431,5 +12431,244 @@
     "title": "5 V supply, three red LEDs in series (Vf = 2 V each), one 100 Ω resistor. What happens?",
     "topic": "electronics",
     "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "fn main() {\n    let a: u8 = 200;\n    let b: u8 = 100;\n    println!(\"{:?} {:?}\",\n        a.checked_add(b),\n        a.checked_add(50));\n}",
+    "difficulty": 1,
+    "explain": "checked_add returns None when the result does not fit in u8 (300 > 255). 200 + 50 = 250 fits, so it gives Some(250). Plain + would panic in debug and wrap to 44 in release. Use checked_add when overflow is a real case.",
+    "from": "Rust practice · integer overflow",
+    "id": "mine-z1-rs-checked-add",
+    "lang": "rust",
+    "options": [
+      "None Some(250)",
+      "44 Some(250)",
+      "Some(300) Some(250)",
+      "255 Some(250)"
+    ],
+    "origin": "mine",
+    "tags": [
+      "integer-overflow",
+      "ignored-error"
+    ],
+    "title": "Two pot readings in u8, 200 and 100. What does this print?",
+    "topic": "rust",
+    "type": "quiz",
+    "verify": {
+      "expect": "None Some(250)",
+      "lang": "rust"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    signed char rx = (signed char)0xE5;\n    int a = rx;\n    int b = (unsigned char)rx;\n    printf(\"%d %d\\n\", a, b);\n}",
+    "difficulty": 2,
+    "explain": "signed char 0xE5 means -27. Widening to int keeps the sign (sign extension), so a is -27. Casting to unsigned char first gives 229. Plain char can be signed or unsigned, it depends on the target. Use uint8_t for raw bytes.",
+    "from": "UART lessons · received bytes",
+    "id": "mine-z1-signed-char-rx",
+    "lang": "c",
+    "options": [
+      "-27 229",
+      "229 229",
+      "-27 -27",
+      "229 -27"
+    ],
+    "origin": "mine",
+    "tags": [
+      "sign-extension",
+      "signed-unsigned"
+    ],
+    "title": "A UART byte 0xE5 in a signed char. What does this print?",
+    "topic": "c",
+    "type": "quiz",
+    "verify": {
+      "expect": "-27 229",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "Power is P = V² / R = 144 / 470 ≈ 0.31 W. That is above 0.25 W, so the resistor gets too hot. A small current does not mean a small power. Use a 0.5 W resistor, or a larger value.",
+    "from": "Tinkercad · resistor power",
+    "id": "mine-z1-resistor-12v-470",
+    "options": [
+      "No: P = 12² / 470 ≈ 0.31 W, too much",
+      "Yes: I = 12 / 470 ≈ 26 mA is small",
+      "Yes: 0.25 W is always enough for 12 V",
+      "No: P = 12 × 470 = 5640 W"
+    ],
+    "origin": "mine",
+    "tags": [
+      "power-rating",
+      "ohms-law"
+    ],
+    "title": "12 V across a 470 Ω resistor rated 0.25 W. Is it safe?",
+    "topic": "electronics",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    int8_t t = -3;\n    printf(\"%d %d\\n\", t >> 1, t / 2);\n}",
+    "difficulty": 2,
+    "explain": "On gcc and clang, >> on a negative value is an arithmetic shift: it rounds down, so -3 >> 1 is -2. Division in C rounds toward zero, so -3 / 2 is -1. The two are not the same for negative numbers. The standard says >> on negatives is implementation-defined.",
+    "from": "TMP36 lesson · negative temperatures",
+    "id": "mine-z1-neg-shift-div",
+    "lang": "c",
+    "options": [
+      "-2 -1",
+      "-1 -1",
+      "-2 -2",
+      "-1 -2"
+    ],
+    "origin": "mine",
+    "tags": [
+      "signed-division",
+      "bit-manipulation"
+    ],
+    "title": "int8_t t = -3. Shift by one versus divide by two. Output? (gcc/clang)",
+    "topic": "c",
+    "type": "quiz",
+    "verify": {
+      "expect": "-2 -1",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "fn main() {\n    let duty: u8 = 300;\n    println!(\"{}\", duty);\n}",
+    "difficulty": 1,
+    "explain": "The lint overflowing_literals is deny by default, so a literal that does not fit in u8 stops the build. C would silently give 44. Rust also catches this at compile time for plain literals. For runtime values use try_from or saturating math.",
+    "from": "Rust practice · integer types",
+    "id": "mine-z1-rs-literal-range",
+    "lang": "rust",
+    "options": [
+      "Compile error: literal out of range",
+      "Prints 44",
+      "Prints 255",
+      "Panics at runtime"
+    ],
+    "origin": "mine",
+    "tags": [
+      "integer-overflow",
+      "narrowing"
+    ],
+    "title": "Duty value 300 stored in u8. What does rustc do?",
+    "topic": "rust",
+    "type": "quiz",
+    "verify": {
+      "compileFail": true,
+      "lang": "rust"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint32_t reg = 0xFF;\n    reg &= ~(0x3u << 4);\n    reg |= (2u << 4);\n    printf(\"%02X\\n\", (unsigned)reg);\n}",
+    "difficulty": 2,
+    "explain": "First clear: 0xFF & ~0x30 = 0xCF. Then set: 0xCF | 0x20 = 0xEF. Skip the clear and you get 0xFF, because OR can never clear a bit. This is the same clear-then-set pattern as in your MODER code.",
+    "from": "STM32 driver · GPIO_Init",
+    "id": "mine-z1-moder-set-field",
+    "lang": "c",
+    "options": [
+      "EF",
+      "FF",
+      "CF",
+      "EF is wrong: the clear step is missing"
+    ],
+    "origin": "mine",
+    "tags": [
+      "registers",
+      "bit-manipulation"
+    ],
+    "title": "Set a 2-bit field at bits 5:4 to 0b10 in a register that holds 0xFF. Result?",
+    "topic": "c",
+    "type": "quiz",
+    "verify": {
+      "expect": "EF",
+      "lang": "c"
+    }
+  },
+  {
+    "bugLines": [
+      4
+    ],
+    "code": "uint8_t table[256];\n\nvoid fill(void) {\n    for (uint8_t i = 0; i < 256; i++) {\n        table[i] = i;\n    }\n}",
+    "difficulty": 1,
+    "explain": "A uint8_t is at most 255, so i < 256 is always true. When i reaches 255 and gets ++, it wraps to 0 and the loop never ends. Use a wider counter, such as uint16_t or size_t.",
+    "fix": "for (uint16_t i = 0; i < 256; i++) {\n    table[i] = (uint8_t)i;\n}",
+    "from": "Arduino lessons · loops",
+    "id": "mine-z1-bug-u8-loop-256",
+    "lang": "c",
+    "origin": "mine",
+    "tags": [
+      "loop-counter",
+      "integer-overflow"
+    ],
+    "title": "Fill a 256-byte table. The program never ends. Tap the bug.",
+    "topic": "c",
+    "type": "bug"
+  },
+  {
+    "bugLines": [
+      1,
+      4
+    ],
+    "code": "#define SQUARE(x) x * x\n\nint area(int side) {\n    return SQUARE(side + 1);\n}",
+    "difficulty": 2,
+    "explain": "The macro is plain text. SQUARE(side + 1) becomes side + 1 * side + 1, so 2 + 2 + 1 = 5. Put parentheses around the argument and around the whole body. Better: use a static inline function.",
+    "fix": "#define SQUARE(x) ((x) * (x))",
+    "from": "C review · macros",
+    "id": "mine-z1-bug-square-macro",
+    "lang": "c",
+    "origin": "mine",
+    "tags": [
+      "macro",
+      "side-effects"
+    ],
+    "title": "area(2) should be 9, but it returns 5. Tap the bug.",
+    "topic": "c",
+    "type": "bug"
+  },
+  {
+    "diff": " static char name[8];\n \n void set_name(const char *src) {\n-    strcpy(name, src);\n+    strncpy(name, src, sizeof(name));\n }",
+    "difficulty": 2,
+    "explain": "strncpy does not add a '\\0' when src is as long as the buffer or longer. Then name is not a valid string and later reads run past the end. Copy at most size - 1 bytes and write the terminator yourself.",
+    "fix": "static char name[8];\n\nvoid set_name(const char *src) {\n    strncpy(name, src, sizeof(name) - 1);\n    name[sizeof(name) - 1] = '\\0';\n}",
+    "from": "PR review · strings",
+    "id": "mine-z1-pr-strncpy-name",
+    "lang": "c",
+    "origin": "mine",
+    "pr": {
+      "author": "dev-anna",
+      "body": "strcpy can overflow. Use strncpy with the buffer size.",
+      "title": "Copy the device name safely",
+      "verdict": "changes"
+    },
+    "tags": [
+      "string-termination",
+      "buffer-overflow"
+    ],
+    "topic": "c",
+    "type": "pr"
+  },
+  {
+    "bullets": [
+      "Voltage: is the pin 5 V tolerant, or only 3.3 V? Check the absolute maximum rating.",
+      "Current: how many mA can one pin source or sink? Drive bigger loads with a transistor or MOSFET.",
+      "Reset state: is the pin floating, pulled up or an input at boot? Add an external pull if it matters.",
+      "Alternate function: does the pin share a job, such as a boot strap or a debug pin?",
+      "Logic levels: compare VOH/VOL of the output with VIH/VIL of the input, not just the supply voltage."
+    ],
+    "difficulty": 1,
+    "from": "Tinkercad · next steps",
+    "id": "mine-z1-concept-datasheet-gpio",
+    "origin": "mine",
+    "tags": [
+      "review-checklist",
+      "logic-levels"
+    ],
+    "title": "Before you wire a new pin: 5 datasheet checks",
+    "topic": "electronics",
+    "type": "concept"
   }
 ]
