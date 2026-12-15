@@ -1,0 +1,246 @@
+[
+ {
+  "id": "mine-z2-timer2-ocr-8ms",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "timers",
+   "off-by-one"
+  ],
+  "difficulty": 2,
+  "title": "Uno, Timer2 (8-bit), prescaler 1024, interrupt every 8 ms. What is OCR2A?",
+  "code": "#include <stdio.h>\nint main(void) {\n    long f = 16000000L, pre = 1024;\n    long ticks = f / pre * 8 / 1000;\n    printf(\"%ld\\n\", ticks - 1);\n}",
+  "lang": "c",
+  "options": [
+   "124",
+   "125",
+   "126",
+   "15624"
+  ],
+  "answer": 0,
+  "explain": "16 MHz / 1024 = 15 625 ticks per second. In 8 ms that is 125 ticks. CTC counts from 0 to OCR2A, so you need 125 - 1 = 124. It also fits in 8 bits (max 255).",
+  "verify": {
+   "lang": "c",
+   "expect": "124"
+  },
+  "origin": "mine",
+  "from": "Arduino timers · CTC"
+ },
+ {
+  "id": "mine-z2-adc-3v3-mv",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "integer-division",
+   "truncation"
+  ],
+  "difficulty": 2,
+  "title": "ADC 10-bit with 3.3 V reference. value = 512. How many mV does this print?",
+  "code": "#include <stdio.h>\nint main(void) {\n    long value = 512;\n    long mv = value * 3300 / 1023;\n    printf(\"%ld\\n\", mv);\n}",
+  "lang": "c",
+  "options": [
+   "1651",
+   "1652",
+   "1650",
+   "1689"
+  ],
+  "answer": 0,
+  "explain": "512 * 3300 = 1 689 600. Divided by 1023 it is 1651.6. Integer division cuts the .6 and gives 1651. Multiply first, divide last, or you lose the small part. Add 511 before dividing if you want rounding.",
+  "verify": {
+   "lang": "c",
+   "expect": "1651"
+  },
+  "origin": "mine",
+  "from": "Tinkercad lesson 6 · ADC math"
+ },
+ {
+  "id": "mine-z2-led-3v3-current",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "ohms-law",
+   "led"
+  ],
+  "difficulty": 1,
+  "title": "Red LED (Vf = 2.0 V) on a 3.3 V pin with a 100 Ω resistor. What is the current?",
+  "code": null,
+  "lang": null,
+  "options": [
+   "13 mA",
+   "20 mA",
+   "6.5 mA",
+   "33 mA"
+  ],
+  "answer": 0,
+  "explain": "The resistor sees 3.3 - 2.0 = 1.3 V. I = 1.3 V / 100 Ω = 13 mA. Not 33 mA: the LED already takes 2 V. Check that the pin can give 13 mA before you wire it.",
+  "origin": "mine",
+  "from": "Tinkercad · LED + resistor"
+ },
+ {
+  "id": "mine-z2-bug-square-macro",
+  "type": "bug",
+  "topic": "c",
+  "tags": [
+   "macro",
+   "side-effects"
+  ],
+  "difficulty": 1,
+  "from": "Arduino lessons · macros",
+  "title": "SQUARE(a + 1) should give 16, but the program returns 7. Tap the bug.",
+  "lang": "c",
+  "code": "#define SQUARE(x) x * x\n\nint main(void) {\n    int a = 3;\n    int y = SQUARE(a + 1);\n    return y;\n}",
+  "bugLines": [
+   1,
+   5
+  ],
+  "explain": "The macro only pastes text: a + 1 * a + 1 = 3 + 3 + 1 = 7. Put every argument and the whole body in parentheses. Better: use a small inline function.",
+  "fix": "#define SQUARE(x) ((x) * (x))",
+  "origin": "mine"
+ },
+ {
+  "id": "mine-z2-rs-as-casts",
+  "type": "quiz",
+  "topic": "rust",
+  "tags": [
+   "truncation",
+   "float-cast"
+  ],
+  "difficulty": 2,
+  "title": "What does this Rust program print?",
+  "code": "fn main() {\n    let a = 300i32 as u8;\n    let b = -1i32 as u8;\n    let c = 3.9f32 as u8;\n    let d = 300.0f32 as u8;\n    println!(\"{a} {b} {c} {d}\");\n}",
+  "lang": "rust",
+  "options": [
+   "44 255 3 255",
+   "44 255 4 255",
+   "255 255 3 255",
+   "44 0 3 44"
+  ],
+  "answer": 0,
+  "explain": "Int to int with as keeps the low bits: 300 becomes 44, -1 becomes 255. Float to int cuts the fraction (3.9 becomes 3) and saturates at the limit (300.0 becomes 255). Use try_from when a wrong value matters.",
+  "verify": {
+   "lang": "rust",
+   "expect": "44 255 3 255"
+  },
+  "origin": "mine",
+  "from": "Rust practice · as casts"
+ },
+ {
+  "id": "mine-z2-bit-idioms",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "bit-manipulation",
+   "registers"
+  ],
+  "difficulty": 1,
+  "title": "Clear, set, toggle. What does this print?",
+  "code": "#include <stdio.h>\n#include <stdint.h>\nint main(void) {\n    uint8_t x = 0x0A;\n    x &= ~(1 << 1);\n    x |= (1 << 2);\n    x ^= 1;\n    printf(\"%d\\n\", x);\n}",
+  "lang": "c",
+  "options": [
+   "13",
+   "14",
+   "11",
+   "15"
+  ],
+  "answer": 0,
+  "explain": "0x0A = 1010. Clear bit 1: 1000. Set bit 2: 1100. Toggle bit 0: 1101 = 13. This is the pattern for every register write: &= ~mask clears, |= mask sets, ^= mask toggles.",
+  "verify": {
+   "lang": "c",
+   "expect": "13"
+  },
+  "origin": "mine",
+  "from": "STM32 driver · register bits"
+ },
+ {
+  "id": "mine-z2-pr-spi-timeout",
+  "type": "pr",
+  "topic": "embedded",
+  "tags": [
+   "peripheral-timing",
+   "blocking-delay"
+  ],
+  "difficulty": 2,
+  "from": "STM32 driver · review",
+  "lang": "c",
+  "pr": {
+   "author": "copilot-bot",
+   "title": "Add spi_read helper",
+   "body": "Small helper that sends a dummy byte and returns the byte we get back. Wait on RXNE until data is ready.",
+   "verdict": "changes"
+  },
+  "diff": "+uint8_t spi_read(void) {\n+    SPI1->DR = 0xFF;\n+    while (!(SPI1->SR & SPI_SR_RXNE)) {}\n+    return (uint8_t)SPI1->DR;\n+}",
+  "explain": "The loop waits forever if RXNE never comes: a wrong clock, a stuck bus or a disabled SPI. The whole firmware hangs here. Add a timeout and return an error the caller can handle.",
+  "fix": "bool spi_read(uint8_t *out) {\n    SPI1->DR = 0xFF;\n    uint32_t n = 100000;\n    while (!(SPI1->SR & SPI_SR_RXNE)) {\n        if (--n == 0) {\n            return false;  // timeout\n        }\n    }\n    *out = (uint8_t)SPI1->DR;\n    return true;\n}",
+  "origin": "mine"
+ },
+ {
+  "id": "mine-z2-pullup-current",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "pull-up",
+   "ohms-law"
+  ],
+  "difficulty": 1,
+  "title": "10 kΩ pull-up to 5 V. The button is pressed and ties the pin to GND. What current flows in the resistor?",
+  "code": null,
+  "lang": null,
+  "options": [
+   "0.5 mA",
+   "5 mA",
+   "50 µA",
+   "0 mA"
+  ],
+  "answer": 0,
+  "explain": "With the button closed, the full 5 V is over the 10 kΩ. I = 5 V / 10 kΩ = 0.5 mA. It is small, but it flows all the time the button is held. A bigger pull-up saves power, a smaller one is more stable against noise.",
+  "origin": "mine",
+  "from": "Tinkercad lesson 3 · button"
+ },
+ {
+  "id": "mine-z2-map-servo-us",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "integer-division",
+   "fixed-point"
+  ],
+  "difficulty": 2,
+  "title": "Arduino map() math for a pot to servo pulse. x = 100. What does this print?",
+  "code": "#include <stdio.h>\nlong m(long x, long a, long b, long c, long d) {\n    return (x - a) * (d - c) / (b - a) + c;\n}\nint main(void) {\n    printf(\"%ld\\n\", m(100, 0, 1023, 1000, 2000));\n}",
+  "lang": "c",
+  "options": [
+   "1097",
+   "1098",
+   "1100",
+   "1000"
+  ],
+  "answer": 0,
+  "explain": "(100 - 0) * 1000 / 1023 = 97.75. Integer division cuts it to 97, so the result is 1097 µs. map() never rounds. For servos this is fine, the error is under 1 µs.",
+  "verify": {
+   "lang": "c",
+   "expect": "1097"
+  },
+  "origin": "mine",
+  "from": "Tinkercad lesson 7 · servo prep"
+ },
+ {
+  "id": "mine-z2-concept-isr-rules",
+  "type": "concept",
+  "topic": "embedded",
+  "tags": [
+   "isr",
+   "review-checklist"
+  ],
+  "difficulty": 2,
+  "from": "Arduino · interrupts next",
+  "title": "Before you write an ISR: 5 rules",
+  "bullets": [
+   "Keep it short: set a flag or save one value, do the work in loop().",
+   "Shared variables are volatile. Multi-byte ones need a short interrupt-off copy in loop().",
+   "No Serial.print, no delay(), no malloc inside an ISR.",
+   "millis() does not advance inside an ISR, so never wait for it there.",
+   "Clear or acknowledge the interrupt source, or the ISR fires again and again."
+  ],
+  "origin": "mine"
+ }
+]

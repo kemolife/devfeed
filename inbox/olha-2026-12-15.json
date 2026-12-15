@@ -1,0 +1,192 @@
+[
+ {
+  "id": "fp-t9-empty-zero-name",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "validation",
+   "type-juggling"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: a PR checks the file name with empty($name). A user sends the name 0. What do you get?",
+  "code": "$name = '0';\necho json_encode([\n    empty($name),\n    $name === '',\n]);",
+  "lang": "php",
+  "options": [
+   "[true,false]",
+   "[false,false]",
+   "[true,true]",
+   "[false,true]"
+  ],
+  "answer": 0,
+  "explain": "empty() treats the string '0' as empty, so a valid file name is rejected. The strict check === '' is false. Use === '' (or trim and compare) when you mean an empty string.",
+  "verify": {
+   "lang": "php",
+   "expect": "[true,false]"
+  }
+ },
+ {
+  "id": "fp-t9-json-unicode",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "json",
+   "encoding"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: a file holds the name café. The API returns it with json_encode. What does the client get as raw text?",
+  "code": "echo json_encode(['name' => 'café']);",
+  "lang": "php",
+  "options": [
+   "{\"name\":\"caf\\u00e9\"}",
+   "{\"name\":\"café\"}",
+   "{\"name\":\"caf?\"}",
+   "{\"name\":null}"
+  ],
+  "answer": 0,
+  "explain": "By default json_encode writes non-ASCII characters as \\uXXXX escapes. A JSON parser in the browser reads them back as é, so it works. Add JSON_UNESCAPED_UNICODE only if you want readable raw text.",
+  "verify": {
+   "lang": "php",
+   "expect": "{\"name\":\"caf\\u00e9\"}"
+  }
+ },
+ {
+  "id": "fp-t9-put-contents-zero",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "error-handling",
+   "type-juggling"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: write([]) saves an empty CSV. The code checks if (!$bytes) to find an error. What happens?",
+  "code": "$tmp = sys_get_temp_dir() . '/t9_' . getmypid();\n$r = file_put_contents($tmp, '');\nunlink($tmp);\necho json_encode([$r === false, !$r]);",
+  "lang": "php",
+  "options": [
+   "[false,true]",
+   "[true,true]",
+   "[false,false]",
+   "[true,false]"
+  ],
+  "answer": 0,
+  "explain": "file_put_contents returns the number of bytes written. For an empty file that is 0, not false. !$r is true, so a good write looks like an error. Compare with === false.",
+  "verify": {
+   "lang": "php",
+   "expect": "[false,true]"
+  }
+ },
+ {
+  "id": "fp-t9-array-search-zero",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "arrays",
+   "type-juggling"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: the code looks up the format with if (array_search('csv', $formats)). csv is the first item. What does this print?",
+  "code": "$formats = ['csv', 'json'];\n$found = array_search('csv', $formats);\necho $found ? 'found' : 'missing';",
+  "lang": "php",
+  "options": [
+   "missing",
+   "found",
+   "0",
+   "Error"
+  ],
+  "answer": 0,
+  "explain": "array_search returns the key, and the key of the first item is 0. 0 is falsy, so the check says missing. Use in_array for a yes/no answer, or compare with !== false.",
+  "verify": {
+   "lang": "php",
+   "expect": "missing"
+  }
+ },
+ {
+  "id": "php-t9-modulo-intdiv",
+  "type": "quiz",
+  "topic": "php",
+  "tags": [
+   "integer-division",
+   "operators"
+  ],
+  "difficulty": 2,
+  "title": "PHP 8. Signs with % and intdiv. What does this print?",
+  "code": "echo 7 % -3, ' ', -7 % 3, ' ', intdiv(-7, 2);",
+  "lang": "php",
+  "options": [
+   "1 -1 -3",
+   "1 1 -4",
+   "-2 -1 -3",
+   "1 -1 -4"
+  ],
+  "answer": 0,
+  "explain": "% takes the sign of the left number: 7 % -3 = 1 and -7 % 3 = -1. intdiv cuts toward zero, so -7 / 2 gives -3, not -4.",
+  "verify": {
+   "lang": "php",
+   "expect": "1 -1 -3"
+  }
+ },
+ {
+  "id": "js-t9-typeof-quirks",
+  "type": "quiz",
+  "topic": "js",
+  "tags": [
+   "type-coercion"
+  ],
+  "difficulty": 2,
+  "title": "What does Node print?",
+  "code": "console.log(\n  typeof null,\n  typeof undefined,\n  typeof NaN,\n  typeof []\n);",
+  "lang": "js",
+  "options": [
+   "object undefined number object",
+   "null undefined NaN array",
+   "object undefined NaN array",
+   "null undefined number object"
+  ],
+  "answer": 0,
+  "explain": "typeof null is 'object', an old bug that stays. NaN is a number. An array is an object, so use Array.isArray to test for arrays.",
+  "verify": {
+   "lang": "js",
+   "expect": "object undefined number object"
+  }
+ },
+ {
+  "id": "composer-t9-tilde-two",
+  "type": "quiz",
+  "topic": "composer",
+  "tags": [
+   "versions",
+   "constraints"
+  ],
+  "difficulty": 2,
+  "title": "composer.json has \"vendor/lib\": \"~1.2\". Versions 1.9.0 and 2.0.0 exist. What does composer install?",
+  "code": null,
+  "lang": null,
+  "options": [
+   "1.9.0",
+   "1.2.0",
+   "2.0.0",
+   "1.2.9"
+  ],
+  "answer": 0,
+  "explain": "~1.2 means >=1.2 and <2.0, the same as ^1.2. Only with three parts (~1.2.3) does it stay inside the minor version. So composer takes the highest 1.x: 1.9.0."
+ },
+ {
+  "id": "git-t9-log-range",
+  "type": "quiz",
+  "topic": "git",
+  "tags": [
+   "history"
+  ],
+  "difficulty": 2,
+  "title": "You are on feature. What does git log --oneline main..feature show?",
+  "code": null,
+  "lang": null,
+  "options": [
+   "Commits that are in feature but not in main",
+   "Commits that are in main but not in feature",
+   "All commits in both branches",
+   "Only the merge base commit"
+  ],
+  "answer": 0,
+  "explain": "A..B means: reachable from B, not from A. So you see the commits you would add to main with a merge. Swap the names (feature..main) to see what you miss from main."
+ }
+]
