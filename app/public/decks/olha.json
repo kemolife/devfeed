@@ -9916,5 +9916,175 @@
     "title": "You are on feature. What does git log --oneline main..feature show?",
     "topic": "git",
     "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "The built-in server is single process by default. Requests queue, so no two scripts run together. You can start it with the env variable PHP_CLI_SERVER_WORKERS=4 (PHP 7.4+, only for development). A real race test needs PHP-FPM or workers, or a test that calls the service from two processes.",
+    "id": "fp-u1-php-s-single",
+    "options": [
+      "php -S handles one request at a time by default, so the two writes run one after the other",
+      "php -S locks every file in storage/ by itself",
+      "PHP ignores the second request with the same URL",
+      "file_exists() always waits for the other request"
+    ],
+    "tags": [
+      "concurrency",
+      "tooling"
+    ],
+    "title": "Senior asks: you test the 201/200 race by sending two writes at once to php -S (composer serve). The race never shows. Why?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "BinaryFileResponse streams the file, sets Content-Length and supports Range requests. Add setContentDisposition(ATTACHMENT, $name) for the file name. readfile() prints the file itself and returns a number, so Response(readfile()) is a bug. Resolve the name with basename() first, like the other actions.",
+    "id": "fp-u1-binary-download",
+    "options": [
+      "new JsonResponse(file_get_contents($path))",
+      "new BinaryFileResponse($path)",
+      "echo file_get_contents($path);",
+      "new Response(readfile($path))"
+    ],
+    "tags": [
+      "http",
+      "api-design"
+    ],
+    "title": "Senior asks: you add a download action that sends the original CSV file. Which Symfony class is the right tool?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "difficulty": 3,
+    "explain": "json_decode gives mixed, because the input is not under your control. PHPStan is right: you did not check the shape. Validate first (is_array, key exists, type). A @var comment only silences the tool, the bad input still crashes at run time.",
+    "id": "fp-u1-phpstan-mixed",
+    "options": [
+      "Add /** @var array $data */ above the line and move on",
+      "Check is_array($data) and array_key_exists('id', $data), then use it",
+      "Put @phpstan-ignore on the line",
+      "Cast it: (int) json_decode($text, true)['id']"
+    ],
+    "tags": [
+      "tooling",
+      "ai-code-review"
+    ],
+    "title": "Senior asks: PHPStan (high level) says: Cannot access offset 'id' on mixed. The line is json_decode($text, true)['id']. What is the right fix?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "A stub only returns prepared answers. A mock also checks calls with expects(). If you never verify a call, createStub() tells the reader: this is just a helper. Keep createMock() for tests where the call itself is the point, like checking that write() is called once.",
+    "id": "fp-u1-stub-vs-mock",
+    "options": [
+      "createStub(): it only gives answers and cannot verify calls",
+      "createMock() is always better",
+      "A real class that extends FileActionsInterface",
+      "Mockery only"
+    ],
+    "tags": [
+      "testing",
+      "oop"
+    ],
+    "title": "Senior asks: in FileServiceTest you mock FileActionsInterface and only set a return value for read(). You never use expects(). What is clearer?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "code": "$n = 1;\n$byVal = function () use ($n) {\n    return $n;\n};\n$byRef = function () use (&$n) {\n    return $n;\n};\n$n = 5;\necho $byVal(), $byRef();",
+    "difficulty": 2,
+    "explain": "use ($n) copies the value when the closure is created, so it stays 1. use (&$n) keeps a reference, so it sees the later change and returns 5. The output is 15. An arrow function fn() => $n also captures by value at creation.",
+    "id": "php-u1-closure-use-ref",
+    "lang": "php",
+    "options": [
+      "11",
+      "15",
+      "51",
+      "55"
+    ],
+    "tags": [
+      "closures",
+      "references"
+    ],
+    "title": "PHP 8. What does this print?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "15",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "trait A { function hi() { return 'A'; } }\ntrait B { function hi() { return 'B'; } }\n\nclass C {\n    use A, B {\n        B::hi insteadof A;\n        A::hi as hiA;\n    }\n}\n$c = new C();\necho $c->hi(), $c->hiA();",
+    "difficulty": 2,
+    "explain": "Two traits with the same method name give a fatal error unless you solve it. B::hi insteadof A picks B for hi(). A::hi as hiA keeps A's version under a new name. So hi() is B and hiA() is A: BA. Traits copy code in, they are not inheritance.",
+    "id": "oop-u1-trait-insteadof",
+    "lang": "php",
+    "options": [
+      "AB",
+      "BA",
+      "BB",
+      "Fatal error"
+    ],
+    "tags": [
+      "traits",
+      "inheritance"
+    ],
+    "title": "PHP 8. Two traits have the same method. What does this print?",
+    "topic": "oop",
+    "type": "quiz",
+    "verify": {
+      "expect": "BA",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "console.log(typeof f, typeof g);\n\nfunction f() {}\nvar g = function () {};",
+    "difficulty": 2,
+    "explain": "A function declaration is hoisted with its body, so f works before its line. var g is hoisted too, but only the name, with the value undefined. The function expression is assigned later. So typeof g is undefined.",
+    "id": "js-u1-hoisting",
+    "lang": "js",
+    "options": [
+      "function function",
+      "function undefined",
+      "undefined undefined",
+      "ReferenceError"
+    ],
+    "tags": [
+      "scope",
+      "hoisting"
+    ],
+    "title": "What does Node print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "function undefined",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "composer prohibits (alias why-not) lists the packages that stop a given package or version from being installed. composer why answers the other question: who needs this package. Use prohibits when an install or update is blocked.",
+    "id": "composer-u1-prohibits",
+    "options": [
+      "composer why vendor/lib",
+      "composer prohibits php 8.5",
+      "composer outdated",
+      "composer diagnose"
+    ],
+    "tags": [
+      "composer-commands",
+      "versions"
+    ],
+    "title": "composer require vendor/lib fails: it needs PHP ^8.5, but you run 8.4. Which command shows what blocks the install?",
+    "topic": "composer",
+    "type": "quiz"
   }
 ]

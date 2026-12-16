@@ -12914,5 +12914,226 @@
     "title": "Before you write an ISR: 5 rules",
     "topic": "embedded",
     "type": "concept"
+  },
+  {
+    "answer": 2,
+    "difficulty": 2,
+    "explain": "Pin change vectors are per port. D0–D7 is port D (PCINT2_vect), D8–D13 is port B (PCINT0_vect), A0–A5 is port C (PCINT1_vect). D2 is PD2, so PCINT2_vect. One vector serves 8 pins and fires on both edges: read the pin in the ISR to see which edge it was.",
+    "from": "Uno lessons · interrupts",
+    "id": "mine-k1-pcint-vector",
+    "options": [
+      "PCINT0_vect",
+      "PCINT1_vect",
+      "PCINT2_vect",
+      "INT1_vect"
+    ],
+    "origin": "mine",
+    "tags": [
+      "isr",
+      "gpio"
+    ],
+    "title": "Button on D2. You want a pin change interrupt, not INT0. Which vector fires?",
+    "topic": "embedded",
+    "type": "quiz"
+  },
+  {
+    "answer": 2,
+    "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n  const uint8_t seq[4] = {0, 1, 3, 2};\n  const uint8_t in[5] = {1, 3, 2, 0, 2};\n  uint8_t i = 0;\n  int pos = 0;\n  for (int k = 0; k < 5; k++) {\n    if (in[k] == seq[(i + 1) % 4]) {\n      pos++; i = (i + 1) % 4;\n    } else if (in[k] == seq[(i + 3) % 4]) {\n      pos--; i = (i + 3) % 4;\n    }\n  }\n  printf(\"%d\\n\", pos);\n}",
+    "difficulty": 2,
+    "explain": "The Gray sequence is 00, 01, 11, 10. The first four readings step forward: pos = 4, i back at 0. The last reading, 2 (10), is the step before 00, so it is backward: pos = 3. Only one bit changes per step. A jump of two bits means a missed state.",
+    "from": "Next step · rotary encoder",
+    "id": "mine-k1-encoder-gray",
+    "lang": "c",
+    "options": [
+      "5",
+      "4",
+      "3",
+      "1"
+    ],
+    "origin": "mine",
+    "tags": [
+      "state-machine",
+      "edge-detection"
+    ],
+    "title": "Encoder on 2 pins. A and B as 2-bit value. What is pos?",
+    "topic": "c",
+    "type": "quiz",
+    "verify": {
+      "expect": "3",
+      "lang": "c"
+    }
+  },
+  {
+    "bullets": [
+      "The output is a Gray code (00, 01, 11, 10). Only one bit changes per step.",
+      "Decode with a state table: previous + new state gives +1, -1 or 0 (invalid jump).",
+      "Watch both pins with pin change interrupts, or poll faster than the fastest turn.",
+      "Contact bounce makes extra steps. A state table ignores most of them; add a small RC filter if needed."
+    ],
+    "difficulty": 1,
+    "from": "Next step · rotary encoder",
+    "id": "mine-k1-concept-encoder",
+    "origin": "mine",
+    "tags": [
+      "review-checklist",
+      "debounce"
+    ],
+    "title": "Rotary encoder on the Uno: 4 rules",
+    "topic": "embedded",
+    "type": "concept"
+  },
+  {
+    "answer": 0,
+    "difficulty": 1,
+    "explain": "Sound travels about 1 cm in 29 us. The pulse covers the way to the object AND back, so one cm of distance costs 58 us. 11600 / 58 = 200 cm. Forgetting the return trip gives double (400 cm). pulseIn returns 0 on timeout, so check for 0.",
+    "from": "Next step · ultrasonic sensor",
+    "id": "mine-k1-hcsr04-us",
+    "options": [
+      "200 cm",
+      "400 cm",
+      "100 cm",
+      "50 cm"
+    ],
+    "origin": "mine",
+    "tags": [
+      "timers",
+      "resolution"
+    ],
+    "title": "HC-SR04: pulseIn(echo, HIGH) returns 11600 us. Sound is about 343 m/s. How far is the object?",
+    "topic": "embedded",
+    "type": "quiz"
+  },
+  {
+    "diff": " void on_press(void) {\n     count++;\n+    EEPROM.write(0, count & 0xFF);\n+    EEPROM.write(1, count >> 8);\n }",
+    "difficulty": 2,
+    "explain": "AVR EEPROM cells last about 100 000 writes. A busy button or a bouncing contact burns the same two cells fast. Mark the value as changed and save it rarely. EEPROM.put writes only the bytes that differ.",
+    "fix": "static uint16_t saved;\nstatic bool dirty;\n\nvoid on_press(void) {\n    count++;\n    dirty = true;\n}\n\nvoid save_if_needed(void) {  // every 10 s\n    if (dirty && count != saved) {\n        EEPROM.put(0, count);  // skips same bytes\n        saved = count;\n        dirty = false;\n    }\n}",
+    "from": "Next step · EEPROM",
+    "id": "mine-k1-pr-eeprom-count",
+    "lang": "c",
+    "origin": "mine",
+    "pr": {
+      "author": "dev-mark",
+      "body": "Writes the counter to EEPROM on every press, so it survives a reset.",
+      "title": "Keep the press counter after power off",
+      "verdict": "changes"
+    },
+    "tags": [
+      "flash-wear",
+      "review-checklist"
+    ],
+    "topic": "embedded",
+    "type": "pr"
+  },
+  {
+    "answer": 2,
+    "code": "char buf[16];\nfloat t = 21.5f;\n\nsprintf(buf, \"%f\", t);\nSerial.println(buf);",
+    "difficulty": 2,
+    "explain": "The default avr-libc printf has no float support, so %f prints ?. It still compiles. Use dtostrf() or print integers: temp_x10 = 215, then show 21 and 5 separately. This is one more reason for the fixed-point output from lesson 6.",
+    "from": "Tinkercad lesson 6 · TMP36 output",
+    "id": "mine-k1-avr-printf-float",
+    "lang": "c",
+    "options": [
+      "21.500000",
+      "21.5",
+      "?",
+      "Compile error"
+    ],
+    "origin": "mine",
+    "tags": [
+      "format-string",
+      "fixed-point"
+    ],
+    "title": "Uno (avr-libc default). What does this print?",
+    "topic": "embedded",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "fn main() {\n    let raw = [0x01u8, 0x02];\n    let v = u16::from_be_bytes(raw);\n    println!(\"{}\", v);\n}",
+    "difficulty": 1,
+    "explain": "from_be_bytes treats the first byte as the most significant: 0x0102 = 258. from_le_bytes would give 0x0201 = 513. Read the datasheet for the byte order of each register. This is safer than shifting by hand with as casts.",
+    "from": "I2C lesson · sensor bytes",
+    "id": "mine-k1-rs-from-be",
+    "lang": "rust",
+    "options": [
+      "258",
+      "513",
+      "3",
+      "Compile error"
+    ],
+    "origin": "mine",
+    "tags": [
+      "endianness"
+    ],
+    "title": "Sensor sends the high byte first. What does this print?",
+    "topic": "rust",
+    "type": "quiz",
+    "verify": {
+      "expect": "258",
+      "lang": "rust"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 3,
+    "explain": "Most RP2350 peripheral registers have atomic aliases: +0x1000 XOR, +0x2000 SET, +0x3000 CLR. A write to the SET alias sets only the bits you write as 1. It needs no read-modify-write, so an interrupt cannot break it. Check that your peripheral supports the aliases.",
+    "from": "RP2350 bare metal · register access",
+    "id": "mine-k1-rp2350-set-alias",
+    "options": [
+      "Bit 5 is set, other bits stay unchanged",
+      "Bit 5 is set, all other bits are cleared",
+      "Bit 5 is toggled",
+      "Bus fault, the alias is read-only"
+    ],
+    "origin": "mine",
+    "tags": [
+      "registers",
+      "rmw-race"
+    ],
+    "title": "RP2350: you write (1u << 5) to the SET alias (base + 0x2000) of a register. What happens?",
+    "topic": "cpp",
+    "type": "quiz"
+  },
+  {
+    "bugLines": [
+      4
+    ],
+    "code": "void log_event(void) {\n    cli();\n    events++;\n    sei();\n}\n\nvoid send_frame(void) {\n    cli();\n    log_event();\n    uart_write_all();\n    sei();\n}",
+    "difficulty": 2,
+    "explain": "sei() always enables interrupts. Called inside send_frame()'s critical section, log_event() turns them on too early, and the ISR can run in the middle of uart_write_all(). Save SREG, call cli(), then restore the saved value. Then nested sections work.",
+    "fix": "void log_event(void) {\n    uint8_t s = SREG;  // remember the old state\n    cli();\n    events++;\n    SREG = s;          // restore, do not just sei()\n}",
+    "from": "Uno lessons · interrupts",
+    "id": "mine-k1-bug-cli-sei",
+    "lang": "c",
+    "origin": "mine",
+    "tags": [
+      "critical-section",
+      "isr"
+    ],
+    "title": "Frames sometimes get cut by an ISR. Tap the bug.",
+    "topic": "embedded",
+    "type": "bug"
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "D5 and D6 use Timer0 (about 980 Hz). D3 and D11 use Timer2, and D9 and D10 use Timer1, both about 490 Hz. Timer0 also drives millis(), so changing its prescaler to change PWM frequency breaks millis() and delay().",
+    "from": "Tinkercad lesson 4 · PWM",
+    "id": "mine-k1-pwm-980",
+    "options": [
+      "D3 and D11",
+      "D5 and D6",
+      "D9 and D10",
+      "All six PWM pins are the same"
+    ],
+    "origin": "mine",
+    "tags": [
+      "pwm",
+      "timers"
+    ],
+    "title": "Uno analogWrite: which pins run at about 980 Hz instead of 490 Hz?",
+    "topic": "embedded",
+    "type": "quiz"
   }
 ]
