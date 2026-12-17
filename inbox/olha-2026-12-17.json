@@ -1,0 +1,169 @@
+[
+ {
+  "id": "fp-y1-upload-tmp-cleanup",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "upload",
+   "filesystem"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: a user uploads a text file with broken CSV. upload() throws InvalidFileContent before move_uploaded_file(). What happens to the temp file PHP made?",
+  "options": [
+   "PHP deletes it at the end of the request",
+   "It stays in the temp folder forever",
+   "It is moved to storage/ with a .bad name",
+   "Your code must call unlink() or the disk fills up"
+  ],
+  "answer": 0,
+  "explain": "PHP removes uploaded temp files when the request ends, if they were not moved. You do not need unlink() for this case. Only a file you moved with move_uploaded_file() stays. That is why moving only after all checks is a good order."
+ },
+ {
+  "id": "fp-y1-getcontent-twice",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "http",
+   "request-input"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: getJsonBody() calls $request->getContent() once to check for an empty body and once to decode it. Is the second call empty?",
+  "options": [
+   "No. HttpFoundation keeps the body, both calls return the same string",
+   "Yes. php://input can be read only once",
+   "Yes, unless you call rewind() first",
+   "It depends on the web server"
+  ],
+  "answer": 0,
+  "explain": "Request::getContent() reads the body one time and keeps it in the object. Every later call returns the same string. Reading php://input yourself works the same way in modern PHP, but the Request object is the safe choice. Still, one variable is cleaner than two calls."
+ },
+ {
+  "id": "fp-y1-empty-list-status",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "http",
+   "api-design"
+  ],
+  "difficulty": 1,
+  "title": "Senior asks: storage/ has no files at all. What should ?action=list return?",
+  "options": [
+   "200 with an empty list []",
+   "404 Not Found",
+   "204 No Content with a message",
+   "500 because scandir has no result"
+  ],
+  "answer": 0,
+  "explain": "The list resource exists, it is just empty. Return 200 and []. A 404 means the URL or the file does not exist, and the front end would show an error. Keep the answer shape the same (always a list), so the jQuery code does not need a special case."
+ },
+ {
+  "id": "fp-y1-concept-new-endpoint",
+  "type": "concept",
+  "topic": "project",
+  "tags": [
+   "architecture",
+   "review-checklist"
+  ],
+  "difficulty": 2,
+  "title": "file_processing: 5 checks before you add a new action",
+  "bullets": [
+   "Add the action and its HTTP method to ACTION_METHODS, and to the methods map in app.js. Two lists, one truth: update both.",
+   "Add an arm to match ($action). There is no default, so a missing arm throws UnhandledMatchError (a 500).",
+   "Validate input first: file name through basename, size, extension. Never trust the query string.",
+   "Throw a FileServiceException subclass for expected errors, so the controller maps it to a 4xx code.",
+   "Write a test for the happy path and for one error. Run composer test before you push."
+  ]
+ },
+ {
+  "id": "php-y1-sprintf-pad",
+  "type": "quiz",
+  "topic": "php",
+  "tags": [
+   "formatting"
+  ],
+  "difficulty": 2,
+  "title": "PHP 8. What does this print?",
+  "lang": "php",
+  "code": "echo sprintf('%05.1f', 3.14159);",
+  "options": [
+   "003.1",
+   "3.14159",
+   "03.14",
+   "3.1"
+  ],
+  "answer": 0,
+  "explain": "%05.1f means: width 5, pad with zeros, 1 digit after the point. 3.1 has 3 characters, so two zeros go in front: 003.1. The width counts the dot too. Use number_format() for money, with the thousands separator.",
+  "verify": {
+   "lang": "php",
+   "expect": "003.1"
+  }
+ },
+ {
+  "id": "js-y1-reduce-empty",
+  "type": "quiz",
+  "topic": "js",
+  "tags": [
+   "arrays",
+   "error-handling"
+  ],
+  "difficulty": 2,
+  "title": "What does Node print?",
+  "lang": "js",
+  "code": "const sum = (a) => a.reduce((x, y) => x + y);\ntry {\n  console.log(sum([]));\n} catch (e) {\n  console.log(e.constructor.name);\n}",
+  "options": [
+   "TypeError",
+   "0",
+   "undefined",
+   "RangeError"
+  ],
+  "answer": 0,
+  "explain": "reduce on an empty array with no start value throws TypeError ('Reduce of empty array with no initial value'). With one element it returns that element. Always pass the start value: a.reduce((x, y) => x + y, 0). Then the empty case gives 0.",
+  "verify": {
+   "lang": "js",
+   "expect": "TypeError"
+  }
+ },
+ {
+  "id": "oop-y1-new-in-initializer",
+  "type": "quiz",
+  "topic": "oop",
+  "tags": [
+   "constructors",
+   "dependency-injection"
+  ],
+  "difficulty": 2,
+  "title": "PHP 8.1 or newer. What does this print?",
+  "lang": "php",
+  "code": "class NullLogger {\n    public function log(string $m): void {\n        echo \"null:$m\";\n    }\n}\nclass Svc {\n    public function __construct(\n        private NullLogger $l = new NullLogger()\n    ) {}\n    public function run(): void { $this->l->log('x'); }\n}\n(new Svc())->run();",
+  "options": [
+   "null:x",
+   "Fatal error: default value must be a constant",
+   "Nothing",
+   "TypeError"
+  ],
+  "answer": 0,
+  "explain": "Since PHP 8.1 you can use new in a default parameter value (new in initializers). The object is created at each call that uses the default. It is a handy default for optional services, and tests can still pass their own. It does not work for properties or constants.",
+  "verify": {
+   "lang": "php",
+   "expect": "null:x"
+  }
+ },
+ {
+  "id": "git-y1-empty-folder",
+  "type": "quiz",
+  "topic": "git",
+  "tags": [
+   "git-basics"
+  ],
+  "difficulty": 1,
+  "title": "Your project needs an empty storage/ folder. You create it and run git add . and commit. A colleague clones the repo. What do they get?",
+  "options": [
+   "No storage/ folder: Git does not track empty folders",
+   "An empty storage/ folder",
+   "The folder with a .git file inside",
+   "An error: empty folder in commit"
+  ],
+  "answer": 0,
+  "explain": "Git tracks files, not folders. An empty folder is not in the commit. The usual trick: add a file like storage/.gitkeep (any name works). Then the folder exists after clone. If you ignore uploads, add the rule !storage/.gitkeep too."
+ }
+]

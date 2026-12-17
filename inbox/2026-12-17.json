@@ -1,0 +1,239 @@
+[
+ {
+  "id": "mine-y1-frame-padding",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "struct-padding",
+   "alignment"
+  ],
+  "difficulty": 2,
+  "from": "STM32 driver · packed frames",
+  "lang": "c",
+  "title": "A UART frame struct on a 32-bit ARM MCU. What does this print (size of struct, sum of fields)?",
+  "code": "#include <stdio.h>\n#include <stdint.h>\n\ntypedef struct {\n  uint8_t cmd;\n  uint32_t value;\n  uint8_t crc;\n} Frame;\n\nint main(void) {\n  printf(\"%zu %zu\\n\", sizeof(Frame),\n    sizeof(uint8_t) * 2 + sizeof(uint32_t));\n}",
+  "options": [
+   "12 6",
+   "6 6",
+   "8 6",
+   "12 12"
+  ],
+  "answer": 0,
+  "explain": "The uint32_t needs 4-byte alignment, so 3 padding bytes follow cmd. The struct size must also be a multiple of 4, so 3 more bytes follow crc: 1+3+4+1+3 = 12. Never send such a struct over UART as raw bytes. Pack the bytes by hand, or reorder the fields.",
+  "verify": {
+   "lang": "c",
+   "expect": "12 6"
+  },
+  "origin": "mine"
+ },
+ {
+  "id": "mine-y1-oversample-16",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "adc",
+   "resolution",
+   "integer-overflow"
+  ],
+  "difficulty": 2,
+  "from": "Tinkercad lesson 4 · analogRead",
+  "lang": "c",
+  "title": "Next step: oversampling. 16 samples of a 10-bit ADC, all 1023. Sum in uint16_t, then shift right by 2. What does this print?",
+  "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n  uint16_t sum = 0;\n  for (int i = 0; i < 16; i++)\n    sum += 1023;\n  uint16_t r = sum >> 2;\n  printf(\"%u %u\\n\", sum, r);\n}",
+  "options": [
+   "16368 4092",
+   "16368 1023",
+   "4092 1023",
+   "65535 16383"
+  ],
+  "answer": 0,
+  "explain": "16 x 1023 = 16368, it fits in 16 bits. Summing 16 samples adds 2 bits of range (log2 of 16 is 4, and you drop 2 of them with >> 2). The result 4092 is a 12-bit value. With 64 samples the sum can reach 65472 and still fits. With 65 or more it can overflow uint16_t.",
+  "verify": {
+   "lang": "c",
+   "expect": "16368 4092"
+  },
+  "origin": "mine"
+ },
+ {
+  "id": "mine-y1-port-edges-xor",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "edge-detection",
+   "bit-manipulation"
+  ],
+  "difficulty": 2,
+  "from": "Tinkercad lesson 3 · edge detection",
+  "lang": "c",
+  "title": "Edge detection for 4 buttons on one port at once. prev = 0b1011, now = 0b0010. What does this print (falling mask, rising mask)?",
+  "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n  uint8_t prev = 0x0B, now = 0x02;\n  uint8_t changed = prev ^ now;\n  uint8_t falling = changed & prev;\n  uint8_t rising = changed & now;\n  printf(\"%u %u\\n\", (unsigned)falling,\n         (unsigned)rising);\n}",
+  "options": [
+   "9 0",
+   "1 8",
+   "0 9",
+   "11 2"
+  ],
+  "answer": 0,
+  "explain": "prev ^ now = 0b1001: these two bits changed. Of them, the bits that were 1 before are falling edges: 0b1001 = 9. The bits that are 1 now are rising edges: none. Bit 1 did not change (1 and 1), so it is in neither mask. One XOR checks all pins at once, same idea as your single-button edge code.",
+  "verify": {
+   "lang": "c",
+   "expect": "9 0"
+  },
+  "origin": "mine"
+ },
+ {
+  "id": "mine-y1-rs-wrapping-sub",
+  "type": "quiz",
+  "topic": "rust",
+  "tags": [
+   "tick-wrap",
+   "integer-overflow"
+  ],
+  "difficulty": 2,
+  "from": "Tinkercad lesson 6 · millis() wrap, in Rust",
+  "lang": "rust",
+  "title": "Your millis() wrap lesson, in Rust. now is just after the wrap. What does this print?",
+  "code": "fn main() {\n    let now: u32 = 5;\n    let last: u32 = u32::MAX - 4;\n    println!(\"{} {:?}\",\n        now.wrapping_sub(last),\n        now.checked_sub(last));\n}",
+  "options": [
+   "10 None",
+   "10 Some(10)",
+   "4294967291 None",
+   "It panics"
+  ],
+  "answer": 0,
+  "explain": "wrapping_sub does the same modular math as C unsigned subtraction: 5 - (2^32 - 5) = 10 after the wrap. That is the right elapsed time. checked_sub does not wrap: it returns None on underflow. A plain now - last panics in debug builds, and wraps silently in release.",
+  "verify": {
+   "lang": "rust",
+   "expect": "10 None"
+  },
+  "origin": "mine"
+ },
+ {
+  "id": "mine-y1-bug-exti-clear",
+  "type": "bug",
+  "topic": "embedded",
+  "tags": [
+   "w1c-flag",
+   "isr",
+   "registers"
+  ],
+  "difficulty": 3,
+  "from": "STM32 driver · EXTI",
+  "lang": "c",
+  "title": "Button EXTI on PA5. The ISR runs again and again, even with no new press. Tap the bug.",
+  "code": "void EXTI9_5_IRQHandler(void) {\n    if (EXTI->PR & (1u << 5)) {\n        EXTI->PR &= ~(1u << 5);\n        presses++;\n    }\n}",
+  "bugLines": [
+   3
+  ],
+  "explain": "EXTI->PR is write-1-to-clear. &= ~bit writes 0 to bit 5, which does nothing. So the pending flag stays set and the ISR fires again forever. The read-modify-write also writes 1 to other pending bits and clears them by mistake. Write only the bit you want to clear.",
+  "fix": "void EXTI9_5_IRQHandler(void) {\n    if (EXTI->PR & (1u << 5)) {\n        EXTI->PR = (1u << 5);  // write 1 to clear\n        presses++;\n    }\n}",
+  "origin": "mine"
+ },
+ {
+  "id": "mine-y1-concept-exti-setup",
+  "type": "concept",
+  "topic": "embedded",
+  "tags": [
+   "isr",
+   "registers",
+   "review-checklist"
+  ],
+  "difficulty": 2,
+  "from": "STM32 driver · EXTI/SYSCFG",
+  "title": "Button interrupt on STM32: the 6 steps in order",
+  "bullets": [
+   "Enable the GPIO clock, set the pin as input with a pull-up or pull-down.",
+   "Enable the SYSCFG clock (and read back, you know the errata). Then set EXTICR to route the right port to the line.",
+   "Set the edge: RTSR for rising, FTSR for falling. Unmask the line in IMR.",
+   "Enable the IRQ in the NVIC and set its priority. Lines 5 to 9 share one handler.",
+   "In the ISR, check PR to see which line fired. Then clear the flag by writing 1 to that bit only.",
+   "Keep the ISR short. Set a volatile flag and debounce in loop() with millis-style timing."
+  ],
+  "origin": "mine"
+ },
+ {
+  "id": "mine-y1-pr-u16-last-press",
+  "type": "pr",
+  "topic": "embedded",
+  "tags": [
+   "integer-promotion",
+   "tick-wrap"
+  ],
+  "difficulty": 3,
+  "from": "Tinkercad lesson 6 · millis() wrap",
+  "lang": "c",
+  "pr": {
+   "title": "Save RAM: 16-bit debounce timestamp",
+   "author": "sam",
+   "body": "The debounce time is only 50 ms, so a uint16_t timestamp is enough. This saves 2 bytes. Target is a 32-bit MCU (STM32).",
+   "verdict": "changes"
+  },
+  "diff": " static uint16_t last;\n \n void on_tick(void) {\n-    if (millis() - last >= 50) {\n+    if ((uint16_t)millis() - last >= 50) {\n         last = (uint16_t)millis();\n         toggle();\n     }\n }",
+  "explain": "On a 32-bit MCU both uint16_t values are promoted to int before the subtraction. After the 16-bit wrap the result is negative, so the check fails and the LED freezes for up to 65 s. Cast the difference back to uint16_t. Saving 2 bytes is rarely worth this risk.",
+  "fix": "static uint16_t last;\n\nvoid on_tick(void) {\n    // cast the difference: back to 16-bit modular math\n    if ((uint16_t)((uint16_t)millis() - last) >= 50) {\n        last = (uint16_t)millis();\n        toggle();\n    }\n}",
+  "origin": "mine"
+ },
+ {
+  "id": "mine-y1-relay-no-diode",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "flyback",
+   "inductive-load"
+  ],
+  "difficulty": 2,
+  "from": "Next step · relay and motor",
+  "title": "An Uno pin drives a 5 V relay coil through an NPN transistor. There is no diode. What happens when the pin goes LOW?",
+  "options": [
+   "The coil makes a high voltage spike that can destroy the transistor",
+   "Nothing, the relay just turns off",
+   "The relay stays on for a short time because of the pull-down",
+   "The Uno pin gets 5 V back and resets"
+  ],
+  "answer": 0,
+  "explain": "A coil resists a change of current. When the transistor cuts the current, the coil pushes a voltage spike (back-EMF), often many times the supply. It can break the transistor and even reset the MCU. Put a flyback diode across the coil: cathode (stripe) to +5 V, anode to the transistor side.",
+  "origin": "mine"
+ },
+ {
+  "id": "mine-y1-spi-mode0",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "spi",
+   "peripheral-timing"
+  ],
+  "difficulty": 2,
+  "from": "Next step · SPI",
+  "title": "A sensor datasheet says SPI mode 0 (CPOL = 0, CPHA = 0). What does that mean?",
+  "options": [
+   "The clock idles LOW and data is sampled on the rising edge",
+   "The clock idles HIGH and data is sampled on the rising edge",
+   "The clock idles LOW and data is sampled on the falling edge",
+   "The clock is off, data is sampled on chip select"
+  ],
+  "answer": 0,
+  "explain": "CPOL is the idle level of SCK: 0 means low. CPHA = 0 means data is sampled on the first clock edge, which is the rising edge when idle is low. A wrong mode shifts the data by one bit or gives garbage. Check the mode in the datasheet before you wire it.",
+  "origin": "mine"
+ },
+ {
+  "id": "mine-y1-diode-polarity",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "ldo-power",
+   "power"
+  ],
+  "difficulty": 2,
+  "from": "7805 regulator · 9 V battery",
+  "title": "Reverse-polarity protection: a 1N4007 diode in series before your 7805, 9 V battery. The diode drops about 0.7 V. What does the 7805 input see, and what is the output?",
+  "options": [
+   "About 8.3 V in, 5 V out",
+   "9 V in, 5 V out",
+   "8.3 V in, 4.3 V out",
+   "9.7 V in, 5 V out"
+  ],
+  "answer": 0,
+  "explain": "The diode drops about 0.7 V when it conducts: 9 - 0.7 = 8.3 V. The 7805 needs at least about 7 V in, so it still gives 5 V. With a battery connected the wrong way, the diode blocks the current and the circuit stays safe. The cost is 0.7 V and some heat.",
+  "origin": "mine"
+ }
+]
