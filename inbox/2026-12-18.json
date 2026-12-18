@@ -1,0 +1,247 @@
+[
+ {
+  "id": "mine-aa1-float-24bit",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "float-precision",
+   "accuracy"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Tinkercad lesson 6 · float on the Uno",
+  "title": "Uno float: add 1 to 2^24. What does this print?",
+  "options": [
+   "16777217",
+   "16777216",
+   "16777215",
+   "0"
+  ],
+  "answer": 1,
+  "explain": "float has a 24-bit mantissa. Above 2^24 it cannot store every integer: the step is 2. 16777217 rounds back to 16777216. So a float seconds counter stops counting. Use unsigned long for time.",
+  "lang": "c",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    float f = 16777216.0f;   // 2^24\n    f = f + 1.0f;\n    printf(\"%.0f\\n\", f);\n}",
+  "verify": {
+   "lang": "c",
+   "expect": "16777216"
+  }
+ },
+ {
+  "id": "mine-aa1-refcell-double-borrow",
+  "type": "quiz",
+  "topic": "rust",
+  "tags": [
+   "borrow-checker",
+   "critical-section"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Rust embedded · critical_section Mutex<RefCell>",
+  "title": "Rust: two borrow_mut on one RefCell. What does this print?",
+  "options": [
+   "false, then true",
+   "true, then true",
+   "true, then false",
+   "It does not compile"
+  ],
+  "answer": 1,
+  "explain": "RefCell checks borrows at run time. While `a` lives, a second borrow_mut fails (borrow_mut would panic). After drop(a) it works. In no_std you often see Mutex<RefCell<T>>: the Mutex gives the critical section, the RefCell gives the &mut. Never nest two borrows.",
+  "lang": "rust",
+  "code": "use std::cell::RefCell;\n\nfn main() {\n    let c = RefCell::new(5u32);\n    let a = c.borrow_mut();\n    let second = c.try_borrow_mut();\n    println!(\"{}\", second.is_err());\n    drop(a);\n    println!(\"{}\", c.try_borrow_mut().is_ok());\n}",
+  "verify": {
+   "lang": "rust",
+   "expect": "true\ntrue"
+  }
+ },
+ {
+  "id": "mine-aa1-volatile-ptr-vs-pointee",
+  "type": "quiz",
+  "topic": "cpp",
+  "tags": [
+   "volatile",
+   "registers"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "RP2350 bare metal · register pointers",
+  "title": "C++: where does volatile sit? What does this print?",
+  "options": [
+   "111",
+   "101",
+   "110",
+   "000"
+  ],
+  "answer": 1,
+  "explain": "`volatile uint32_t *p1`: the data is volatile. This is what a register pointer needs. `uint32_t *volatile p2`: only the pointer variable is volatile, the data is not. So T2 is plain uint32_t. Read the qualifier left of `*` as the pointee.",
+  "lang": "cpp",
+  "code": "#include <cstdint>\n#include <iostream>\n#include <type_traits>\n\nuint32_t reg;\nvolatile uint32_t *p1 = &reg;\nuint32_t *volatile p2 = &reg;\nusing T1 = std::remove_pointer<decltype(p1)>::type;\nusing T2 = std::remove_pointer<decltype(p2)>::type;\n\nint main() {\n    std::cout << std::is_volatile<T1>::value\n              << std::is_volatile<T2>::value\n              << std::is_volatile<decltype(p2)>::value\n              << \"\\n\";\n}",
+  "verify": {
+   "lang": "cpp",
+   "expect": "101"
+  }
+ },
+ {
+  "id": "mine-aa1-uart-parity-bit",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "bit-manipulation",
+   "registers"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Logic analyzer · UART frame",
+  "title": "UART 8E1: what parity bit goes after the data byte? This prints it.",
+  "options": [
+   "0",
+   "1",
+   "5",
+   "8"
+  ],
+  "answer": 1,
+  "explain": "'O' = 0100 1111 has five 1-bits. Even parity means the total count of 1s (data + parity) must be even, so the parity bit is 1. The program prints ones % 2 = 1. On your logic analyzer, 8E1 frames are 12 bits long: start, 8 data, parity, stop.",
+  "lang": "c",
+  "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint8_t b = 'O';   // 0x4F\n    int ones = 0;\n    for (int i = 0; i < 8; i++)\n        ones += (b >> i) & 1;\n    printf(\"%d\\n\", ones % 2);\n}",
+  "verify": {
+   "lang": "c",
+   "expect": "1"
+  }
+ },
+ {
+  "id": "mine-aa1-initial-sp-f446",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "boot",
+   "memory-layout"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Boot from reset to main() · vector table",
+  "title": "STM32F446: 128 KB RAM at 0x20000000. What is the first word of the vector table?",
+  "options": [
+   "0x2001FFFF",
+   "0x20020000",
+   "0x20010000",
+   "0x20000080"
+  ],
+  "answer": 1,
+  "explain": "The first word is the initial MSP: _estack = ORIGIN + LENGTH = 0x20020000, one past the last RAM byte. It is fine, because the stack grows down and decrements before the first push. The first pushed word lands at 0x2001FFFC.",
+  "lang": "c",
+  "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint32_t origin = 0x20000000;\n    uint32_t len = 128 * 1024;\n    printf(\"0x%08X\\n\", origin + len);\n}",
+  "verify": {
+   "lang": "c",
+   "expect": "0x20020000"
+  }
+ },
+ {
+  "id": "mine-aa1-color-code-4k7",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "ohms-law",
+   "resistor-code"
+  ],
+  "difficulty": 1,
+  "origin": "mine",
+  "from": "Tinkercad · multimeter R mode",
+  "title": "Which color bands make a 4.7 kΩ resistor (4 bands, tolerance not shown)?",
+  "options": [
+   "yellow, violet, red",
+   "yellow, violet, orange",
+   "orange, violet, red",
+   "yellow, violet, brown"
+  ],
+  "answer": 0,
+  "explain": "Band 1 and 2 are digits: yellow = 4, violet = 7. Band 3 is the multiplier: red = ×100. So 47 × 100 = 4700 Ω. Orange would give 47 kΩ, brown would give 470 Ω. Check with the multimeter in R mode, out of the circuit."
+ },
+ {
+  "id": "bug-aa1-uno-shift-mask",
+  "type": "bug",
+  "topic": "c",
+  "tags": [
+   "shift-ub",
+   "int-size"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Tinkercad lessons · Uno 16-bit int",
+  "title": "Uno sketch: build the mask for bit 20. Where is the bug?",
+  "lang": "cpp",
+  "code": "uint32_t mask;\n\nvoid setup() {\n  Serial.begin(9600);\n  mask = 1 << 20;   // want only bit 20\n  Serial.println(mask);\n}\n\nvoid loop() {}",
+  "bugLines": [
+   5
+  ],
+  "explain": "On the Uno `int` is 16-bit, so the literal `1` is a 16-bit int. Shifting it by 20 is undefined behavior (shift count >= width). The 32-bit target type does not help: the shift happens first. Fix: `1UL << 20`.",
+  "fix": "mask = 1UL << 20;   // 32-bit literal"
+ },
+ {
+  "id": "pr-aa1-float-millis",
+  "type": "pr",
+  "topic": "embedded",
+  "tags": [
+   "float-precision",
+   "millis"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Tinkercad lesson 1 · Blink with millis",
+  "lang": "cpp",
+  "pr": {
+   "title": "Use float for time, to match sensor math",
+   "author": "junior-dev",
+   "body": "Changes millis() timestamps to float so we can mix them with the temperature math. Blink works on my desk.",
+   "verdict": "changes"
+  },
+  "diff": "-unsigned long last;\n+float last;\n \n void loop() {\n-    unsigned long now = millis();\n+    float now = millis();\n     if (now - last >= 1000) {\n         last = now;\n         toggleLed();\n     }\n }",
+  "explain": "float has 24 bits of mantissa. After about 4.6 hours (2^24 ms) millis() values no longer fit exactly, and the step grows to 2 ms, 4 ms, ... up to 256 ms near the wrap. The 1000 ms interval drifts. Keep time in unsigned long and use unsigned subtraction. Convert to float only for output.",
+  "fix": "unsigned long last = 0;\n\nvoid loop() {\n    unsigned long now = millis();\n    if (now - last >= 1000UL) {   // wrap-safe\n        last = now;\n        toggleLed();\n    }\n}"
+ },
+ {
+  "id": "concept-aa1-uart-errors",
+  "type": "concept",
+  "topic": "embedded",
+  "tags": [
+   "review-checklist",
+   "peripheral-timing"
+  ],
+  "difficulty": 1,
+  "origin": "mine",
+  "from": "STM32 driver · UART (next step)",
+  "title": "UART receive: what the error flags tell you",
+  "bullets": [
+   "Framing error (FE): the stop bit was not 1. Usual cause: wrong baud rate or wrong frame format.",
+   "Parity error (PE): data and parity bit disagree. Check 8N1 vs 8E1 on both sides.",
+   "Overrun (ORE): a new byte came before you read the last one. Read SR, then DR, to clear it.",
+   "Noise (NF): the line was not stable at sampling. Check wiring, ground and cable length.",
+   "A wrong baud rate shows as garbage plus framing errors. Compare the bit time on the analyzer."
+  ]
+ },
+ {
+  "id": "mine-aa1-i2c-write-time",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "i2c",
+   "peripheral-timing"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Tinkercad lesson 11 · I2C LCD",
+  "title": "I2C at 100 kHz: 7-bit address + 2 data bytes, all ACKed. How long is the transfer? (start and stop ignored)",
+  "options": [
+   "240",
+   "270",
+   "300",
+   "540"
+  ],
+  "answer": 1,
+  "explain": "Each byte takes 9 SCL clocks: 8 data bits and 1 ACK. 3 bytes = 27 clocks. At 100 kHz one clock is 10 µs, so 270 µs. Your LCD update of 32 characters needs many such transfers, so it is slow: do not redraw it every loop().",
+  "lang": "c",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    int bytes = 3;            // addr + 2 data\n    int clocks = bytes * 9;   // 8 bits + ACK\n    int us = clocks * 1000000 / 100000;\n    printf(\"%d\\n\", us);\n}",
+  "verify": {
+   "lang": "c",
+   "expect": "270"
+  }
+ }
+]

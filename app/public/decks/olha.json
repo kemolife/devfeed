@@ -10253,5 +10253,183 @@
     "title": "Your project needs an empty storage/ folder. You create it and run git add . and commit. A colleague clones the repo. What do they get?",
     "topic": "git",
     "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "checkAction() does `ACTION_METHODS[$action] !== $method`. The method is HEAD, not GET, so MethodNotAllowedException gives 405. Many tools use HEAD for health checks. If you want to support it, treat HEAD like GET in one place and add an Allow header.",
+    "id": "fp-head-405",
+    "options": [
+      "200, the same as GET, without a body",
+      "405, because checkAction() compares the method with !== 'GET'",
+      "404, because HEAD is not a route",
+      "500, because match has no default"
+    ],
+    "tags": [
+      "http",
+      "api-design"
+    ],
+    "title": "Senior asks: a monitoring tool checks your API with curl -I 'http://host/?action=list' (a HEAD request). What does it get?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "code": "<?php\n$data = json_decode('{\"price\": 10.0}', true);\necho json_encode($data), \"\\n\";",
+    "difficulty": 2,
+    "explain": "json_decode gives the float 10.0. json_encode writes a float without a fraction as 10, unless you pass JSON_PRESERVE_ZERO_FRACTION. The value is the same number, but the text changed. Pattern: a read/write round trip can change the file.",
+    "id": "fp-json-zero-fraction",
+    "lang": "php",
+    "options": [
+      "{\"price\": 10.0}",
+      "{\"price\": 10}",
+      "{\"price\": \"10.0\"}",
+      "The save fails with a JsonException"
+    ],
+    "tags": [
+      "json",
+      "data-types"
+    ],
+    "title": "Senior asks: a.json has {\"price\": 10.0}. A user opens it in the page and saves it again. What is in the file now?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "{\"price\":10}",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 2,
+    "code": "<?php\n$data = json_decode('{\"id\": 12345678901234567890}', true);\necho json_encode($data), \"\\n\";",
+    "difficulty": 2,
+    "explain": "PHP_INT_MAX is 9223372036854775807. A bigger JSON number becomes a float, and a float has about 16 digits of precision. After save the id is written as 1.2345678901234567e+19. Fix: send big ids as strings, or use JSON_BIGINT_AS_STRING when decoding.",
+    "id": "fp-json-huge-id",
+    "lang": "php",
+    "options": [
+      "Yes, PHP integers have no limit",
+      "Yes, json_decode keeps big numbers as strings",
+      "No, the number is too big for int, so it becomes a float and loses digits",
+      "No, json_decode throws an exception"
+    ],
+    "tags": [
+      "json",
+      "data-types"
+    ],
+    "title": "Senior asks: a.json has {\"id\": 12345678901234567890}. Your read and write round trip keeps this id. True?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "{\"id\":1.2345678901234567e+19}",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "difficulty": 3,
+    "explain": "findFileActions() lowercases the extension, so .CSV is accepted. macOS file systems ignore case by default, so Fruits.CSV and fruits.csv are the same path and the resolver picks Fruits_1.CSV. Linux is case-sensitive: two different files. Test on the system you deploy to.",
+    "id": "fp-upload-case-mac-linux",
+    "options": [
+      "Nothing. Both save Fruits.CSV",
+      "Mac saves Fruits_1.CSV, because file_exists() sees fruits.csv. Linux saves Fruits.CSV next to it",
+      "Linux saves Fruits_1.CSV, Mac overwrites fruits.csv",
+      "Both refuse the upload with 400"
+    ],
+    "tags": [
+      "filesystem",
+      "upload"
+    ],
+    "title": "Senior asks: storage/ has fruits.csv. A user uploads Fruits.CSV. What is different on your Mac and on the Linux server?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "code": "<?php\nvar_dump(count(explode(',', '')));",
+    "difficulty": 1,
+    "explain": "explode() on an empty string returns an array with one empty string, not an empty array. A loop over it runs once. When you read a list from a setting or a CSV cell, check for '' first, or use array_filter(explode(...)).",
+    "id": "php-explode-empty-string",
+    "lang": "php",
+    "options": [
+      "int(0)",
+      "int(1)",
+      "An error",
+      "null"
+    ],
+    "tags": [
+      "array-basics",
+      "edge-cases"
+    ],
+    "title": "PHP 8. Splitting an empty string. What does this print?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "int(1)",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "const a = [1, 2, 3];\ndelete a[1];\nconsole.log(a.length, a[1], 1 in a);",
+    "difficulty": 1,
+    "explain": "delete removes the element but leaves a hole. The length stays 3, a[1] reads as undefined, and `1 in a` is false. To remove an element and shift the rest, use splice(1, 1).",
+    "id": "js-delete-array-hole",
+    "lang": "js",
+    "options": [
+      "2 undefined false",
+      "3 undefined false",
+      "3 undefined true",
+      "2 2 true"
+    ],
+    "tags": [
+      "array-methods",
+      "edge-cases"
+    ],
+    "title": "What does Node print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "3 undefined false",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "if ($('#promo')) {\n  alert('Promo found');\n} else {\n  alert('No promo');\n}",
+    "difficulty": 1,
+    "explain": "$('#promo') always returns a jQuery object, even when nothing matches. An object is truthy, so the if branch runs. Check the length: if ($('#promo').length) { ... }. This is a common bug in AI-written jQuery.",
+    "id": "jq-empty-selector-truthy",
+    "lang": "js",
+    "options": [
+      "No promo",
+      "Promo found",
+      "An error: #promo is not found",
+      "Nothing, the code stops"
+    ],
+    "tags": [
+      "jquery-basics",
+      "edge-cases"
+    ],
+    "title": "The element #promo does not exist on the page. What does the alert show?",
+    "topic": "jquery",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "difficulty": 1,
+    "explain": "git rm --cached removes the file from the index only, so the file stays on disk. Then add it to .gitignore and commit. A plain git rm deletes the file too. Old commits still contain the file: if it held a secret, change the secret.",
+    "id": "git-rm-cached-keep-file",
+    "options": [
+      "git rm config.local.php",
+      "git rm --cached config.local.php",
+      "git reset --hard config.local.php",
+      "git checkout -- config.local.php"
+    ],
+    "tags": [
+      "git-basics",
+      "secrets"
+    ],
+    "title": "config.local.php is tracked by mistake. You want Git to stop tracking it, but keep the file on your disk. Which command?",
+    "topic": "git",
+    "type": "quiz"
   }
 ]
