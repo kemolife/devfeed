@@ -13617,5 +13617,249 @@
       "expect": "270",
       "lang": "c"
     }
+  },
+  {
+    "answer": 1,
+    "difficulty": 1,
+    "explain": "The resistor takes the rest of the voltage: 5 V - 2 V = 3 V. R = V / I = 3 V / 0.02 A = 150 Ω. 330 Ω is also safe, but the LED is dimmer (about 9 mA). 60 Ω would give 50 mA and can burn the LED.",
+    "from": "Tinkercad · LED + resistor",
+    "id": "mine-ac1-led-resistor",
+    "options": [
+      "60 Ω",
+      "150 Ω",
+      "330 Ω",
+      "1 kΩ"
+    ],
+    "origin": "mine",
+    "tags": [
+      "ohms-law",
+      "led"
+    ],
+    "title": "5 V supply, red LED drops 2 V, you want 20 mA. Which resistor?",
+    "topic": "electronics",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int a = 1, b = 1;\n    printf(\"%d \", !(a & b));\n    b = 0;\n    printf(\"%d\\n\", !(a & b));\n}",
+    "difficulty": 1,
+    "explain": "NAND = NOT (a AND b). With 1,1 the AND is 1, so NAND is 0. With 1,0 the AND is 0, so NAND is 1. NAND is only 0 when both inputs are 1.",
+    "from": "Tinkercad · 74HC00 NAND",
+    "id": "mine-ac1-nand-truth",
+    "lang": "c",
+    "options": [
+      "0 then 1",
+      "1 then 1",
+      "0 then 0",
+      "1 then 0"
+    ],
+    "origin": "mine",
+    "tags": [
+      "logic-inversion",
+      "bit-manipulation"
+    ],
+    "title": "74HC00 is NAND. In C, with a and b as 0 or 1, which two outputs does this print?",
+    "topic": "c",
+    "type": "quiz",
+    "verify": {
+      "expect": "0 1",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint8_t a = 200, b = 100;\n    printf(\"%d\\n\", a + b);\n}",
+    "difficulty": 2,
+    "explain": "Before the + both uint8_t values are promoted to int. So 200 + 100 = 300 as int, and printf shows 300. The value is cut to 44 only when you store it back into a uint8_t. Check the type of the variable that receives the result.",
+    "from": "STM32 driver · register math",
+    "id": "mine-ac1-u8-promotion",
+    "lang": "c",
+    "options": [
+      "44",
+      "300",
+      "255",
+      "It does not compile"
+    ],
+    "origin": "mine",
+    "tags": [
+      "integer-promotion",
+      "integer-overflow"
+    ],
+    "title": "uint8_t a = 200, b = 100. What does this print?",
+    "topic": "c",
+    "type": "quiz",
+    "verify": {
+      "expect": "300",
+      "lang": "c"
+    }
+  },
+  {
+    "bugLines": [
+      1
+    ],
+    "code": "int pressed = 0;\n\nvoid button_isr(void) {\n    pressed = 1;\n}\n\nint main(void) {\n    while (!pressed) {\n        /* wait */\n    }\n    run();\n}",
+    "difficulty": 2,
+    "explain": "main never writes `pressed`, so with -O2 the compiler may read it once and loop forever. The ISR is invisible to it. Mark the flag `volatile`. For more than one flag, or for multi-byte data, also protect the access.",
+    "fix": "volatile int pressed = 0;",
+    "from": "Next step · interrupts after lesson 7",
+    "id": "mine-ac1-bug-flag-no-volatile",
+    "lang": "c",
+    "origin": "mine",
+    "tags": [
+      "isr",
+      "volatile"
+    ],
+    "title": "Button ISR sets a flag, but main never leaves the loop. Tap the bug.",
+    "topic": "embedded",
+    "type": "bug"
+  },
+  {
+    "answer": 1,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int value = 191;\n    printf(\"%d\\n\", value * 100 / 255);\n}",
+    "difficulty": 2,
+    "explain": "analogWrite takes 0..255. Duty = 191 / 255 = 74.9 %. Integer math truncates to 74. Remember: a servo does not use analogWrite duty like this. It needs a 1-2 ms pulse in a 20 ms frame, which is only 5-10 %.",
+    "from": "Next step · servo lesson 7",
+    "id": "mine-ac1-servo-duty-8bit",
+    "lang": "c",
+    "options": [
+      "50 %",
+      "74 %",
+      "75 %",
+      "191 %"
+    ],
+    "origin": "mine",
+    "tags": [
+      "pwm",
+      "resolution"
+    ],
+    "title": "analogWrite(9, 191) on the Uno. What is the duty cycle (integer %)? Use 8-bit PWM.",
+    "topic": "embedded",
+    "type": "quiz",
+    "verify": {
+      "expect": "74",
+      "lang": "c"
+    }
+  },
+  {
+    "bullets": [
+      "Keep it short: set a flag or copy one value, then return.",
+      "Shared variables are `volatile`.",
+      "A 16-bit value on an 8-bit AVR is read in 2 steps. Disable interrupts while you read it in main.",
+      "No delay(), no Serial printing, no malloc inside an ISR.",
+      "Clear the interrupt flag if the hardware does not do it for you."
+    ],
+    "difficulty": 1,
+    "from": "Next step · interrupts",
+    "id": "mine-ac1-concept-isr-rules",
+    "origin": "mine",
+    "tags": [
+      "isr",
+      "review-checklist"
+    ],
+    "title": "Before your first ISR: 5 rules",
+    "topic": "embedded",
+    "type": "concept"
+  },
+  {
+    "answer": 1,
+    "code": "#include <stdio.h>\n\nstatic int count(void) {\n    static int n;\n    n++;\n    return n;\n}\n\nint main(void) {\n    count();\n    count();\n    printf(\"%d\\n\", count());\n}",
+    "difficulty": 1,
+    "explain": "`static int n` has one copy for the whole program. It is zero-initialized, so it lives in .bss (the Reset_Handler clears it). It keeps its value between calls: 1, 2, 3. A normal local int would start fresh on the stack.",
+    "from": "Boot · .data and .bss",
+    "id": "mine-ac1-static-persist",
+    "lang": "c",
+    "options": [
+      "1",
+      "3",
+      "0",
+      "Undefined"
+    ],
+    "origin": "mine",
+    "tags": [
+      "memory-layout",
+      "init-order"
+    ],
+    "title": "The function is called three times. What does this print?",
+    "topic": "c",
+    "type": "quiz",
+    "verify": {
+      "expect": "3",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 2,
+    "difficulty": 2,
+    "explain": "tau = R x C = 10 000 Ω x 0.0000001 F = 0.001 s = 1 ms. Contact bounce is often 1-10 ms, so the filter is a bit small. A bigger R or C (for example 10 kΩ and 1 µF = 10 ms) filters more, but makes the button slower.",
+    "from": "Tinkercad lesson 3 · debounce",
+    "id": "mine-ac1-rc-debounce",
+    "options": [
+      "1 µs",
+      "100 µs",
+      "1 ms",
+      "1 s"
+    ],
+    "origin": "mine",
+    "tags": [
+      "debounce",
+      "rc-filter"
+    ],
+    "title": "Hardware debounce: R = 10 kΩ, C = 100 nF. What is the time constant?",
+    "topic": "electronics",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "code": "fn main() {\n    let x: i32 = 300;\n    println!(\"{}\", x as u8);\n}",
+    "difficulty": 2,
+    "explain": "`as` between integers never fails. It keeps the low 8 bits: 300 = 0x12C, low byte 0x2C = 44. This is the same trap as your TMP36 truncation. Use u8::try_from(x) when a wrong value must be an error.",
+    "from": "Lesson 6 · truncation, in Rust",
+    "id": "mine-ac1-rust-as-u8",
+    "lang": "rust",
+    "options": [
+      "300",
+      "44",
+      "255",
+      "It does not compile"
+    ],
+    "origin": "mine",
+    "tags": [
+      "integer-truncation",
+      "narrowing"
+    ],
+    "title": "Rust: what does this print?",
+    "topic": "rust",
+    "type": "quiz",
+    "verify": {
+      "expect": "44",
+      "lang": "rust"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n\nenum { IDLE, ON, OFF };\n\nint main(void) {\n    int s = IDLE;\n    for (int i = 0; i < 4; i++) {\n        if (s == IDLE) s = ON;\n        else if (s == ON) s = OFF;\n        else s = ON;\n        printf(\"%d\", s);\n    }\n    printf(\"\\n\");\n}",
+    "difficulty": 2,
+    "explain": "Start in IDLE (0). Each step: IDLE goes to ON, ON goes to OFF, OFF goes to ON. After the 4 steps the states are ON(1), OFF(2), ON(1), OFF(2). IDLE is never entered again.",
+    "from": "Next step · state machines",
+    "id": "mine-ac1-state-machine",
+    "lang": "c",
+    "options": [
+      "1212",
+      "1111",
+      "0121",
+      "1221"
+    ],
+    "origin": "mine",
+    "tags": [
+      "state-machine",
+      "switch-fallthrough"
+    ],
+    "title": "A blink state machine runs 4 steps. What does this print?",
+    "topic": "c",
+    "type": "quiz",
+    "verify": {
+      "expect": "1212",
+      "lang": "c"
+    }
   }
 ]

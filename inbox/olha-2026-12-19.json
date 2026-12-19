@@ -1,0 +1,184 @@
+[
+ {
+  "id": "fp-z1-lockex-truncate",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "filesystem",
+   "concurrency"
+  ],
+  "difficulty": 3,
+  "title": "saveContent uses file_put_contents(..., LOCK_EX). A reader is blocked while a writer waits for the lock. Why is the file not empty for that reader?",
+  "options": [
+   "PHP copies the file first",
+   "PHP opens without truncating, takes the lock, then truncates",
+   "LOCK_EX stops all readers, even without a lock",
+   "The file is written to a temp file and renamed"
+  ],
+  "answer": 1,
+  "explain": "With LOCK_EX, PHP opens the file without truncating it, waits for the lock, and only then truncates and writes. So a waiting writer does not empty the file early. But `readContent` has no lock, so a reader can still see a half-written file."
+ },
+ {
+  "id": "fp-z1-double-extension",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "file-names",
+   "edge-cases"
+  ],
+  "difficulty": 2,
+  "title": "A user uploads `report.csv.json`. What does pathinfo give as the extension, and which FileActions class is used?",
+  "options": [
+   "csv, CsvFileActions",
+   "json, JsonFileActions",
+   "csv.json, none",
+   "No extension, error"
+  ],
+  "answer": 1,
+  "explain": "pathinfo takes the part after the LAST dot: `json`. So JsonFileActions reads it, even if the name starts with `report.csv`. The content is checked by parsing, so a CSV text inside fails with 'Invalid JSON.'",
+  "lang": "php",
+  "code": "<?php\necho pathinfo('report.csv.json', PATHINFO_EXTENSION);",
+  "verify": {
+   "lang": "php",
+   "expect": "json"
+  }
+ },
+ {
+  "id": "fp-z1-readonly-class",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "value-object",
+   "readonly"
+  ],
+  "difficulty": 2,
+  "title": "Your `FileName` value object is a `final readonly class`. What does this print?",
+  "options": [
+   "Nothing, the value changes",
+   "Error: Cannot modify readonly property FileName::$value",
+   "TypeError about the string",
+   "Warning only, the script goes on"
+  ],
+  "answer": 1,
+  "explain": "All properties of a readonly class are readonly. A write after construction throws Error. This is why it fits a value object: no code can change the name after your checks (basename, trim) ran in the constructor.",
+  "lang": "php",
+  "code": "<?php\nfinal readonly class FileName {\n    public function __construct(public string $value) {}\n}\n$n = new FileName('a.csv');\ntry {\n    $n->value = 'b.csv';\n} catch (Error $e) {\n    echo get_class($e), ': ', $e->getMessage();\n}",
+  "verify": {
+   "lang": "php",
+   "expect": "Error: Cannot modify readonly property FileName::$value"
+  }
+ },
+ {
+  "id": "fp-z1-mock-proves-what",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "testing",
+   "review-checklist"
+  ],
+  "difficulty": 2,
+  "title": "FileServiceTest mocks FileActionsInterface and passes. What does it NOT prove?",
+  "options": [
+   "That FileService calls the right actions class",
+   "That real CSV and JSON files are read and written correctly",
+   "That the extension is mapped to a format",
+   "That a missing file throws"
+  ],
+  "answer": 1,
+  "explain": "A mock returns what you tell it. It tests how FileService talks to the actions, not the real file format. The round-trip tests in the temp folder cover the real CSV/JSON code. You need both kinds, and upload and FileNameResolver still have no tests."
+ },
+ {
+  "id": "php-z1-string-increment",
+  "type": "quiz",
+  "topic": "php",
+  "tags": [
+   "strings",
+   "operators"
+  ],
+  "difficulty": 2,
+  "title": "PHP: what does this print?",
+  "options": [
+   "a10",
+   "b0",
+   "10a",
+   "TypeError"
+  ],
+  "answer": 1,
+  "explain": "PHP can increment a string like a counter. The last character '9' wraps to '0' and carries over to 'a' which becomes 'b'. So 'a9' becomes 'b0'. It is a rare feature, but it explains odd results when a string comes from user input.",
+  "lang": "php",
+  "code": "<?php\n$s = 'a9';\n$s++;\necho $s;",
+  "verify": {
+   "lang": "php",
+   "expect": "b0"
+  }
+ },
+ {
+  "id": "js-z1-key-order",
+  "type": "quiz",
+  "topic": "js",
+  "tags": [
+   "objects",
+   "key-order"
+  ],
+  "difficulty": 2,
+  "title": "Node: in which order are the keys printed?",
+  "options": [
+   "b,2,a,1",
+   "1,2,b,a",
+   "b,a,2,1",
+   "a,b,1,2"
+  ],
+  "answer": 1,
+  "explain": "JS puts integer-like keys first, in number order. Then the other keys follow in insert order. So you get 1,2,b,a. Do not rely on key order of an object for business logic. Use an array or a Map.",
+  "lang": "js",
+  "code": "const o = { b: 1, 2: 1, a: 1, 1: 1 };\nconsole.log(Object.keys(o).join(','));",
+  "verify": {
+   "lang": "js",
+   "expect": "1,2,b,a"
+  }
+ },
+ {
+  "id": "git-z1-restore-staged",
+  "type": "quiz",
+  "topic": "git",
+  "tags": [
+   "git-basics",
+   "undo"
+  ],
+  "difficulty": 1,
+  "title": "You ran `git add .` by mistake. You want to unstage the files but keep your edits. Which command?",
+  "options": [
+   "git restore --staged .",
+   "git restore .",
+   "git reset --hard",
+   "git checkout ."
+  ],
+  "answer": 0,
+  "explain": "`git restore --staged .` moves the files out of the index only. Your working files stay as they are. `git restore .` and `git reset --hard` throw away your edits, and that cannot be undone."
+ },
+ {
+  "id": "oop-z1-static-shared",
+  "type": "quiz",
+  "topic": "oop",
+  "tags": [
+   "static",
+   "objects"
+  ],
+  "difficulty": 2,
+  "title": "Two objects are created. What does this print?",
+  "options": [
+   "0",
+   "1",
+   "2",
+   "Error"
+  ],
+  "answer": 2,
+  "explain": "A static property belongs to the class, not to the object. All objects share one copy. Each constructor adds 1 to it, so the result is 2. Shared state in static properties is hard to test, so use it with care.",
+  "lang": "php",
+  "code": "<?php\nclass Counter {\n    public static int $n = 0;\n    public function __construct() { self::$n++; }\n}\nnew Counter();\nnew Counter();\necho Counter::$n;",
+  "verify": {
+   "lang": "php",
+   "expect": "2"
+  }
+ }
+]

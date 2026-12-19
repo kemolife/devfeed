@@ -10431,5 +10431,187 @@
     "title": "config.local.php is tracked by mistake. You want Git to stop tracking it, but keep the file on your disk. Which command?",
     "topic": "git",
     "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "difficulty": 3,
+    "explain": "With LOCK_EX, PHP opens the file without truncating it, waits for the lock, and only then truncates and writes. So a waiting writer does not empty the file early. But `readContent` has no lock, so a reader can still see a half-written file.",
+    "id": "fp-z1-lockex-truncate",
+    "options": [
+      "PHP copies the file first",
+      "PHP opens without truncating, takes the lock, then truncates",
+      "LOCK_EX stops all readers, even without a lock",
+      "The file is written to a temp file and renamed"
+    ],
+    "tags": [
+      "filesystem",
+      "concurrency"
+    ],
+    "title": "saveContent uses file_put_contents(..., LOCK_EX). A reader is blocked while a writer waits for the lock. Why is the file not empty for that reader?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "code": "<?php\necho pathinfo('report.csv.json', PATHINFO_EXTENSION);",
+    "difficulty": 2,
+    "explain": "pathinfo takes the part after the LAST dot: `json`. So JsonFileActions reads it, even if the name starts with `report.csv`. The content is checked by parsing, so a CSV text inside fails with 'Invalid JSON.'",
+    "id": "fp-z1-double-extension",
+    "lang": "php",
+    "options": [
+      "csv, CsvFileActions",
+      "json, JsonFileActions",
+      "csv.json, none",
+      "No extension, error"
+    ],
+    "tags": [
+      "file-names",
+      "edge-cases"
+    ],
+    "title": "A user uploads `report.csv.json`. What does pathinfo give as the extension, and which FileActions class is used?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "json",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "<?php\nfinal readonly class FileName {\n    public function __construct(public string $value) {}\n}\n$n = new FileName('a.csv');\ntry {\n    $n->value = 'b.csv';\n} catch (Error $e) {\n    echo get_class($e), ': ', $e->getMessage();\n}",
+    "difficulty": 2,
+    "explain": "All properties of a readonly class are readonly. A write after construction throws Error. This is why it fits a value object: no code can change the name after your checks (basename, trim) ran in the constructor.",
+    "id": "fp-z1-readonly-class",
+    "lang": "php",
+    "options": [
+      "Nothing, the value changes",
+      "Error: Cannot modify readonly property FileName::$value",
+      "TypeError about the string",
+      "Warning only, the script goes on"
+    ],
+    "tags": [
+      "value-object",
+      "readonly"
+    ],
+    "title": "Your `FileName` value object is a `final readonly class`. What does this print?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "Error: Cannot modify readonly property FileName::$value",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "A mock returns what you tell it. It tests how FileService talks to the actions, not the real file format. The round-trip tests in the temp folder cover the real CSV/JSON code. You need both kinds, and upload and FileNameResolver still have no tests.",
+    "id": "fp-z1-mock-proves-what",
+    "options": [
+      "That FileService calls the right actions class",
+      "That real CSV and JSON files are read and written correctly",
+      "That the extension is mapped to a format",
+      "That a missing file throws"
+    ],
+    "tags": [
+      "testing",
+      "review-checklist"
+    ],
+    "title": "FileServiceTest mocks FileActionsInterface and passes. What does it NOT prove?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "code": "<?php\n$s = 'a9';\n$s++;\necho $s;",
+    "difficulty": 2,
+    "explain": "PHP can increment a string like a counter. The last character '9' wraps to '0' and carries over to 'a' which becomes 'b'. So 'a9' becomes 'b0'. It is a rare feature, but it explains odd results when a string comes from user input.",
+    "id": "php-z1-string-increment",
+    "lang": "php",
+    "options": [
+      "a10",
+      "b0",
+      "10a",
+      "TypeError"
+    ],
+    "tags": [
+      "strings",
+      "operators"
+    ],
+    "title": "PHP: what does this print?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "b0",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "const o = { b: 1, 2: 1, a: 1, 1: 1 };\nconsole.log(Object.keys(o).join(','));",
+    "difficulty": 2,
+    "explain": "JS puts integer-like keys first, in number order. Then the other keys follow in insert order. So you get 1,2,b,a. Do not rely on key order of an object for business logic. Use an array or a Map.",
+    "id": "js-z1-key-order",
+    "lang": "js",
+    "options": [
+      "b,2,a,1",
+      "1,2,b,a",
+      "b,a,2,1",
+      "a,b,1,2"
+    ],
+    "tags": [
+      "objects",
+      "key-order"
+    ],
+    "title": "Node: in which order are the keys printed?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "1,2,b,a",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 1,
+    "explain": "`git restore --staged .` moves the files out of the index only. Your working files stay as they are. `git restore .` and `git reset --hard` throw away your edits, and that cannot be undone.",
+    "id": "git-z1-restore-staged",
+    "options": [
+      "git restore --staged .",
+      "git restore .",
+      "git reset --hard",
+      "git checkout ."
+    ],
+    "tags": [
+      "git-basics",
+      "undo"
+    ],
+    "title": "You ran `git add .` by mistake. You want to unstage the files but keep your edits. Which command?",
+    "topic": "git",
+    "type": "quiz"
+  },
+  {
+    "answer": 2,
+    "code": "<?php\nclass Counter {\n    public static int $n = 0;\n    public function __construct() { self::$n++; }\n}\nnew Counter();\nnew Counter();\necho Counter::$n;",
+    "difficulty": 2,
+    "explain": "A static property belongs to the class, not to the object. All objects share one copy. Each constructor adds 1 to it, so the result is 2. Shared state in static properties is hard to test, so use it with care.",
+    "id": "oop-z1-static-shared",
+    "lang": "php",
+    "options": [
+      "0",
+      "1",
+      "2",
+      "Error"
+    ],
+    "tags": [
+      "static",
+      "objects"
+    ],
+    "title": "Two objects are created. What does this print?",
+    "topic": "oop",
+    "type": "quiz",
+    "verify": {
+      "expect": "2",
+      "lang": "php"
+    }
   }
 ]
