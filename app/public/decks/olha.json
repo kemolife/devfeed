@@ -10613,5 +10613,187 @@
       "expect": "2",
       "lang": "php"
     }
+  },
+  {
+    "answer": 1,
+    "code": "<?php\necho json_encode('a/b');",
+    "difficulty": 2,
+    "explain": "By default json_encode escapes the slash as `\\/`. It is still valid JSON, and json_decode gives \"a/b\" back. If people read the file by eye, add JSON_UNESCAPED_SLASHES.",
+    "id": "fp-a1-json-slash-escape",
+    "lang": "php",
+    "options": [
+      "\"a/b\"",
+      "\"a\\/b\"",
+      "\"a\\\\b\"",
+      "\"a%2Fb\""
+    ],
+    "tags": [
+      "json",
+      "edge-cases"
+    ],
+    "title": "Senior asks: a user saves the text \"a/b\" in a .json file with json_encode. What is written for the value?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "\"a\\/b\"",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 2,
+    "code": "<?php\n$f = fopen('php://memory', 'w+');\nfputcsv($f, [1, 'Say \"hi\"'], ',', '\"', '');\nrewind($f);\necho trim(stream_get_contents($f));",
+    "difficulty": 2,
+    "explain": "CSV has its own rule: wrap the cell in quotes and double each quote inside. So Say \"hi\" becomes \"Say \"\"hi\"\"\". fputcsv does this for you. Never build CSV lines with implode.",
+    "id": "fp-a1-csv-quote-double",
+    "lang": "php",
+    "options": [
+      "1,Say \"hi\"",
+      "1,\"Say \\\"hi\\\"\"",
+      "1,\"Say \"\"hi\"\"\"",
+      "1,'Say \"hi\"'"
+    ],
+    "tags": [
+      "csv",
+      "edge-cases"
+    ],
+    "title": "Senior asks: a CSV cell has the text Say \"hi\". What does fputcsv write for this row?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "1,\"Say \"\"hi\"\"\"",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "A failed assert stops the test, so unlink() never runs. The next run (or a parallel run) meets the old file. Use tempnam() for a unique name and clean up in tearDown(), which PHPUnit runs even after a failure.",
+    "id": "fp-a1-test-fixed-names",
+    "options": [
+      "Nothing, the temp folder is always empty",
+      "If an assert fails before unlink(), the file stays and the next run starts with old data",
+      "unlink() is not allowed in tests",
+      "PHPUnit deletes the file itself"
+    ],
+    "tags": [
+      "testing",
+      "phpunit"
+    ],
+    "title": "Senior asks: your tests write to a fixed file name in sys_get_temp_dir() and call unlink() at the end of the test. What can go wrong?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "getContent() returns the raw body as it came, whatever the header says. That is why it works. It is still better to send contentType: 'application/json', so the header tells the truth.",
+    "id": "fp-a1-body-content-type",
+    "options": [
+      "jQuery changes the header to JSON by itself",
+      "getJsonBody() uses $request->getContent(), the raw body, and does not look at Content-Type",
+      "PHP always parses JSON into $_POST",
+      "It does not work, the API returns 415"
+    ],
+    "tags": [
+      "http",
+      "request-input"
+    ],
+    "title": "Senior asks: app.js sends raw JSON for write, but jQuery keeps the default Content-Type (form-urlencoded). Why does the server still read the JSON?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "code": "<?php\necho substr('hello', -3, 2);",
+    "difficulty": 2,
+    "explain": "A negative start counts from the end: -3 is the position of the first `l` in the last three letters `llo`. The length 2 takes two characters from there, so you get `ll`.",
+    "id": "php-a1-substr-negative",
+    "lang": "php",
+    "options": [
+      "llo",
+      "ll",
+      "he",
+      "lo"
+    ],
+    "tags": [
+      "strings",
+      "edge-cases"
+    ],
+    "title": "PHP 8. What does this print?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "ll",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "const a = [3, 1, 2];\nconst b = a.toSorted();\nconsole.log(a.join(), b.join());",
+    "difficulty": 2,
+    "explain": "toSorted() returns a new sorted array and leaves the original alone. The old sort() changes the array in place. Use toSorted() when other code still reads the original.",
+    "id": "js-a1-tosorted",
+    "lang": "js",
+    "options": [
+      "1,2,3 1,2,3",
+      "3,1,2 1,2,3",
+      "3,1,2 3,1,2",
+      "1,2,3 3,1,2"
+    ],
+    "tags": [
+      "arrays",
+      "copy-not-ref"
+    ],
+    "title": "Node 24. What does this print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "3,1,2 1,2,3",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 2,
+    "code": "<?php\nclass A { public int $n; }\n$a = new A();\ntry {\n    echo $a->n;\n} catch (Error $e) {\n    echo get_class($e);\n}",
+    "difficulty": 2,
+    "explain": "A typed property without a default is `uninitialized`, not null and not 0. Reading it throws `Error` (not TypeError). Set it in the constructor or give it a default.",
+    "id": "oop-a1-uninit-typed-prop",
+    "lang": "php",
+    "options": [
+      "0",
+      "null",
+      "Error",
+      "TypeError"
+    ],
+    "tags": [
+      "typed-properties",
+      "constructors"
+    ],
+    "title": "A typed property has no default value and the constructor does not set it. What does this print?",
+    "topic": "oop",
+    "type": "quiz",
+    "verify": {
+      "expect": "Error",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "difficulty": 3,
+    "explain": "A rebase replays your commits on top of main. So Git is 'on main' and applies your commit: ours = main, theirs = your commit. In a merge it is the opposite. This surprises many people.",
+    "id": "git-a1-rebase-ours-theirs",
+    "options": [
+      "ours = your feature commits, theirs = main",
+      "ours = main (where you rebase onto), theirs = your feature commit being replayed",
+      "They are the same as in git merge, so ours = your branch",
+      "Both mean main"
+    ],
+    "tags": [
+      "rebase",
+      "merge-conflict"
+    ],
+    "title": "You run `git rebase main` on your feature branch and get a conflict. In this moment, what is `--ours` and what is `--theirs`?",
+    "topic": "git",
+    "type": "quiz"
   }
 ]

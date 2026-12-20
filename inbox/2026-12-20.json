@@ -1,0 +1,243 @@
+[
+ {
+  "id": "mine-d21-servo-top",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "timer",
+   "pwm"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Next step · servo, lesson 7",
+  "title": "Servo needs a 20 ms period. Timer1, 16 MHz, prescaler 8. What TOP value (ICR1) does this print?",
+  "options": [
+   "40000",
+   "39999",
+   "20000",
+   "19999"
+  ],
+  "answer": 1,
+  "explain": "Timer clock = 16 MHz / 8 = 2 MHz, so one tick is 0.5 us. 20 ms is 40000 ticks. A timer counts 0..TOP, so TOP = 40000 - 1 = 39999.",
+  "lang": "c",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned long f = 16000000UL;\n    unsigned long ticks = f / 8 / 50;\n    printf(\"%lu\\n\", ticks - 1);\n}",
+  "verify": {
+   "lang": "c",
+   "expect": "39999"
+  }
+ },
+ {
+  "id": "mine-d21-resistor-watt",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "power-rating",
+   "ohms-law"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Tinkercad · Ohm's law",
+  "title": "12 V across a 470 Ω resistor. You have a 1/4 W (0.25 W) resistor. Is it safe?",
+  "options": [
+   "Yes, P = 0.03 W",
+   "Yes, P = 0.26 W is close enough",
+   "No, P = 0.31 W is above 0.25 W",
+   "No, P = 3.1 W"
+  ],
+  "answer": 2,
+  "explain": "P = V² / R = 144 / 470 = 0.306 W. That is above 0.25 W, so the resistor gets too hot. Use a 1/2 W part or a bigger resistor."
+ },
+ {
+  "id": "mine-d21-promo-not",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "integer-promotion",
+   "bit-manipulation"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Spaced review · C integer promotion",
+  "title": "uint8_t mask = 0x0F. Is the check true? What does this print?",
+  "options": [
+   "yes",
+   "no",
+   "compile error",
+   "undefined"
+  ],
+  "answer": 1,
+  "explain": "In ~mask the uint8_t is promoted to int first. So ~0x0F is 0xFFFFFFF0, not 0xF0. The compare with 0xF0 fails. Cast back: (uint8_t)~mask.",
+  "lang": "c",
+  "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint8_t mask = 0x0F;\n    if (~mask == 0xF0) {\n        printf(\"yes\\n\");\n    } else {\n        printf(\"no\\n\");\n    }\n}",
+  "verify": {
+   "lang": "c",
+   "expect": "no"
+  }
+ },
+ {
+  "id": "mine-d21-bug-exti-pr-clear",
+  "type": "bug",
+  "topic": "embedded",
+  "tags": [
+   "registers",
+   "isr",
+   "spurious-irq"
+  ],
+  "difficulty": 3,
+  "origin": "mine",
+  "from": "STM32 driver · EXTI",
+  "title": "Button ISR on EXTI line 5. It can fire again and again. Tap the bug.",
+  "lang": "c",
+  "code": "void EXTI9_5_IRQHandler(void) {\n    if (EXTI->PR & (1u << 5)) {\n        EXTI->PR &= ~(1u << 5);\n        presses++;\n    }\n}",
+  "bugLines": [
+   3
+  ],
+  "explain": "EXTI->PR bits are cleared by writing 1, not 0. `&= ~mask` writes 0 to bit 5, so it stays pending. It also writes 1 to all other lines and clears their pending flags. Write only the one bit.",
+  "fix": "EXTI->PR = (1u << 5);  /* write 1 to clear */"
+ },
+ {
+  "id": "mine-d21-concept-servo-wiring",
+  "type": "concept",
+  "topic": "electronics",
+  "tags": [
+   "servo",
+   "power",
+   "review-checklist"
+  ],
+  "difficulty": 1,
+  "origin": "mine",
+  "from": "Next step · servo, lesson 7",
+  "title": "Before you wire a servo: 4 checks",
+  "bullets": [
+   "Signal: 50 Hz, pulse 1 ms to 2 ms (1.5 ms is the centre).",
+   "A servo can pull hundreds of mA when it moves. Use a separate 5 V supply if the Uno struggles.",
+   "Join the grounds: servo GND and Uno GND must be connected.",
+   "Add a capacitor (about 100 uF) across the servo supply to soften the current spikes."
+  ]
+ },
+ {
+  "id": "mine-d21-rs-abs-min",
+  "type": "quiz",
+  "topic": "rust",
+  "tags": [
+   "signed-abs",
+   "integer-overflow"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Spaced review · Rust integer edge cases",
+  "title": "An i8 sensor offset is -128. What do these three calls print?",
+  "options": [
+   "-128 None 127",
+   "128 None 127",
+   "-128 None -128",
+   "panic"
+  ],
+  "answer": 0,
+  "explain": "-128 has no positive i8 twin (max is 127). wrapping_abs wraps back to -128. checked_abs returns None. saturating_abs stops at 127. Plain abs() would panic in debug and wrap in release.",
+  "lang": "rust",
+  "code": "fn main() {\n    let t: i8 = -128;\n    println!(\n        \"{} {:?} {}\",\n        t.wrapping_abs(),\n        t.checked_abs(),\n        t.saturating_abs()\n    );\n}",
+  "verify": {
+   "lang": "rust",
+   "expect": "-128 None 127"
+  }
+ },
+ {
+  "id": "mine-d21-tmp36-153",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "integer-truncation",
+   "adc"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Tinkercad lesson 6 · TMP36",
+  "title": "TMP36, 10-bit ADC at 5 V, value = 153. Integer maths in mV. What does this print?",
+  "options": [
+   "24.7",
+   "24.6",
+   "25.0",
+   "24.8"
+  ],
+  "answer": 0,
+  "explain": "mV = 153 * 5000 / 1023 = 747.8, and integer division cuts it to 747. Then (747 - 500) = 247 tenths of a degree, so 24.7. The cut loses up to 1 mV, that is 0.1 C.",
+  "lang": "c",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned long value = 153;\n    long mv = value * 5000 / 1023;\n    long t10 = mv - 500;\n    printf(\"%ld.%ld\\n\", t10 / 10, t10 % 10);\n}",
+  "verify": {
+   "lang": "c",
+   "expect": "24.7"
+  }
+ },
+ {
+  "id": "mine-d21-data-align-copy",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "alignment",
+   "boot"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Boot · .data copy and ALIGN(4)",
+  "title": "Your Reset_Handler copies .data in 4-byte words. .data is 10 bytes and not aligned. What does this print?",
+  "options": [
+   "2 words, 8 bytes",
+   "3 words, 12 bytes",
+   "2 words, 10 bytes",
+   "3 words, 10 bytes"
+  ],
+  "answer": 1,
+  "explain": "The loop runs for offsets 0, 4, 8. That is 3 words = 12 bytes, so it writes 2 bytes too many. This is why the linker script uses ALIGN(4) for the end of .data.",
+  "lang": "c",
+  "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned size = 10, words = 0;\n    for (unsigned off = 0; off < size; off += 4) {\n        words++;\n    }\n    printf(\"%u words, %u bytes\\n\", words, words * 4);\n}",
+  "verify": {
+   "lang": "c",
+   "expect": "3 words, 12 bytes"
+  }
+ },
+ {
+  "id": "mine-d21-hc00-floating",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "logic-levels",
+   "breadboard"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Tinkercad · 74HC00 NAND",
+  "title": "You use only 1 of the 4 NAND gates on a 74HC00. The other 3 have floating inputs. What can happen?",
+  "options": [
+   "Nothing, a floating input is always 0",
+   "The unused gates can oscillate, draw extra current and add noise",
+   "The chip is destroyed at once",
+   "The used gate stops working"
+  ],
+  "answer": 1,
+  "explain": "A CMOS input that floats picks up noise and can sit in the middle of the voltage range. The gate then draws extra current and may oscillate. Tie unused inputs to GND or VCC."
+ },
+ {
+  "id": "mine-d21-pr-adc-mv",
+  "type": "pr",
+  "topic": "c",
+  "tags": [
+   "int-size",
+   "integer-overflow",
+   "adc"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Tinkercad lesson 6 · 16-bit int",
+  "lang": "c",
+  "pr": {
+   "title": "Add adc_to_mv helper",
+   "author": "sam",
+   "body": "Converts a 10-bit ADC value to millivolts. Tested with 0 and 5.",
+   "verdict": "changes"
+  },
+  "diff": "+uint16_t adc_to_mv(uint16_t raw) {\n+    return raw * 5000 / 1023;\n+}",
+  "explain": "On an 8-bit AVR, int is 16-bit. raw * 5000 overflows once raw is above 13 (max 65535). Tests with 0 and 5 miss it. Use a 32-bit multiply.",
+  "fix": "uint16_t adc_to_mv(uint16_t raw) {\n    return (uint16_t)((uint32_t)raw * 5000UL / 1023);\n}"
+ }
+]

@@ -1,0 +1,184 @@
+[
+ {
+  "id": "fp-a1-json-slash-escape",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "json",
+   "edge-cases"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: a user saves the text \"a/b\" in a .json file with json_encode. What is written for the value?",
+  "options": [
+   "\"a/b\"",
+   "\"a\\/b\"",
+   "\"a\\\\b\"",
+   "\"a%2Fb\""
+  ],
+  "answer": 1,
+  "explain": "By default json_encode escapes the slash as `\\/`. It is still valid JSON, and json_decode gives \"a/b\" back. If people read the file by eye, add JSON_UNESCAPED_SLASHES.",
+  "lang": "php",
+  "code": "<?php\necho json_encode('a/b');",
+  "verify": {
+   "lang": "php",
+   "expect": "\"a\\/b\""
+  }
+ },
+ {
+  "id": "fp-a1-csv-quote-double",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "csv",
+   "edge-cases"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: a CSV cell has the text Say \"hi\". What does fputcsv write for this row?",
+  "options": [
+   "1,Say \"hi\"",
+   "1,\"Say \\\"hi\\\"\"",
+   "1,\"Say \"\"hi\"\"\"",
+   "1,'Say \"hi\"'"
+  ],
+  "answer": 2,
+  "explain": "CSV has its own rule: wrap the cell in quotes and double each quote inside. So Say \"hi\" becomes \"Say \"\"hi\"\"\". fputcsv does this for you. Never build CSV lines with implode.",
+  "lang": "php",
+  "code": "<?php\n$f = fopen('php://memory', 'w+');\nfputcsv($f, [1, 'Say \"hi\"'], ',', '\"', '');\nrewind($f);\necho trim(stream_get_contents($f));",
+  "verify": {
+   "lang": "php",
+   "expect": "1,\"Say \"\"hi\"\"\""
+  }
+ },
+ {
+  "id": "fp-a1-test-fixed-names",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "testing",
+   "phpunit"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: your tests write to a fixed file name in sys_get_temp_dir() and call unlink() at the end of the test. What can go wrong?",
+  "options": [
+   "Nothing, the temp folder is always empty",
+   "If an assert fails before unlink(), the file stays and the next run starts with old data",
+   "unlink() is not allowed in tests",
+   "PHPUnit deletes the file itself"
+  ],
+  "answer": 1,
+  "explain": "A failed assert stops the test, so unlink() never runs. The next run (or a parallel run) meets the old file. Use tempnam() for a unique name and clean up in tearDown(), which PHPUnit runs even after a failure."
+ },
+ {
+  "id": "fp-a1-body-content-type",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "http",
+   "request-input"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: app.js sends raw JSON for write, but jQuery keeps the default Content-Type (form-urlencoded). Why does the server still read the JSON?",
+  "options": [
+   "jQuery changes the header to JSON by itself",
+   "getJsonBody() uses $request->getContent(), the raw body, and does not look at Content-Type",
+   "PHP always parses JSON into $_POST",
+   "It does not work, the API returns 415"
+  ],
+  "answer": 1,
+  "explain": "getContent() returns the raw body as it came, whatever the header says. That is why it works. It is still better to send contentType: 'application/json', so the header tells the truth."
+ },
+ {
+  "id": "php-a1-substr-negative",
+  "type": "quiz",
+  "topic": "php",
+  "tags": [
+   "strings",
+   "edge-cases"
+  ],
+  "difficulty": 2,
+  "title": "PHP 8. What does this print?",
+  "options": [
+   "llo",
+   "ll",
+   "he",
+   "lo"
+  ],
+  "answer": 1,
+  "explain": "A negative start counts from the end: -3 is the position of the first `l` in the last three letters `llo`. The length 2 takes two characters from there, so you get `ll`.",
+  "lang": "php",
+  "code": "<?php\necho substr('hello', -3, 2);",
+  "verify": {
+   "lang": "php",
+   "expect": "ll"
+  }
+ },
+ {
+  "id": "js-a1-tosorted",
+  "type": "quiz",
+  "topic": "js",
+  "tags": [
+   "arrays",
+   "copy-not-ref"
+  ],
+  "difficulty": 2,
+  "title": "Node 24. What does this print?",
+  "options": [
+   "1,2,3 1,2,3",
+   "3,1,2 1,2,3",
+   "3,1,2 3,1,2",
+   "1,2,3 3,1,2"
+  ],
+  "answer": 1,
+  "explain": "toSorted() returns a new sorted array and leaves the original alone. The old sort() changes the array in place. Use toSorted() when other code still reads the original.",
+  "lang": "js",
+  "code": "const a = [3, 1, 2];\nconst b = a.toSorted();\nconsole.log(a.join(), b.join());",
+  "verify": {
+   "lang": "js",
+   "expect": "3,1,2 1,2,3"
+  }
+ },
+ {
+  "id": "oop-a1-uninit-typed-prop",
+  "type": "quiz",
+  "topic": "oop",
+  "tags": [
+   "typed-properties",
+   "constructors"
+  ],
+  "difficulty": 2,
+  "title": "A typed property has no default value and the constructor does not set it. What does this print?",
+  "options": [
+   "0",
+   "null",
+   "Error",
+   "TypeError"
+  ],
+  "answer": 2,
+  "explain": "A typed property without a default is `uninitialized`, not null and not 0. Reading it throws `Error` (not TypeError). Set it in the constructor or give it a default.",
+  "lang": "php",
+  "code": "<?php\nclass A { public int $n; }\n$a = new A();\ntry {\n    echo $a->n;\n} catch (Error $e) {\n    echo get_class($e);\n}",
+  "verify": {
+   "lang": "php",
+   "expect": "Error"
+  }
+ },
+ {
+  "id": "git-a1-rebase-ours-theirs",
+  "type": "quiz",
+  "topic": "git",
+  "tags": [
+   "rebase",
+   "merge-conflict"
+  ],
+  "difficulty": 3,
+  "title": "You run `git rebase main` on your feature branch and get a conflict. In this moment, what is `--ours` and what is `--theirs`?",
+  "options": [
+   "ours = your feature commits, theirs = main",
+   "ours = main (where you rebase onto), theirs = your feature commit being replayed",
+   "They are the same as in git merge, so ours = your branch",
+   "Both mean main"
+  ],
+  "answer": 1,
+  "explain": "A rebase replays your commits on top of main. So Git is 'on main' and applies your commit: ours = main, theirs = your commit. In a merge it is the opposite. This surprises many people."
+ }
+]
