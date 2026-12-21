@@ -14102,5 +14102,242 @@
     ],
     "topic": "c",
     "type": "pr"
+  },
+  {
+    "answer": 0,
+    "code": "fn elapsed(now: u32, prev: u32) -> u32 {\n    now.wrapping_sub(prev)\n}\n\nfn main() {\n    println!(\"{}\", elapsed(20, u32::MAX - 79));\n}",
+    "difficulty": 2,
+    "explain": "wrapping_sub does the subtraction modulo 2^32, like C unsigned math. 20 - (2^32 - 80) wraps to 100 ms. A plain `-` would panic in debug builds and wrap in release.",
+    "from": "Spaced review · millis() wrap",
+    "id": "mine-g1-rs-wrapping-sub",
+    "lang": "rust",
+    "options": [
+      "100",
+      "99",
+      "It panics in a debug build",
+      "4294967216"
+    ],
+    "origin": "mine",
+    "tags": [
+      "tick-wrap",
+      "unsigned-wrap"
+    ],
+    "title": "Your millis() wrap idea in Rust. now has wrapped, prev has not. What does this print?",
+    "topic": "rust",
+    "type": "quiz",
+    "verify": {
+      "expect": "100",
+      "lang": "rust"
+    }
+  },
+  {
+    "bugLines": [
+      3,
+      4
+    ],
+    "code": "void TIM2_IRQHandler(void) {\n    if (TIM2->SR & TIM_SR_UIF) {\n        ticks++;\n    }\n}",
+    "difficulty": 2,
+    "explain": "The update flag UIF is never cleared. When the ISR returns, the flag is still set, so the interrupt fires again at once. On STM32 timers SR bits are cleared by writing 0. (EXTI->PR is the opposite: write 1.)",
+    "fix": "void TIM2_IRQHandler(void) {\n    if (TIM2->SR & TIM_SR_UIF) {\n        TIM2->SR = ~TIM_SR_UIF;  /* write 0 to clear */\n        ticks++;\n    }\n}",
+    "from": "Next step · timer interrupts",
+    "id": "mine-g1-bug-tim-uif",
+    "lang": "c",
+    "origin": "mine",
+    "tags": [
+      "isr",
+      "spurious-irq",
+      "registers"
+    ],
+    "title": "STM32 timer ISR. The main loop almost never runs, ticks grows very fast. Tap the bug.",
+    "topic": "embedded",
+    "type": "bug"
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "A charging capacitor reaches 63% of the final value after one τ. 0.63 × 5 V = 3.16 V. After 5τ it is above 99%. This is why a pin threshold at 2.5 V is crossed a bit before 1τ.",
+    "from": "Tinkercad · RC debounce",
+    "id": "mine-g1-rc-one-tau",
+    "options": [
+      "5 V",
+      "3.16 V",
+      "2.5 V",
+      "0.63 V"
+    ],
+    "origin": "mine",
+    "tags": [
+      "rc-filter",
+      "debounce"
+    ],
+    "title": "Your RC debounce: R = 10 kΩ, C = 10 µF, a 5 V step. What is the voltage across C after one time constant (100 ms)?",
+    "topic": "electronics",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "A coil stores energy. When you cut the current, it forces the current on and the voltage spikes, often many times the supply. The spike can damage the transistor and shake the supply. A diode across the coil (cathode to +5 V) gives the current a path.",
+    "from": "Next step · servo and motor power",
+    "id": "mine-g1-relay-flyback",
+    "options": [
+      "The coil current drops to zero and the coil makes a high voltage spike",
+      "The relay draws too much current from the pin",
+      "The transistor gain is too low",
+      "The coil needs a pull-up resistor"
+    ],
+    "origin": "mine",
+    "tags": [
+      "flyback",
+      "inductive-load",
+      "mosfet"
+    ],
+    "title": "An NPN transistor switches a 5 V relay coil from an Uno pin. There is no diode. The Uno resets when the relay turns off. Why?",
+    "topic": "electronics",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "ODR is the output latch: it holds what you wrote. IDR samples the real pin voltage. A short to GND pulls the pin low, so IDR reads 0. Use IDR to see the pin, ODR to know your command.",
+    "from": "STM32 driver · GPIO registers",
+    "id": "mine-g1-odr-vs-idr",
+    "options": [
+      "ODR = 1, IDR = 0",
+      "ODR = 0, IDR = 0",
+      "ODR = 1, IDR = 1",
+      "ODR = 0, IDR = 1"
+    ],
+    "origin": "mine",
+    "tags": [
+      "registers",
+      "gpio"
+    ],
+    "title": "STM32 PA5 is an output. A wire shorts it to GND. You write ODR bit 5 = 1. What do ODR bit 5 and IDR bit 5 read?",
+    "topic": "embedded",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "#include <cstdio>\nstatic int primask = 0;\n\nstruct IrqGuard {\n    int saved;\n    IrqGuard() : saved(primask) { primask = 1; }\n    ~IrqGuard() { primask = saved; }\n};\n\nvoid inner() { IrqGuard g; }\n\nint main() {\n    { IrqGuard g; inner(); std::printf(\"%d\", primask); }\n    std::printf(\"%d\\n\", primask);\n}",
+    "difficulty": 2,
+    "explain": "The inner guard saves 1 (already masked), sets 1 and restores 1 on exit. So the first print is 1. The outer guard restores its saved 0 at the end of its block, so the last print is 0. Save and restore, never plain enable.",
+    "from": "RP2350 bare metal · RAII for peripherals",
+    "id": "mine-g1-cpp-irq-guard",
+    "lang": "cpp",
+    "options": [
+      "10",
+      "11",
+      "00",
+      "01"
+    ],
+    "origin": "mine",
+    "tags": [
+      "raii",
+      "critical-section"
+    ],
+    "title": "RAII guard for interrupts, saved state like PRIMASK. inner() is called inside a guard. What does this print?",
+    "topic": "cpp",
+    "type": "quiz",
+    "verify": {
+      "expect": "10",
+      "lang": "cpp"
+    }
+  },
+  {
+    "bullets": [
+      "Tick rate = clock / prescaler. Example: 16 MHz / 8 = 2 MHz, so one tick = 0.5 µs.",
+      "Ticks for a time = time × tick rate. 20 ms × 2 MHz = 40000 ticks.",
+      "The counter goes 0..TOP, so TOP = ticks - 1 (39999). STM32: ARR = ticks - 1 and PSC = divider - 1.",
+      "Check the result fits the register: 16-bit means max 65535. If not, raise the prescaler."
+    ],
+    "difficulty": 2,
+    "from": "Next step · timer math before interrupts",
+    "id": "mine-g1-concept-timer-math",
+    "origin": "mine",
+    "tags": [
+      "timer",
+      "off-by-one",
+      "review-checklist"
+    ],
+    "title": "Timer math in 4 steps",
+    "topic": "embedded",
+    "type": "concept"
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n\nint main(void) {\n    int temp_x10 = -15;\n    printf(\"%d.%d\\n\",\n           temp_x10 / 10,\n           temp_x10 % 10);\n}",
+    "difficulty": 2,
+    "explain": "Since C99, division truncates toward zero and the remainder has the sign of the dividend. -15 / 10 = -1 and -15 % 10 = -5. Print the sign once and use the absolute value for the digits.",
+    "from": "Tinkercad lesson 6 · TMP36",
+    "id": "mine-g1-neg-modulo",
+    "lang": "c",
+    "options": [
+      "-1.-5",
+      "-1.5",
+      "-2.5",
+      "-1.5 only on some compilers"
+    ],
+    "origin": "mine",
+    "tags": [
+      "signed-division",
+      "fixed-point"
+    ],
+    "title": "Your TMP36 fixed-point print, now with a negative value. temp_x10 = -15 means -1.5 °C. What does this print?",
+    "topic": "c",
+    "type": "quiz",
+    "verify": {
+      "expect": "-1.-5",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "static mut COUNT: u32 = 0;\n\nfn main() {\n    COUNT += 1;\n    println!(\"done\");\n}",
+    "difficulty": 2,
+    "explain": "Reading or writing a `static mut` is unsafe because nothing stops two contexts (main and an ISR) from touching it at once. In embedded Rust use an atomic, or `critical_section::Mutex<Cell<u32>>`, and no unsafe in your own code.",
+    "from": "Spaced review · Rust embedded",
+    "id": "mine-g1-rs-static-mut",
+    "lang": "rust",
+    "options": [
+      "No, access to static mut needs unsafe",
+      "Yes, it prints 1",
+      "Yes, it prints 0",
+      "Yes, but only in release mode"
+    ],
+    "origin": "mine",
+    "tags": [
+      "data-race",
+      "isr"
+    ],
+    "title": "Rust ISR counter, first try. Does this compile?",
+    "topic": "rust",
+    "type": "quiz",
+    "verify": {
+      "compileFail": true,
+      "lang": "rust"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n#include <stdint.h>\n\nstatic int count(uint16_t buf[8]) {\n    return sizeof(buf) / sizeof(buf[0]);\n}\n\nint main(void) {\n    uint16_t adc[8] = {0};\n    printf(\"%d\\n\", count(adc));\n}",
+    "difficulty": 2,
+    "explain": "In a parameter, `uint16_t buf[8]` is only a pointer. On 64-bit, sizeof(buf) is 8 and sizeof(buf[0]) is 2, so you get 4, not 8. Pass the length as an argument. Many compilers warn about this.",
+    "from": "Spaced review · ADC buffers",
+    "id": "mine-g1-sizeof-arr-param",
+    "lang": "c",
+    "options": [
+      "4",
+      "8",
+      "1",
+      "It does not compile"
+    ],
+    "origin": "mine",
+    "tags": [
+      "array-decay",
+      "array-count"
+    ],
+    "title": "Your ADC buffer has 8 uint16_t values. A helper counts them with sizeof. On a 64-bit PC, what does count() return?",
+    "topic": "c",
+    "type": "quiz"
   }
 ]

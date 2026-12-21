@@ -1,0 +1,180 @@
+[
+ {
+  "id": "fp-b2-method-override",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "http",
+   "security"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: an old HTML form sends POST /?action=delete&file=a.csv&_method=DELETE. Your FileController checks $request->getMethod(). Which method does it see?",
+  "options": [
+   "POST, the _method parameter is ignored by default",
+   "DELETE, Symfony always reads _method",
+   "Both, getMethod() returns an array",
+   "It throws an exception"
+  ],
+  "answer": 0,
+  "explain": "HttpFoundation only reads the `_method` form field if you call Request::enableHttpMethodParameterOverride() first. By default getMethod() returns the real method, POST, so the action is rejected with 405. Keep it off unless you need it."
+ },
+ {
+  "id": "fp-b2-rate-limit",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "security",
+   "architecture"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: anyone can call ?action=upload in a loop 100 times a second. Where do you add a limit first?",
+  "options": [
+   "At the web server or a rate limiter in front of PHP, per IP",
+   "Inside FileService::upload() with a sleep()",
+   "In app.js, the button is disabled for 1 second",
+   "Nowhere, 1 MB per file is enough"
+  ],
+  "answer": 0,
+  "explain": "A limit in the browser is not a limit: the attacker does not use your page. A sleep() in PHP blocks workers and makes it worse. Limit per IP before PHP runs (nginx limit_req) or use the Symfony RateLimiter. The 1 MB size limit does not stop many requests."
+ },
+ {
+  "id": "fp-b2-timezone-mtime",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "time",
+   "data-types"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: you show the modified date in the file list with date('H:i', filemtime($path)). The server timezone is UTC, the user is in Amsterdam. What does this print for the same timestamp?",
+  "options": [
+   "00:00 01:00",
+   "00:00 00:00",
+   "01:00 01:00",
+   "01:00 00:00"
+  ],
+  "answer": 0,
+  "explain": "A timestamp is always UTC seconds. date() formats it in the current PHP timezone. 2026-01-01 00:00 UTC is 01:00 in Amsterdam (UTC+1 in winter). Return an ISO 8601 string with offset from the API and let the browser show local time.",
+  "code": "$ts = 1767225600; // 2026-01-01 00:00 UTC\ndate_default_timezone_set('UTC');\necho date('H:i', $ts), ' ';\ndate_default_timezone_set('Europe/Amsterdam');\necho date('H:i', $ts);",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "00:00 01:00"
+  }
+ },
+ {
+  "id": "fp-b2-nosniff-download",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "security",
+   "http"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: a user uploads notes.json that contains HTML and a script tag. A download action sends it with Content-Type: application/json. Which header helps the most if a browser still tries to guess the type?",
+  "options": [
+   "X-Content-Type-Options: nosniff",
+   "Content-Length",
+   "Cache-Control: no-cache",
+   "Access-Control-Allow-Origin: *"
+  ],
+  "answer": 0,
+  "explain": "Old browsers could sniff the content and treat it as HTML. `X-Content-Type-Options: nosniff` tells the browser to trust the declared type. For files from users also send Content-Disposition: attachment, and never serve uploads from the same origin as the app."
+ },
+ {
+  "id": "php-b2-foreach-reference",
+  "type": "quiz",
+  "topic": "php",
+  "tags": [
+   "references",
+   "arrays"
+  ],
+  "difficulty": 2,
+  "title": "PHP 8. The first loop uses a reference and never unsets it. What does this print?",
+  "options": [
+   "1,2,2",
+   "1,2,3",
+   "3,3,3",
+   "1,1,1"
+  ],
+  "answer": 0,
+  "explain": "After the first loop $v is still a reference to $a[2]. The second loop assigns each value into that same slot, so the last element becomes 1, then 2, then 2. Use unset($v) after a by-reference foreach.",
+  "code": "$a = [1, 2, 3];\nforeach ($a as &$v) {}\nforeach ($a as $v) {}\necho implode(',', $a);",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "1,2,2"
+  }
+ },
+ {
+  "id": "js-b2-map-parseint",
+  "type": "quiz",
+  "topic": "js",
+  "tags": [
+   "callback-args",
+   "coercion"
+  ],
+  "difficulty": 2,
+  "title": "Node 24. What does this print?",
+  "options": [
+   "1,NaN,NaN",
+   "1,2,3",
+   "1,2,NaN",
+   "NaN,NaN,NaN"
+  ],
+  "answer": 0,
+  "explain": "map passes (value, index, array). So parseInt gets the index as the radix: parseInt('2', 1) is NaN and parseInt('3', 2) is NaN, because 3 is not a binary digit. Write map(Number) or map(s => parseInt(s, 10)).",
+  "code": "console.log(['1', '2', '3'].map(parseInt).join(','));",
+  "lang": "js",
+  "verify": {
+   "lang": "js",
+   "expect": "1,NaN,NaN"
+  }
+ },
+ {
+  "id": "oop-b2-clone-shallow",
+  "type": "quiz",
+  "topic": "oop",
+  "tags": [
+   "copy-not-ref",
+   "objects"
+  ],
+  "difficulty": 2,
+  "title": "PHP 8. clone copies the Box. What does this print (the number on the object, then the array size)?",
+  "options": [
+   "21",
+   "11",
+   "22",
+   "12"
+  ],
+  "answer": 0,
+  "explain": "clone is shallow. The array is copied by value, so $a->a stays at 1 element. But the property $o holds an object handle, and both boxes point to the same stdClass, so n is 2 in both. Implement __clone() to deep-copy nested objects.",
+  "code": "class Box {\n    public function __construct(\n        public stdClass $o,\n        public array $a,\n    ) {}\n}\n$o = new stdClass; $o->n = 1;\n$a = new Box($o, [1]);\n$b = clone $a;\n$b->o->n = 2;\n$b->a[] = 3;\necho $a->o->n, count($a->a);",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "21"
+  }
+ },
+ {
+  "id": "jquery-b2-delegated-events",
+  "type": "quiz",
+  "topic": "jquery",
+  "tags": [
+   "dom",
+   "callbacks"
+  ],
+  "difficulty": 2,
+  "title": "jQuery. The delete links in the list are added later by an AJAX call. You click a new link and nothing happens. Why?",
+  "options": [
+   "The handler was bound only to elements that existed at bind time",
+   "jQuery does not support click on <a>",
+   "append() removes all handlers on the page",
+   "The selector .del needs a # sign"
+  ],
+  "answer": 0,
+  "explain": "`.on('click', fn)` on `$('.del')` attaches to the elements found right now. Later elements have no handler. Use delegation: `$('#list').on('click', '.del', fn)`. The click bubbles up to #list, which exists from the start.",
+  "code": "$('.del').on('click', removeRow);\n\n$.get('?action=list', function (names) {\n    names.forEach(function (n) {\n        $('#list').append(\n            '<li><a class=\"del\">x</a></li>');\n    });\n});",
+  "lang": "js"
+ }
+]
