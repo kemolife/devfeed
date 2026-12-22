@@ -10973,5 +10973,184 @@
     "title": "jQuery. The delete links in the list are added later by an AJAX call. You click a new link and nothing happens. Why?",
     "topic": "jquery",
     "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "$d = json_decode('[1e999]', true);\ntry {\n    json_encode($d, JSON_THROW_ON_ERROR);\n    echo 'saved';\n} catch (JsonException $e) {\n    echo get_debug_type($d[0]), ' error';\n}",
+    "difficulty": 3,
+    "explain": "1e999 is too big, so it becomes float INF. json_encode cannot write INF and throws JsonException. Your project does not catch it in JsonFileActions, so the client gets 500 for bad input. It should be 4xx.",
+    "id": "fp-c1-json-inf",
+    "lang": "php",
+    "options": [
+      "float error",
+      "saved",
+      "int error",
+      "null error"
+    ],
+    "tags": [
+      "json",
+      "error-handling",
+      "edge-cases"
+    ],
+    "title": "Your write endpoint gets the body [1e999]. json_decode accepts it. What does this print?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "float error",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "$value = trim(\n    $request->query->getString($key)\n);\nif ($value === '') {\n    throw new InvalidRequestException(\n        'Parameter \"' . $key . '\" is required.'\n    );\n}",
+    "difficulty": 2,
+    "explain": "getRequired() reads only the query string (`$request->query`). Data from -d goes to the request body (`$request->request`). So action is empty, and InvalidRequestException maps to the default 400.",
+    "id": "fp-c1-action-in-body",
+    "lang": "php",
+    "options": [
+      "400: Parameter \"action\" is required",
+      "The upload action starts",
+      "405 Method Not Allowed",
+      "500 from a PHP warning"
+    ],
+    "tags": [
+      "http",
+      "api-design"
+    ],
+    "title": "You send: curl -X POST http://localhost:8000/index.php -d \"action=upload\" (no query string). What happens in FileController?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "$max = self::MAX_UPLOAD_SIZE;\nif ($file->getSize() > $max) {\n    throw new InvalidRequestException('...');\n}",
+    "difficulty": 2,
+    "explain": "UploadedFile extends SplFileInfo, so getSize() is the real size of the temp file. Client values have `Client` in the name, like getClientOriginalName() and getClientMimeType(). Do not trust those.",
+    "id": "fp-c1-upload-getsize",
+    "lang": "php",
+    "options": [
+      "No, getSize() measures the temp file on the server",
+      "Yes, it reads the Content-Length header",
+      "Yes, it reads the size the browser sends",
+      "No, Symfony rejects all files over 1 MB"
+    ],
+    "tags": [
+      "file-upload",
+      "http"
+    ],
+    "title": "Your upload limit uses $file->getSize(). Can a client pass a 5 MB file by lying about its size?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "class User {\n    public string $name {\n        set => ucfirst(trim($value));\n    }\n}\n$u = new User;\n$u->name = '  olha ';\necho '[', $u->name, ']';",
+    "difficulty": 2,
+    "explain": "The `set` hook runs on every write, also from outside. The short form stores the result of the expression. trim removes the spaces, then ucfirst makes the first letter big.",
+    "id": "php-c1-property-hook",
+    "lang": "php",
+    "options": [
+      "[Olha]",
+      "[  olha ]",
+      "[olha]",
+      "Error: cannot write the property"
+    ],
+    "tags": [
+      "oop",
+      "strings"
+    ],
+    "title": "PHP 8.4 property hook. What does this print?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "[Olha]",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "const n = [1, 2, 3, 4];\nconst even = n.filter(\n    async (x) => x % 2 === 0\n);\nconsole.log(even.length);",
+    "difficulty": 2,
+    "explain": "An async function always returns a Promise. A Promise is truthy, so filter keeps every item. Get the results first with Promise.all(n.map(...)), then filter by those booleans.",
+    "id": "js-c1-async-filter",
+    "lang": "js",
+    "options": [
+      "4",
+      "2",
+      "0",
+      "A TypeError"
+    ],
+    "tags": [
+      "async",
+      "callback-return"
+    ],
+    "title": "Node 24. The filter callback is async. What does this print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "4",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "When pop has a conflict, Git keeps the entry, so you do not lose the work. Fix the files, `git add` them, then remove the entry yourself with `git stash drop`.",
+    "id": "git-c1-stash-pop-conflict",
+    "options": [
+      "It stays in the stash list",
+      "It is deleted as usual",
+      "It becomes a new commit",
+      "It moves to a new branch"
+    ],
+    "tags": [
+      "git-safety",
+      "merge-conflict"
+    ],
+    "title": "`git stash pop` ends with a merge conflict. What happens to the stash entry?",
+    "topic": "git",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "$task = new Task();\n$form = $this->createForm(\n    TaskType::class, $task);\n\nif ($form->isSubmitted() && $form->isValid()) {\n    $em->persist($task);\n    $em->flush();\n}",
+    "difficulty": 1,
+    "explain": "The form does not read the request by itself. Without handleRequest($request), isSubmitted() is always false, so the save block never runs. Call it right after createForm().",
+    "id": "symfony-c1-handle-request",
+    "lang": "php",
+    "options": [
+      "$form->handleRequest($request)",
+      "$em->refresh($task)",
+      "$form->createView()",
+      "$em->clear()"
+    ],
+    "tags": [
+      "form-submit",
+      "symfony-forms"
+    ],
+    "title": "The form posts, but nothing is saved and there is no error. What is missing?",
+    "topic": "symfony",
+    "type": "quiz"
+  },
+  {
+    "diff": "+class FileTooLargeException\n+    extends FileServiceException {}\n \n-    throw new InvalidRequestException($msg);\n+    throw new FileTooLargeException($msg);\n \n     return match (true) {\n         $e instanceof FileNotFoundException => 404,\n         $e instanceof StorageException => 500,\n         default => 400,\n     };",
+    "difficulty": 2,
+    "explain": "The new class is thrown but getStatusCode() has no arm for it. It falls to `default => 400`, so the client never gets 413. Add the arm and a test for the status code.",
+    "fix": "class FileTooLargeException\n    extends FileServiceException {}\n\nthrow new FileTooLargeException($msg);\n\nreturn match (true) {\n    $e instanceof FileNotFoundException => 404,\n    $e instanceof MethodNotAllowedException => 405,\n    $e instanceof FileTooLargeException => 413,\n    $e instanceof InvalidFileContentException\n        => 422,\n    $e instanceof StorageException => 500,\n    default => 400,\n};",
+    "id": "fp-c1-pr-too-large-413",
+    "lang": "php",
+    "pr": {
+      "author": "teammate",
+      "body": "New exception class. The client now gets 413 for big files.",
+      "title": "Return 413 for too big uploads",
+      "verdict": "changes"
+    },
+    "tags": [
+      "http-status",
+      "exceptions",
+      "match"
+    ],
+    "topic": "project",
+    "type": "pr"
   }
 ]

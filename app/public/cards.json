@@ -14339,5 +14339,228 @@
     "title": "Your ADC buffer has 8 uint16_t values. A helper counts them with sizeof. On a 64-bit PC, what does count() return?",
     "topic": "c",
     "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint16_t rise = 65000, fall = 1000;\n    uint16_t ticks = (uint16_t)(fall - rise);\n    printf(\"%u %u\\n\", ticks, ticks / 2u);\n}",
+    "difficulty": 2,
+    "explain": "Unsigned 16-bit subtraction wraps: 1000 - 65000 + 65536 = 1536 ticks. Each tick is 0.5 µs, so 768 µs. It works if the pulse is shorter than one full timer period.",
+    "from": "Next step · timer input capture",
+    "id": "mine-d22-capture-wrap",
+    "lang": "c",
+    "options": [
+      "1536 768",
+      "64000 32000",
+      "1536 3072",
+      "-64000 -32000"
+    ],
+    "origin": "mine",
+    "tags": [
+      "timers",
+      "unsigned-wrap"
+    ],
+    "title": "Timer1 input capture, 16 MHz, prescaler 8 (0.5 µs per tick). The counter wrapped during the pulse. What does this print?",
+    "topic": "c",
+    "type": "quiz",
+    "verify": {
+      "expect": "1536 768",
+      "lang": "c"
+    }
+  },
+  {
+    "bugLines": [
+      2,
+      8
+    ],
+    "code": "void setup() {\n    wdt_enable(WDTO_1S);\n}\n\nvoid loop() {\n    wdt_reset();\n    readSensor();\n    delay(2000);\n}",
+    "difficulty": 2,
+    "explain": "The watchdog timeout is 1 s, but delay(2000) blocks for 2 s with no wdt_reset(). The watchdog resets the chip. Do not block: wait with millis() and kick the watchdog once per healthy loop.",
+    "fix": "void loop() {\n    static uint32_t last;\n    wdt_reset();\n    if (millis() - last >= 2000) {\n        last = millis();\n        readSensor();\n    }\n}",
+    "from": "Next step · watchdog",
+    "id": "mine-d22-wdt-delay",
+    "lang": "c",
+    "origin": "mine",
+    "tags": [
+      "watchdog",
+      "blocking-delay"
+    ],
+    "title": "The Uno sketch restarts again and again. Tap the bug.",
+    "topic": "embedded",
+    "type": "bug"
+  },
+  {
+    "bullets": [
+      "Timeout must be longer than the slowest normal loop.",
+      "Kick it in one place, in the main loop. A timer ISR keeps kicking even when main hangs.",
+      "Kick only when the important tasks really ran.",
+      "Read the reset cause at boot, so a watchdog reset is not invisible."
+    ],
+    "difficulty": 1,
+    "from": "Next step · watchdog",
+    "id": "mine-d22-wdt-rules",
+    "origin": "mine",
+    "tags": [
+      "watchdog",
+      "review-checklist"
+    ],
+    "title": "Watchdog: 4 rules",
+    "topic": "embedded",
+    "type": "concept"
+  },
+  {
+    "bugLines": [
+      5,
+      6
+    ],
+    "code": "uint32_t pressedAt;\n\nvoid poll(void) {\n    bool down = digitalRead(2) == LOW;\n    if (down) {\n        pressedAt = millis();\n    }\n    if (down && millis() - pressedAt >= 1000) {\n        longPress();\n    }\n}",
+    "difficulty": 2,
+    "explain": "While the button is held, pressedAt is updated on every pass, so the difference stays near 0. Save the time only on the press edge: the button is down now and was up before.",
+    "fix": "uint32_t pressedAt;\nbool wasDown, fired;\n\nvoid poll(void) {\n    bool down = digitalRead(2) == LOW;\n    if (down && !wasDown) {\n        pressedAt = millis();\n        fired = false;\n    }\n    if (down && !fired && millis() - pressedAt >= 1000) {\n        fired = true;\n        longPress();\n    }\n    wasDown = down;\n}",
+    "from": "Tinkercad lesson 3 · button",
+    "id": "mine-d22-long-press",
+    "lang": "c",
+    "origin": "mine",
+    "tags": [
+      "millis",
+      "edge-detection",
+      "state-machine"
+    ],
+    "title": "A 1 s long press is never detected. Button uses INPUT_PULLUP. Tap the bug.",
+    "topic": "c",
+    "type": "bug"
+  },
+  {
+    "answer": 0,
+    "code": "#include <stdio.h>\n\nstruct Blinker {\n    unsigned period, last;\n    int on;\n};\n\nint main(void) {\n    struct Blinker b = {.period = 500};\n    printf(\"%u %u %d\\n\", b.period, b.last, b.on);\n}",
+    "difficulty": 1,
+    "explain": "If you give any initializer, all other members are set to zero. A local `struct Blinker b;` with no initializer has garbage in every field.",
+    "from": "Tinkercad lesson 2 · struct Blinker",
+    "id": "mine-d22-struct-init",
+    "lang": "c",
+    "options": [
+      "500 0 0",
+      "500 and two random values",
+      "It does not compile",
+      "0 500 0"
+    ],
+    "origin": "mine",
+    "tags": [
+      "uninit-memory",
+      "init-order"
+    ],
+    "title": "A local Blinker, with only period set. What does this print?",
+    "topic": "c",
+    "type": "quiz",
+    "verify": {
+      "expect": "500 0 0",
+      "lang": "c"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "On RP2350 each pad is isolated after reset (ISO = 1). The pad keeps its old state until you clear ISO. Configure the function and direction first, then clear ISO.",
+    "from": "RP2350 bare metal · pad bits",
+    "id": "mine-d22-rp2350-iso",
+    "options": [
+      "Clear the ISO bit in the pad register",
+      "Set the pull-up in the pad register",
+      "Set the pad input enable (IE) bit",
+      "Enable the pin interrupt"
+    ],
+    "origin": "mine",
+    "tags": [
+      "gpio",
+      "registers",
+      "init-order"
+    ],
+    "title": "RP2350: FUNCSEL is SIO, output enable and output value are set. The LED stays dark. What is the likely missing step?",
+    "topic": "embedded",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "1200 × 2 = 2400 bytes, more than all SRAM. The stack grows over other data. AVR has no memory protection, so there is no clean error. Use a smaller buffer or process samples one by one.",
+    "from": "Spaced review · Uno memory",
+    "id": "mine-d22-stack-array",
+    "options": [
+      "It builds, then behaves randomly at run time",
+      "The compiler always stops with an error",
+      "The array goes to flash automatically",
+      "The call throws an exception you can catch"
+    ],
+    "origin": "mine",
+    "tags": [
+      "stack-overflow",
+      "memory"
+    ],
+    "title": "Uno has 2 KB of SRAM. A function declares int16_t samples[1200] as a local, fills it and reads it. What happens?",
+    "topic": "embedded",
+    "type": "quiz"
+  },
+  {
+    "answer": 2,
+    "difficulty": 3,
+    "explain": "For the load, the two resistors are in parallel: 10k || 10k = 5 kΩ. So the divider acts like 2.5 V behind 5 kΩ. A 5 kΩ load gives only 1.25 V.",
+    "from": "Tinkercad · voltage divider",
+    "id": "mine-d22-divider-rth",
+    "options": [
+      "20 kΩ",
+      "10 kΩ",
+      "5 kΩ",
+      "0 Ω"
+    ],
+    "origin": "mine",
+    "tags": [
+      "voltage-divider",
+      "source-impedance"
+    ],
+    "title": "Your divider: 5 V, 10 kΩ on top, 10 kΩ to GND. What source resistance does a load on the output see?",
+    "topic": "electronics",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "difficulty": 2,
+    "explain": "A linear regulator passes the load current from the input and adds its own. 15 + 5 = 20 mA. 500 mAh / 20 mA = 25 h. Real life is shorter, because the 7805 needs about 7 V at the input.",
+    "from": "Tinkercad · 7805 regulator",
+    "id": "mine-d22-battery-life",
+    "options": [
+      "25 hours",
+      "33 hours",
+      "60 hours",
+      "100 hours"
+    ],
+    "origin": "mine",
+    "tags": [
+      "battery",
+      "ldo-power"
+    ],
+    "title": "A 9 V battery (500 mAh) feeds a 7805. The LED takes 15 mA, the 7805 itself about 5 mA. About how long does it run?",
+    "topic": "electronics",
+    "type": "quiz"
+  },
+  {
+    "diff": " void loop() {\n-  for (int a = 0; a <= 180; a++) {\n-    servo.write(a);\n-    delay(15);\n-  }\n+  static uint32_t last;\n+  static uint8_t angle;\n+  static int8_t step = 1;\n+  if (millis() - last >= 15) {\n+    last = millis();\n+    angle += step;\n+    servo.write(angle);\n+    if (angle == 0 || angle == 180) step = -step;\n+  }\n   readButton();\n }",
+    "difficulty": 2,
+    "explain": "Good change. Each pass does at most one small step, so the button stays responsive. The unsigned time difference is safe at the millis() wrap. The direction flips at 0 and 180, so angle stays in range.",
+    "from": "Next step · servo, lesson 7",
+    "id": "mine-d22-pr-servo-sweep",
+    "lang": "c",
+    "origin": "mine",
+    "pr": {
+      "author": "teammate",
+      "body": "loop() must also read the button, so the delay() loop is gone.",
+      "title": "Make servo sweep non-blocking",
+      "verdict": "approve"
+    },
+    "tags": [
+      "servo",
+      "millis",
+      "blocking-delay"
+    ],
+    "topic": "embedded",
+    "type": "pr"
   }
 ]
