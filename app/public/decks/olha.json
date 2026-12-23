@@ -11152,5 +11152,174 @@
     ],
     "topic": "project",
     "type": "pr"
+  },
+  {
+    "answer": 2,
+    "difficulty": 2,
+    "explain": "index.php only checks whether ?action exists. Without it, you send home.html with 200, for any method. The client may think the delete worked. Send the page only for GET; else answer 400.",
+    "id": "fp-d23-delete-without-action",
+    "options": [
+      "405 JSON error",
+      "400 JSON error",
+      "200 with the home.html page",
+      "The file is deleted"
+    ],
+    "tags": [
+      "http-status",
+      "edge-cases"
+    ],
+    "title": "Senior asks: a client sends DELETE /index.php?file=a.csv and forgets action. What comes back from your API?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "difficulty": 3,
+    "explain": "In a CLI test no file came from an HTTP POST, so move_uploaded_file() returns false. Put the move behind a small interface, or use UploadedFile::move() with test mode.",
+    "id": "fp-d23-upload-test-move",
+    "options": [
+      "move_uploaded_file() accepts only real HTTP uploads",
+      "PHPUnit cannot write to temp folders",
+      "The test needs Apache",
+      "basename() breaks temp paths"
+    ],
+    "tags": [
+      "testing",
+      "upload"
+    ],
+    "title": "Senior asks: your PHPUnit test calls upload() with a real temp file. Saving the file always fails. Why?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "difficulty": 3,
+    "explain": "FileService builds its format map in the constructor. A mock with no setup returns '' for a string method. Configure getFormat() before you create FileService.",
+    "id": "fp-d23-mock-format-order",
+    "options": [
+      "Mocks cannot return strings",
+      "The constructor already asked getFormat() and got ''",
+      "FileService reads the extension from the class name",
+      "PHPUnit resets mocks after new"
+    ],
+    "tags": [
+      "testing",
+      "dependency-injection"
+    ],
+    "title": "Senior asks: you create a mock of FileActionsInterface, build FileService, and only then set getFormat() to return 'csv'. Why is csv unsupported?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 3,
+    "code": "$out = fopen('php://output', 'w');\nfputcsv($out, [1.0, 2.50], ',', '\"', '');",
+    "difficulty": 2,
+    "explain": "CSV has only text. PHP turns the float 1.0 into '1' and 2.50 into '2.5'. If the format matters (money), send strings or format with number_format().",
+    "id": "fp-d23-csv-float",
+    "lang": "php",
+    "options": [
+      "1.0,2.50",
+      "1.0,2.5",
+      "\"1.0\",\"2.5\"",
+      "1,2.5"
+    ],
+    "tags": [
+      "csv",
+      "type-juggling"
+    ],
+    "title": "Senior asks: write() gets the price 1.0 and 2.50 for a CSV file. What does this print?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "1,2.5",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "$a = [3, 1, 2];\n$b = sort($a);\necho $b;",
+    "difficulty": 1,
+    "explain": "sort() changes the array you pass in and returns true, not the sorted array. echo true prints 1. Call sort($a) first, then use $a.",
+    "id": "php-d23-sort-return",
+    "lang": "php",
+    "options": [
+      "1,2,3",
+      "1",
+      "Array",
+      "3,1,2"
+    ],
+    "tags": [
+      "return-value",
+      "arrays"
+    ],
+    "title": "What does this print?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "1",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 2,
+    "code": "const d = new Date(2026, 0, 31);\nd.setMonth(1);\nconsole.log(d.getMonth() + '-' + d.getDate());",
+    "difficulty": 2,
+    "explain": "31 January plus one month would be 31 February. That day does not exist, so Date rolls over to 3 March (month 2). Set the day to 1 before you change the month.",
+    "id": "js-d23-set-month-overflow",
+    "lang": "js",
+    "options": [
+      "1-28",
+      "1-31",
+      "2-3",
+      "2-28"
+    ],
+    "tags": [
+      "date",
+      "edge-cases"
+    ],
+    "title": "What does Node print? (months start at 0)",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "2-3",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 0,
+    "difficulty": 1,
+    "explain": "git push sends branch commits, not your tags. Push it by name: git push origin v1.0. git push --follow-tags sends annotated tags together with the commits.",
+    "id": "git-d23-tag-not-pushed",
+    "options": [
+      "A normal push does not send tags",
+      "Tags are only for main",
+      "The tag needs a new commit",
+      "Bitbucket deletes new tags"
+    ],
+    "tags": [
+      "git",
+      "remote"
+    ],
+    "title": "You create the tag v1.0 and run git push. A colleague does not see the tag. Why?",
+    "topic": "git",
+    "type": "quiz"
+  },
+  {
+    "bugLines": [
+      1
+    ],
+    "code": "#[IsGranted('ROLE_USER')]\n#[Route('/post/{id}/edit')]\npublic function edit(Post $post): Response\n{\n    $form = $this->createForm(\n        PostType::class, $post);\n    // handle and save ...\n}",
+    "difficulty": 2,
+    "explain": "ROLE_USER only proves that someone is logged in. Nothing checks that this post is theirs. Check the object: a Voter with #[IsGranted('EDIT', subject: 'post')].",
+    "fix": "#[IsGranted('EDIT', subject: 'post')]\n#[Route('/post/{id}/edit')]\npublic function edit(Post $post): Response",
+    "id": "bug-d23-sf-idor",
+    "lang": "php",
+    "tags": [
+      "security",
+      "authorization"
+    ],
+    "title": "A logged-in user can edit other users' posts. Tap the bug.",
+    "topic": "symfony",
+    "type": "bug"
   }
 ]

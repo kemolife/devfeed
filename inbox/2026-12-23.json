@@ -1,0 +1,242 @@
+[
+ {
+  "id": "mine-d23-lsbfirst",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "spi",
+   "bit-manipulation"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Spaced review · 74HC595",
+  "title": "You send 0x06 with shiftOut() and LSBFIRST by mistake. Each clock pushes the 74HC595 register left. What is in the register?",
+  "options": [
+   "0x06",
+   "0x60",
+   "0x03",
+   "0x0C"
+  ],
+  "answer": 1,
+  "explain": "LSBFIRST sends bit 0 first. After 8 clocks, bit 0 has moved to the top, so the byte is mirrored: 0000 0110 becomes 0110 0000. Wrong segments light up.",
+  "lang": "c",
+  "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint8_t v = 0x06, reg = 0;\n    for (int i = 0; i < 8; i++)\n        reg = (uint8_t)((reg << 1) | ((v >> i) & 1));\n    printf(\"0x%02X\\n\", reg);\n}",
+  "verify": {
+   "lang": "c",
+   "expect": "0x60"
+  }
+ },
+ {
+  "id": "mine-d23-abs-macro",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "macro",
+   "side-effects"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Spaced review · C macros",
+  "title": "In the Arduino core, abs() is a macro like this one. What does this print?",
+  "options": [
+   "3 -2",
+   "2 -2",
+   "2 -1",
+   "3 -1"
+  ],
+  "answer": 2,
+  "explain": "The macro uses its argument twice, so i++ runs two times. The test reads -3, the result branch reads -2. Do not put side effects inside abs(), min() or max().",
+  "lang": "c",
+  "code": "#include <stdio.h>\n#define ABS(x) ((x) > 0 ? (x) : -(x))\n\nint main(void) {\n    int i = -3;\n    int r = ABS(i++);\n    printf(\"%d %d\\n\", r, i);\n}",
+  "verify": {
+   "lang": "c",
+   "expect": "2 -1"
+  }
+ },
+ {
+  "id": "mine-d23-map-no-clamp",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "integer-truncation",
+   "pwm"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Spaced review · LDR and PWM",
+  "title": "LDR code: map(raw, 200, 800, 0, 255), then an 8-bit PWM value. raw = 900. What does this print?",
+  "options": [
+   "297 41",
+   "255 255",
+   "297 255",
+   "212 212"
+  ],
+  "answer": 0,
+  "explain": "map() does not clamp. 900 is outside 200…800, so the result is 297. The 8-bit register keeps 297 - 256 = 41, and the bright LED gets dim. Use constrain(x, 0, 255).",
+  "lang": "c",
+  "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    long raw = 900;\n    long v = (raw - 200) * 255 / (800 - 200);\n    uint8_t reg = (uint8_t)v;\n    printf(\"%ld %u\\n\", v, reg);\n}",
+  "verify": {
+   "lang": "c",
+   "expect": "297 41"
+  }
+ },
+ {
+  "id": "mine-d23-open-voltmeter",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "multimeter",
+   "breadboard"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Spaced review · multimeter",
+  "title": "5 V → 330 Ω → LED → GND, and the LED is dark. The voltmeter shows 0 V across the resistor and 5 V across the LED. What does it mean?",
+  "options": [
+   "The resistor is broken open",
+   "The LED is shorted",
+   "The supply is off",
+   "No current: the LED is open or reversed"
+  ],
+  "answer": 3,
+  "explain": "No current means no voltage drop on the resistor (V = I × R). So the full 5 V stays across the part that blocks: an open, burned or reversed LED."
+ },
+ {
+  "id": "mine-d23-divider-design",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "ohms-law"
+  ],
+  "difficulty": 1,
+  "origin": "mine",
+  "from": "Spaced review · voltage divider",
+  "title": "You have a 9 V battery and want 3 V out of a divider. The bottom resistor (to GND) is 1 kΩ. Which top resistor?",
+  "options": [
+   "3 kΩ",
+   "2 kΩ",
+   "500 Ω",
+   "1 kΩ"
+  ],
+  "answer": 1,
+  "explain": "Vout = Vin × R2 / (R1 + R2). 3/9 = 1/3, so R2 is one third of the total: 1 k of 3 k. R1 = 2 kΩ. Check which resistor is at the bottom."
+ },
+ {
+  "id": "mine-d23-millis-catchup",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "millis",
+   "blocking-delay"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Spaced review · blink with millis",
+  "title": "Blink uses last += 10. The loop was stuck until now = 55, then runs once per ms until 59. What does this print (toggles, last)?",
+  "options": [
+   "1 55",
+   "5 55",
+   "5 50",
+   "1 10"
+  ],
+  "answer": 2,
+  "explain": "last += interval keeps the old schedule. After a stall it fires on every pass until it catches up: a burst of toggles. Use last = now if you want to skip missed ticks.",
+  "lang": "c",
+  "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint32_t last = 0;\n    int n = 0;\n    for (uint32_t now = 55; now < 60; now++)\n        if (now - last >= 10) { last += 10; n++; }\n    printf(\"%d %u\\n\", n, (unsigned)last);\n}",
+  "verify": {
+   "lang": "c",
+   "expect": "5 50"
+  }
+ },
+ {
+  "id": "mine-d23-nvic-iser",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "registers",
+   "isr",
+   "bit-manipulation"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "STM32 driver · NVIC",
+  "title": "Enable IRQ 38 (USART2) in the NVIC. Each ISER register holds 32 interrupts. What does this print (register index, mask)?",
+  "options": [
+   "0 0x00000040",
+   "1 0x00000040",
+   "1 0x00000026",
+   "38 0x00000001"
+  ],
+  "answer": 1,
+  "explain": "38 / 32 = 1 and 38 % 32 = 6, so write bit 6 of ISER1. A plain = is safe here: writing 0 to ISER bits does nothing.",
+  "lang": "c",
+  "code": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    unsigned irq = 38;\n    uint32_t mask = 1u << (irq % 32);\n    printf(\"%u 0x%08X\\n\", irq / 32,\n           (unsigned)mask);\n}",
+  "verify": {
+   "lang": "c",
+   "expect": "1 0x00000040"
+  }
+ },
+ {
+  "id": "mine-d23-vtor",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "boot",
+   "memory-map"
+  ],
+  "difficulty": 3,
+  "origin": "mine",
+  "from": "Next step · bootloader and boot",
+  "title": "A bootloader at 0x08000000 jumps to your app at 0x08004000. The app runs, but the first interrupt lands in the bootloader's handler. What is missing?",
+  "options": [
+   "Set SCB->VTOR to the app's vector table",
+   "Add KEEP() to the .text section",
+   "Copy .data a second time",
+   "Raise the NVIC priority"
+  ],
+  "answer": 0,
+  "explain": "The CPU takes handler addresses from the table at VTOR. It still points to the bootloader. Set VTOR = 0x08004000 before you enable interrupts in the app."
+ },
+ {
+  "id": "mine-d23-bug-rp2350-ie",
+  "type": "bug",
+  "topic": "cpp",
+  "tags": [
+   "gpio",
+   "registers"
+  ],
+  "difficulty": 3,
+  "origin": "mine",
+  "from": "RP2350 bare metal · pads",
+  "title": "RP2350: a button input always reads 0. Tap the bug.",
+  "lang": "cpp",
+  "code": "void button_init() {\n    pads.gpio15 |= kPue;\n    pads.gpio15 &= ~kPde;\n    pads.gpio15 &= ~(kIso | kIe);\n    io.gpio15_ctrl = kFuncSio;\n    sio.gpio_oe_clr = 1u << 15;\n}",
+  "bugLines": [
+   4
+  ],
+  "explain": "The line clears ISO, which is right, but also IE, the input enable bit. With IE = 0 the input path is off. On RP2350 pads start with IE = 0, so you must set it.",
+  "fix": "    pads.gpio15 |= kIe;\n    pads.gpio15 &= ~kIso;"
+ },
+ {
+  "id": "mine-d23-pr-ctor-delay",
+  "type": "pr",
+  "topic": "cpp",
+  "tags": [
+   "init-order",
+   "boot"
+  ],
+  "difficulty": 3,
+  "origin": "mine",
+  "from": "Spaced review · struct Blinker and boot",
+  "lang": "cpp",
+  "pr": {
+   "title": "Let the sensor settle at startup",
+   "author": "teammate",
+   "body": "Arduino Uno. The delay is now inside the constructor, so no one can forget it.",
+   "verdict": "changes"
+  },
+  "diff": " struct Sensor {\n-    Sensor() {}\n+    Sensor() { delay(100); }\n     void begin();\n };\n \n Sensor sensor;  // global",
+  "explain": "A global constructor runs before main() and init(). On the Uno, Timer0 is not running yet, so delay() never returns. Do hardware work in begin(), called from setup().",
+  "fix": "struct Sensor {\n    Sensor() {}\n    void begin() { delay(100); }\n};\n\nSensor sensor;\n\nvoid setup() {\n    sensor.begin();\n}"
+ }
+]
