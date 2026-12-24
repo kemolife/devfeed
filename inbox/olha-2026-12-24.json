@@ -1,0 +1,178 @@
+[
+ {
+  "id": "fp-m2-docroot",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "security",
+   "config"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: on Apache, DocumentRoot points to the project folder, not to public/. What is the main risk?",
+  "options": [
+   "PHPUnit stops working",
+   "Anyone can download files like storage/fruits.csv or composer.json by URL",
+   "PSR-4 autoload breaks",
+   "DELETE requests are blocked"
+  ],
+  "answer": 1,
+  "explain": "The web server serves every real file under DocumentRoot, without your controller. Only public/ should be visible. Code, storage/ and config must stay above it."
+ },
+ {
+  "id": "fp-m2-multi-upload",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "validation",
+   "upload"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: a client sends two files as file[] to ?action=upload. What happens in your upload()?",
+  "options": [
+   "Both files are saved",
+   "Only the first file is saved",
+   "400 'No file uploaded.' and nothing is saved",
+   "500, a TypeError from basename()"
+  ],
+  "answer": 2,
+  "explain": "files->get('file') returns an array here. It is not an UploadedFile, so your instanceof check throws InvalidRequestException. Safe, but the message is a bit confusing."
+ },
+ {
+  "id": "fp-m2-plus-in-name",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "encoding",
+   "validation"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: a client builds the URL by hand: file=a+b.csv. PHP parses the query like this. What does this print?",
+  "options": [
+   "a+b.csv|+",
+   "a b.csv|+",
+   "a%20b.csv|%2B",
+   "a b.csv| "
+  ],
+  "answer": 1,
+  "explain": "In a query string + means a space. So the API looks for 'a b.csv'. A real plus must be sent as %2B. Your app.js is safe: $.param() encodes it.",
+  "code": "<?php\nparse_str('file=a+b.csv&x=%2B', $q);\necho $q['file'], '|', $q['x'];",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "a b.csv|+"
+  }
+ },
+ {
+  "id": "fp-m2-pr-promotion",
+  "type": "pr",
+  "topic": "project",
+  "tags": [
+   "oop",
+   "review-checklist"
+  ],
+  "difficulty": 2,
+  "lang": "php",
+  "pr": {
+   "title": "Use constructor promotion in the controller",
+   "author": "teammate",
+   "body": "Shorter code. The behaviour is the same.",
+   "verdict": "changes"
+  },
+  "diff": " class FileController\n {\n-    private FileService $fileService;\n-\n-    public function __construct(FileService $fileService)\n-    {\n-        $this->fileService = $fileService;\n-    }\n+    public function __construct(FileService $fileService)\n+    {\n+    }",
+  "explain": "Promotion needs a visibility keyword. Without private, $fileService is only a parameter. $this->fileService does not exist, so every action fails with a 500.",
+  "fix": "class FileController\n{\n    public function __construct(\n        private readonly FileService $fileService,\n    ) {\n    }"
+ },
+ {
+  "id": "php-m2-yield-from-keys",
+  "type": "quiz",
+  "topic": "php",
+  "tags": [
+   "generator",
+   "array-keys"
+  ],
+  "difficulty": 3,
+  "title": "PHP 8. What does this print?",
+  "options": [
+   "1,2,3",
+   "3,2",
+   "3",
+   "1,2"
+  ],
+  "answer": 1,
+  "explain": "yield from keeps the keys 0 and 1. The next yield gets key 0 again, so 3 overwrites 1. Pass false as the second argument of iterator_to_array() to drop the keys.",
+  "code": "<?php\nfunction g() {\n    yield from [1, 2];\n    yield 3;\n}\necho implode(',', iterator_to_array(g()));",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "3,2"
+  }
+ },
+ {
+  "id": "js-m2-json-nan",
+  "type": "quiz",
+  "topic": "js",
+  "tags": [
+   "json",
+   "type-coercion"
+  ],
+  "difficulty": 2,
+  "title": "What does Node print?",
+  "options": [
+   "{\"a\":null,\"b\":null,\"c\":[null]}",
+   "{\"a\":NaN,\"b\":Infinity,\"c\":[undefined]}",
+   "{\"c\":[]}",
+   "{\"a\":0,\"b\":0,\"c\":[null]}"
+  ],
+  "answer": 0,
+  "explain": "JSON has no NaN, Infinity or undefined. NaN and Infinity become null. undefined inside an array also becomes null. Check numbers with Number.isFinite() before you send them.",
+  "code": "console.log(JSON.stringify({\n  a: NaN,\n  b: Infinity,\n  c: [undefined],\n}));",
+  "lang": "js",
+  "verify": {
+   "lang": "js",
+   "expect": "{\"a\":null,\"b\":null,\"c\":[null]}"
+  }
+ },
+ {
+  "id": "oop-m2-ctor-calls-override",
+  "type": "quiz",
+  "topic": "oop",
+  "tags": [
+   "init-order",
+   "oop"
+  ],
+  "difficulty": 3,
+  "title": "PHP 8. The parent constructor calls a method the child overrides. What does this print?",
+  "options": [
+   "A",
+   "x",
+   "empty",
+   "An Error: property not initialized"
+  ],
+  "answer": 2,
+  "explain": "B::name() runs inside parent::__construct(), before $n is set. ?? sees an uninitialized property and gives 'empty'. Do not call overridable methods in a constructor.",
+  "code": "<?php\nclass A {\n  function __construct() { echo $this->name(); }\n  function name() { return 'A'; }\n}\nclass B extends A {\n  private string $n;\n  function __construct() {\n    parent::__construct();\n    $this->n = 'x';\n  }\n  function name() { return $this->n ?? 'empty'; }\n}\nnew B();",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "empty"
+  }
+ },
+ {
+  "id": "git-m2-detached-commit",
+  "type": "quiz",
+  "topic": "git",
+  "tags": [
+   "git"
+  ],
+  "difficulty": 2,
+  "title": "You run git switch --detach v1.0, commit a fix, then git switch main. Where is your commit?",
+  "options": [
+   "On main",
+   "On the tag v1.0",
+   "On no branch: find it with git reflog and make a branch",
+   "It is deleted at once"
+  ],
+  "answer": 2,
+  "explain": "A commit in detached HEAD belongs to no branch. Git can remove it later. Save it: git branch hotfix <hash>. Or start with git switch -c hotfix v1.0."
+ }
+]

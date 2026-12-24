@@ -1,0 +1,212 @@
+[
+ {
+  "id": "mine-d24-servo-write-600",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "servo",
+   "pwm"
+  ],
+  "difficulty": 2,
+  "title": "The Arduino Servo library: you call servo.write(600). Where does the servo go?",
+  "options": [
+   "To 600°, so it spins round and round",
+   "To 180°, the value is clamped",
+   "Close to 0°: 600 is read as microseconds",
+   "Nowhere: the call is ignored"
+  ],
+  "answer": 2,
+  "explain": "write() treats values below 544 as degrees. From 544 up it treats them as a pulse width in µs. 600 µs is near the 0° end. Use degrees in write(), µs in writeMicroseconds().",
+  "origin": "mine",
+  "from": "Next step · lesson 7 servo"
+ },
+ {
+  "id": "mine-d24-bug-state-two-ifs",
+  "type": "bug",
+  "topic": "embedded",
+  "tags": [
+   "state-machine"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Next step · state machines",
+  "title": "One press should go OFF → ON. The LED never stays on. Tap the bug.",
+  "lang": "cpp",
+  "code": "void loop() {\n  bool press = pressedEdge();\n  if (state == OFF && press) {\n    state = ON;\n  }\n  if (state == ON && press) {\n    state = OFF;\n  }\n}",
+  "bugLines": [
+   6
+  ],
+  "explain": "Both ifs run in the same pass. The first sets ON, the second sees ON with the same press and goes back to OFF. Use else if, or switch on the state.",
+  "fix": "  } else if (state == ON && press) {\n    state = OFF;\n  }"
+ },
+ {
+  "id": "mine-d24-eifr-pending",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "isr",
+   "spurious-irq",
+   "registers"
+  ],
+  "difficulty": 3,
+  "title": "Uno: the D2 signal had edges before attachInterrupt(). The ISR runs once right after attaching, with no new edge. Why?",
+  "options": [
+   "The INT0 flag in EIFR was already set",
+   "attachInterrupt() always calls the ISR once",
+   "The ISR is not declared volatile",
+   "setup() was not finished yet"
+  ],
+  "answer": 0,
+  "explain": "An edge can set INTF0 even while the interrupt is off. The CPU runs the ISR as soon as you enable it. Clear it first: EIFR = bit(INTF0); (write 1 to clear).",
+  "origin": "mine",
+  "from": "Next step · interrupts"
+ },
+ {
+  "id": "mine-d24-syscfg-clock-pc13",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "clocks",
+   "registers",
+   "init-order"
+  ],
+  "difficulty": 3,
+  "title": "STM32F4: the SYSCFG clock is off. EXTI on PA0 works, EXTI on PC13 never fires. Why?",
+  "options": [
+   "PC13 cannot be an interrupt pin",
+   "EXTICR writes are lost, so line 13 stays on port A",
+   "EXTI needs the GPIOA clock only",
+   "PC13 needs a higher NVIC priority"
+  ],
+  "answer": 1,
+  "explain": "Without its clock, SYSCFG ignores writes. EXTICR keeps the reset value 0, which means port A. So PA0 works by luck. Enable SYSCFGEN in RCC->APB2ENR first.",
+  "origin": "mine",
+  "from": "STM32 driver · EXTI and SYSCFG"
+ },
+ {
+  "id": "mine-d24-bug-otyper-shift",
+  "type": "bug",
+  "topic": "embedded",
+  "tags": [
+   "registers",
+   "bit-manipulation"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "STM32 driver · GPIO_Init",
+  "title": "STM32 GPIO init: pin 5 must be open-drain, but it stays push-pull. Tap the bug.",
+  "lang": "c",
+  "code": "void cfg_pin(GPIO_TypeDef *g, uint32_t pin) {\n    g->MODER &= ~(3u << (2 * pin));\n    g->MODER |=  (1u << (2 * pin));\n    g->OTYPER &= ~(1u << pin);\n    g->OTYPER |=  (1u << (2 * pin));\n}",
+  "bugLines": [
+   5
+  ],
+  "explain": "MODER uses 2 bits per pin, OTYPER only 1 bit. With 2 * pin you set bit 10, so pin 10 becomes open-drain and pin 5 does not. Shift by pin.",
+  "fix": "    g->OTYPER |=  (1u << pin);"
+ },
+ {
+  "id": "mine-d24-divider-three",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "ohms-law"
+  ],
+  "difficulty": 1,
+  "title": "9 V → 1 kΩ → A → 1 kΩ → B → 1 kΩ → GND. Red probe on A, black probe on B. What does the voltmeter show?",
+  "options": [
+   "9 V",
+   "6 V",
+   "3 V",
+   "0 V"
+  ],
+  "answer": 2,
+  "explain": "The same current flows through all three equal resistors, so each drops 9 / 3 = 3 V. A is 6 V and B is 3 V to GND. The meter shows the difference: 3 V.",
+  "origin": "mine",
+  "from": "Spaced review · voltage divider"
+ },
+ {
+  "id": "mine-d24-ammeter-short",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "multimeter",
+   "ohms-law"
+  ],
+  "difficulty": 2,
+  "title": "The multimeter is still in A (current) mode. You put its probes on the two 9 V battery terminals. What happens?",
+  "options": [
+   "It shows 9 V",
+   "It shorts the battery: large current",
+   "It shows 0 A and nothing flows",
+   "It measures the battery resistance safely"
+  ],
+  "answer": 1,
+  "explain": "In current mode the meter is almost a wire. Across a battery that is a short circuit. It can blow the meter fuse and heat the battery. Switch to V mode first.",
+  "origin": "mine",
+  "from": "Spaced review · multimeter"
+ },
+ {
+  "id": "mine-d24-led-same-column",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "breadboard",
+   "led"
+  ],
+  "difficulty": 1,
+  "title": "Breadboard: both LED legs are in the same 5-hole column. The resistor brings 5 V to it, and GND is wired to it too. Result?",
+  "options": [
+   "The LED lights normally",
+   "The LED stays dark and current goes around it",
+   "The LED burns out",
+   "The LED blinks"
+  ],
+  "answer": 1,
+  "explain": "The 5 holes of one column are one metal strip. Both legs get the same voltage, so there is 0 V across the LED. Put the legs in two different columns.",
+  "origin": "mine",
+  "from": "Spaced review · breadboard"
+ },
+ {
+  "id": "mine-d24-pr-nointerrupts-return",
+  "type": "pr",
+  "topic": "embedded",
+  "tags": [
+   "critical-section",
+   "isr",
+   "lock-leak"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Next step · interrupts",
+  "lang": "cpp",
+  "pr": {
+   "title": "Skip work when there are no pulses",
+   "author": "teammate",
+   "body": "Uno. pulses is changed in an ISR. I added an early return.",
+   "verdict": "changes"
+  },
+  "diff": " void report() {\n     noInterrupts();\n+    if (pulses == 0) return;\n     uint16_t n = pulses;\n     pulses = 0;\n     interrupts();\n     Serial.println(n);\n }",
+  "explain": "The early return leaves interrupts off. millis() stops, Serial sending stalls and no new pulses arrive. Copy inside the critical section, turn interrupts on, then decide.",
+  "fix": "void report() {\n    noInterrupts();\n    uint16_t n = pulses;\n    pulses = 0;\n    interrupts();\n    if (n == 0) return;\n    Serial.println(n);\n}"
+ },
+ {
+  "id": "mine-d24-bug-attach-number",
+  "type": "bug",
+  "topic": "embedded",
+  "tags": [
+   "isr",
+   "gpio",
+   "hal-api"
+  ],
+  "difficulty": 2,
+  "origin": "mine",
+  "from": "Next step · interrupts",
+  "title": "Uno, button on D2. The ISR never runs. Tap the bug.",
+  "lang": "cpp",
+  "code": "volatile bool hit = false;\nvoid onPress() { hit = true; }\n\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  attachInterrupt(2, onPress, FALLING);\n}",
+  "bugLines": [
+   6
+  ],
+  "explain": "The first argument is the interrupt number, not the pin. D2 is interrupt 0, and the Uno has only 0 and 1. Use digitalPinToInterrupt(2).",
+  "fix": "  attachInterrupt(digitalPinToInterrupt(2),\n                  onPress, FALLING);"
+ }
+]

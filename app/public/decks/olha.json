@@ -11321,5 +11321,181 @@
     "title": "A logged-in user can edit other users' posts. Tap the bug.",
     "topic": "symfony",
     "type": "bug"
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "The web server serves every real file under DocumentRoot, without your controller. Only public/ should be visible. Code, storage/ and config must stay above it.",
+    "id": "fp-m2-docroot",
+    "options": [
+      "PHPUnit stops working",
+      "Anyone can download files like storage/fruits.csv or composer.json by URL",
+      "PSR-4 autoload breaks",
+      "DELETE requests are blocked"
+    ],
+    "tags": [
+      "security",
+      "config"
+    ],
+    "title": "Senior asks: on Apache, DocumentRoot points to the project folder, not to public/. What is the main risk?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 2,
+    "difficulty": 2,
+    "explain": "files->get('file') returns an array here. It is not an UploadedFile, so your instanceof check throws InvalidRequestException. Safe, but the message is a bit confusing.",
+    "id": "fp-m2-multi-upload",
+    "options": [
+      "Both files are saved",
+      "Only the first file is saved",
+      "400 'No file uploaded.' and nothing is saved",
+      "500, a TypeError from basename()"
+    ],
+    "tags": [
+      "validation",
+      "upload"
+    ],
+    "title": "Senior asks: a client sends two files as file[] to ?action=upload. What happens in your upload()?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "code": "<?php\nparse_str('file=a+b.csv&x=%2B', $q);\necho $q['file'], '|', $q['x'];",
+    "difficulty": 2,
+    "explain": "In a query string + means a space. So the API looks for 'a b.csv'. A real plus must be sent as %2B. Your app.js is safe: $.param() encodes it.",
+    "id": "fp-m2-plus-in-name",
+    "lang": "php",
+    "options": [
+      "a+b.csv|+",
+      "a b.csv|+",
+      "a%20b.csv|%2B",
+      "a b.csv| "
+    ],
+    "tags": [
+      "encoding",
+      "validation"
+    ],
+    "title": "Senior asks: a client builds the URL by hand: file=a+b.csv. PHP parses the query like this. What does this print?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "a b.csv|+",
+      "lang": "php"
+    }
+  },
+  {
+    "diff": " class FileController\n {\n-    private FileService $fileService;\n-\n-    public function __construct(FileService $fileService)\n-    {\n-        $this->fileService = $fileService;\n-    }\n+    public function __construct(FileService $fileService)\n+    {\n+    }",
+    "difficulty": 2,
+    "explain": "Promotion needs a visibility keyword. Without private, $fileService is only a parameter. $this->fileService does not exist, so every action fails with a 500.",
+    "fix": "class FileController\n{\n    public function __construct(\n        private readonly FileService $fileService,\n    ) {\n    }",
+    "id": "fp-m2-pr-promotion",
+    "lang": "php",
+    "pr": {
+      "author": "teammate",
+      "body": "Shorter code. The behaviour is the same.",
+      "title": "Use constructor promotion in the controller",
+      "verdict": "changes"
+    },
+    "tags": [
+      "oop",
+      "review-checklist"
+    ],
+    "topic": "project",
+    "type": "pr"
+  },
+  {
+    "answer": 1,
+    "code": "<?php\nfunction g() {\n    yield from [1, 2];\n    yield 3;\n}\necho implode(',', iterator_to_array(g()));",
+    "difficulty": 3,
+    "explain": "yield from keeps the keys 0 and 1. The next yield gets key 0 again, so 3 overwrites 1. Pass false as the second argument of iterator_to_array() to drop the keys.",
+    "id": "php-m2-yield-from-keys",
+    "lang": "php",
+    "options": [
+      "1,2,3",
+      "3,2",
+      "3",
+      "1,2"
+    ],
+    "tags": [
+      "generator",
+      "array-keys"
+    ],
+    "title": "PHP 8. What does this print?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "3,2",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "console.log(JSON.stringify({\n  a: NaN,\n  b: Infinity,\n  c: [undefined],\n}));",
+    "difficulty": 2,
+    "explain": "JSON has no NaN, Infinity or undefined. NaN and Infinity become null. undefined inside an array also becomes null. Check numbers with Number.isFinite() before you send them.",
+    "id": "js-m2-json-nan",
+    "lang": "js",
+    "options": [
+      "{\"a\":null,\"b\":null,\"c\":[null]}",
+      "{\"a\":NaN,\"b\":Infinity,\"c\":[undefined]}",
+      "{\"c\":[]}",
+      "{\"a\":0,\"b\":0,\"c\":[null]}"
+    ],
+    "tags": [
+      "json",
+      "type-coercion"
+    ],
+    "title": "What does Node print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "{\"a\":null,\"b\":null,\"c\":[null]}",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 2,
+    "code": "<?php\nclass A {\n  function __construct() { echo $this->name(); }\n  function name() { return 'A'; }\n}\nclass B extends A {\n  private string $n;\n  function __construct() {\n    parent::__construct();\n    $this->n = 'x';\n  }\n  function name() { return $this->n ?? 'empty'; }\n}\nnew B();",
+    "difficulty": 3,
+    "explain": "B::name() runs inside parent::__construct(), before $n is set. ?? sees an uninitialized property and gives 'empty'. Do not call overridable methods in a constructor.",
+    "id": "oop-m2-ctor-calls-override",
+    "lang": "php",
+    "options": [
+      "A",
+      "x",
+      "empty",
+      "An Error: property not initialized"
+    ],
+    "tags": [
+      "init-order",
+      "oop"
+    ],
+    "title": "PHP 8. The parent constructor calls a method the child overrides. What does this print?",
+    "topic": "oop",
+    "type": "quiz",
+    "verify": {
+      "expect": "empty",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 2,
+    "difficulty": 2,
+    "explain": "A commit in detached HEAD belongs to no branch. Git can remove it later. Save it: git branch hotfix <hash>. Or start with git switch -c hotfix v1.0.",
+    "id": "git-m2-detached-commit",
+    "options": [
+      "On main",
+      "On the tag v1.0",
+      "On no branch: find it with git reflog and make a branch",
+      "It is deleted at once"
+    ],
+    "tags": [
+      "git"
+    ],
+    "title": "You run git switch --detach v1.0, commit a fix, then git switch main. Where is your commit?",
+    "topic": "git",
+    "type": "quiz"
   }
 ]
