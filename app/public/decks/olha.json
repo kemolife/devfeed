@@ -11497,5 +11497,170 @@
     "title": "You run git switch --detach v1.0, commit a fix, then git switch main. Where is your commit?",
     "topic": "git",
     "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "MAX_UPLOAD_SIZE is checked only in upload(). getJsonBody() reads any size. Check the length there too and answer with an error.",
+    "id": "fp-e1-write-size",
+    "options": [
+      "The same MAX_UPLOAD_SIZE",
+      "Nothing in your code, only PHP and server limits",
+      "JsonResponse",
+      "FileNameResolver"
+    ],
+    "tags": [
+      "validation",
+      "security"
+    ],
+    "title": "Senior asks: upload is limited to 1 MB. What limits the body size of ?action=write in your code?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 2,
+    "difficulty": 1,
+    "explain": "handle() catches the base class, and getStatusCode() falls to default => 400. For 413 add a new instanceof arm.",
+    "id": "fp-e1-new-exception-status",
+    "options": [
+      "500",
+      "413",
+      "400",
+      "200"
+    ],
+    "tags": [
+      "exceptions"
+    ],
+    "title": "Senior asks: you add FileTooLargeException extends FileServiceException and change nothing else. Which status does the client get?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "__DIR__ is the folder of the current file. '../vendor' is resolved from the working directory, which can change.",
+    "id": "fp-e1-autoload-dir",
+    "options": [
+      "It makes require faster",
+      "A bare relative path depends on the working directory, not on this file",
+      "Composer only works with __DIR__",
+      "It hides the path from users"
+    ],
+    "tags": [
+      "config"
+    ],
+    "title": "Senior asks: index.php uses require __DIR__ . '/../vendor/autoload.php'. Why __DIR__?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "diff": " private function getFileName(Request $request): string\n {\n-    return basename($this->getRequired($request, 'file'));\n+    $name = $this->getRequired($request, 'file');\n+    return str_replace('../', '', $name);\n }",
+    "difficulty": 2,
+    "explain": "str_replace runs once: '....//' turns into '../'. Do not clean paths by deleting text. basename() keeps only the last part. Today the service also calls it, but keep this check.",
+    "fix": "private function getFileName(Request $request): string\n{\n    return basename(\n        $this->getRequired($request, 'file')\n    );\n}",
+    "id": "fp-e1-pr-str-replace",
+    "lang": "php",
+    "pr": {
+      "author": "teammate",
+      "body": "Just remove ../ instead of using basename.",
+      "title": "Allow folder names in ?file",
+      "verdict": "changes"
+    },
+    "tags": [
+      "security",
+      "validation"
+    ],
+    "topic": "project",
+    "type": "pr"
+  },
+  {
+    "answer": 1,
+    "code": "<?php\necho strlen('café'), ' ', mb_strlen('café');",
+    "difficulty": 1,
+    "explain": "strlen counts bytes, and é takes 2 bytes in UTF-8. mb_strlen counts characters. Use mb_ functions for user text.",
+    "id": "php-e1-strlen-utf8",
+    "lang": "php",
+    "options": [
+      "4 4",
+      "5 4",
+      "4 5",
+      "5 5"
+    ],
+    "tags": [
+      "encoding"
+    ],
+    "title": "PHP 8, the file is UTF-8. What does this print?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "5 4",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "<?php\nclass A {\n  function f() {\n    try { return 'a'; }\n    finally { echo 'b'; }\n  }\n}\necho (new A())->f();",
+    "difficulty": 2,
+    "explain": "finally runs before the method really returns. So 'b' is echoed first, then the caller echoes 'a'. Use finally for cleanup.",
+    "id": "oop-e1-finally-return",
+    "lang": "php",
+    "options": [
+      "ab",
+      "ba",
+      "a",
+      "b"
+    ],
+    "tags": [
+      "exceptions"
+    ],
+    "title": "PHP 8. A method with try and finally. What does this print?",
+    "topic": "oop",
+    "type": "quiz",
+    "verify": {
+      "expect": "ba",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 0,
+    "code": "const a = [1, 2, 3, 4];\nconst b = [1, 2, 3, 4];\na.splice(0, 2);\nb.slice(0, 2);\nconsole.log(a.length, b.length);",
+    "difficulty": 2,
+    "explain": "slice returns a copy and does not change the array. splice removes items from the array itself. So a loses 2 of 4 items, and b keeps all 4.",
+    "id": "js-e1-splice-slice",
+    "lang": "js",
+    "options": [
+      "2 4",
+      "3 3",
+      "2 3",
+      "4 2"
+    ],
+    "tags": [
+      "copy-not-ref"
+    ],
+    "title": "What does Node print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "2 4",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 1,
+    "difficulty": 3,
+    "explain": "Three dots compare feature with the merge base. That is what a pull request usually shows. Two dots compare the two tips.",
+    "id": "git-e1-diff-three-dots",
+    "options": [
+      "All differences between the two tips",
+      "Only what feature changed since it split from main",
+      "Only the new commits on main",
+      "Only uncommitted files"
+    ],
+    "tags": [
+      "git"
+    ],
+    "title": "main got new commits after you made feature. What does git diff main...feature show?",
+    "topic": "git",
+    "type": "quiz"
   }
 ]

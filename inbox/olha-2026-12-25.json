@@ -1,0 +1,167 @@
+[
+ {
+  "id": "fp-e1-write-size",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "validation",
+   "security"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: upload is limited to 1 MB. What limits the body size of ?action=write in your code?",
+  "options": [
+   "The same MAX_UPLOAD_SIZE",
+   "Nothing in your code, only PHP and server limits",
+   "JsonResponse",
+   "FileNameResolver"
+  ],
+  "answer": 1,
+  "explain": "MAX_UPLOAD_SIZE is checked only in upload(). getJsonBody() reads any size. Check the length there too and answer with an error."
+ },
+ {
+  "id": "fp-e1-new-exception-status",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "exceptions"
+  ],
+  "difficulty": 1,
+  "title": "Senior asks: you add FileTooLargeException extends FileServiceException and change nothing else. Which status does the client get?",
+  "options": [
+   "500",
+   "413",
+   "400",
+   "200"
+  ],
+  "answer": 2,
+  "explain": "handle() catches the base class, and getStatusCode() falls to default => 400. For 413 add a new instanceof arm."
+ },
+ {
+  "id": "fp-e1-autoload-dir",
+  "type": "quiz",
+  "topic": "project",
+  "tags": [
+   "config"
+  ],
+  "difficulty": 2,
+  "title": "Senior asks: index.php uses require __DIR__ . '/../vendor/autoload.php'. Why __DIR__?",
+  "options": [
+   "It makes require faster",
+   "A bare relative path depends on the working directory, not on this file",
+   "Composer only works with __DIR__",
+   "It hides the path from users"
+  ],
+  "answer": 1,
+  "explain": "__DIR__ is the folder of the current file. '../vendor' is resolved from the working directory, which can change."
+ },
+ {
+  "id": "fp-e1-pr-str-replace",
+  "type": "pr",
+  "topic": "project",
+  "tags": [
+   "security",
+   "validation"
+  ],
+  "difficulty": 2,
+  "lang": "php",
+  "pr": {
+   "title": "Allow folder names in ?file",
+   "author": "teammate",
+   "body": "Just remove ../ instead of using basename.",
+   "verdict": "changes"
+  },
+  "diff": " private function getFileName(Request $request): string\n {\n-    return basename($this->getRequired($request, 'file'));\n+    $name = $this->getRequired($request, 'file');\n+    return str_replace('../', '', $name);\n }",
+  "explain": "str_replace runs once: '....//' turns into '../'. Do not clean paths by deleting text. basename() keeps only the last part. Today the service also calls it, but keep this check.",
+  "fix": "private function getFileName(Request $request): string\n{\n    return basename(\n        $this->getRequired($request, 'file')\n    );\n}"
+ },
+ {
+  "id": "php-e1-strlen-utf8",
+  "type": "quiz",
+  "topic": "php",
+  "tags": [
+   "encoding"
+  ],
+  "difficulty": 1,
+  "title": "PHP 8, the file is UTF-8. What does this print?",
+  "options": [
+   "4 4",
+   "5 4",
+   "4 5",
+   "5 5"
+  ],
+  "answer": 1,
+  "explain": "strlen counts bytes, and é takes 2 bytes in UTF-8. mb_strlen counts characters. Use mb_ functions for user text.",
+  "code": "<?php\necho strlen('café'), ' ', mb_strlen('café');",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "5 4"
+  }
+ },
+ {
+  "id": "oop-e1-finally-return",
+  "type": "quiz",
+  "topic": "oop",
+  "tags": [
+   "exceptions"
+  ],
+  "difficulty": 2,
+  "title": "PHP 8. A method with try and finally. What does this print?",
+  "options": [
+   "ab",
+   "ba",
+   "a",
+   "b"
+  ],
+  "answer": 1,
+  "explain": "finally runs before the method really returns. So 'b' is echoed first, then the caller echoes 'a'. Use finally for cleanup.",
+  "code": "<?php\nclass A {\n  function f() {\n    try { return 'a'; }\n    finally { echo 'b'; }\n  }\n}\necho (new A())->f();",
+  "lang": "php",
+  "verify": {
+   "lang": "php",
+   "expect": "ba"
+  }
+ },
+ {
+  "id": "js-e1-splice-slice",
+  "type": "quiz",
+  "topic": "js",
+  "tags": [
+   "copy-not-ref"
+  ],
+  "difficulty": 2,
+  "title": "What does Node print?",
+  "options": [
+   "2 4",
+   "3 3",
+   "2 3",
+   "4 2"
+  ],
+  "answer": 0,
+  "explain": "slice returns a copy and does not change the array. splice removes items from the array itself. So a loses 2 of 4 items, and b keeps all 4.",
+  "code": "const a = [1, 2, 3, 4];\nconst b = [1, 2, 3, 4];\na.splice(0, 2);\nb.slice(0, 2);\nconsole.log(a.length, b.length);",
+  "lang": "js",
+  "verify": {
+   "lang": "js",
+   "expect": "2 4"
+  }
+ },
+ {
+  "id": "git-e1-diff-three-dots",
+  "type": "quiz",
+  "topic": "git",
+  "tags": [
+   "git"
+  ],
+  "difficulty": 3,
+  "title": "main got new commits after you made feature. What does git diff main...feature show?",
+  "options": [
+   "All differences between the two tips",
+   "Only what feature changed since it split from main",
+   "Only the new commits on main",
+   "Only uncommitted files"
+  ],
+  "answer": 1,
+  "explain": "Three dots compare feature with the merge base. That is what a pull request usually shows. Two dots compare the two tips."
+ }
+]

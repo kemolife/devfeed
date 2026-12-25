@@ -1,0 +1,226 @@
+[
+ {
+  "id": "mine-j1-tmp36-reversed",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "wiring",
+   "debugging"
+  ],
+  "difficulty": 1,
+  "title": "Your TMP36 gets hot and the readings are nonsense. What is the most likely cause?",
+  "options": [
+   "VCC and GND legs are swapped",
+   "The ADC has only 10 bits",
+   "Serial runs at 9600 baud",
+   "millis() wrapped"
+  ],
+  "answer": 0,
+  "explain": "The TMP36 has no reverse-power protection. Swapped VCC and GND make it heat up. Unplug at once and check the flat side of the case against the pinout.",
+  "origin": "mine",
+  "from": "Tinkercad lesson 6 · TMP36"
+ },
+ {
+  "id": "mine-j1-button-legs",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "breadboard",
+   "wiring"
+  ],
+  "difficulty": 1,
+  "title": "Your 4-leg push button reads 'pressed' all the time. What did you most likely do?",
+  "options": [
+   "Used two legs that are joined inside",
+   "Used two diagonal legs",
+   "Added a pull-up resistor",
+   "Read it with digitalRead"
+  ],
+  "answer": 0,
+  "explain": "The 4 legs are two pairs. Legs of one pair are always connected. Wire two diagonal legs: they connect only when you press.",
+  "origin": "mine",
+  "from": "Tinkercad lesson 3 · button"
+ },
+ {
+  "id": "mine-j1-bug-state-assign",
+  "type": "bug",
+  "topic": "c",
+  "tags": [
+   "state-machine",
+   "comparison"
+  ],
+  "difficulty": 1,
+  "title": "The light should turn green only from red. It turns green from any state. Tap the bug.",
+  "lang": "cpp",
+  "code": "enum State { RED, YELLOW, GREEN };\nState state = YELLOW;\n\nvoid step() {\n  if (state = RED) {\n    showRed();\n  } else {\n    state = GREEN;\n  }\n}",
+  "bugLines": [
+   5
+  ],
+  "explain": "= assigns, == compares. Here state becomes RED (value 0), so the if is false and else runs every time. Turn on -Wall: the compiler warns about this.",
+  "fix": "void step() {\n  if (state == RED) {\n    showRed();\n    state = GREEN;\n  }\n}",
+  "origin": "mine",
+  "from": "Next step · state machines"
+ },
+ {
+  "id": "mine-j1-74hc00-no-vcc",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "power",
+   "debugging"
+  ],
+  "difficulty": 2,
+  "title": "You forgot VCC (pin 14) on the 74HC00, but the LED still works sometimes. Why?",
+  "options": [
+   "The chip draws power through an input pin",
+   "NAND gates need no power",
+   "GND (pin 7) also supplies 5 V",
+   "The LED stores energy for hours"
+  ],
+  "answer": 0,
+  "explain": "A HIGH input can feed the chip through its protection diode. It half works and can be damaged. Always wire pin 14 to VCC and pin 7 to GND.",
+  "origin": "mine",
+  "from": "Tinkercad · 74HC00 NAND"
+ },
+ {
+  "id": "mine-j1-ohms-live",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "multimeter"
+  ],
+  "difficulty": 1,
+  "title": "You switch to Ω and probe a resistor while the battery is still connected. What happens?",
+  "options": [
+   "The reading is wrong and the meter can be harmed",
+   "You get a more exact value",
+   "The meter shows the voltage in volts",
+   "Nothing: Ω mode ignores voltage"
+  ],
+  "answer": 0,
+  "explain": "In Ω mode the meter sends its own small current and measures the result. Outside voltage breaks that. Switch power off first.",
+  "origin": "mine",
+  "from": "Tinkercad · multimeter"
+ },
+ {
+  "id": "mine-j1-divider-top",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "ohms-law"
+  ],
+  "difficulty": 2,
+  "title": "9 V, R1 = 2 kΩ on top, R2 = 1 kΩ to GND. Voltage across R1 in mV?",
+  "options": [
+   "3000",
+   "6000",
+   "9000",
+   "4500"
+  ],
+  "answer": 1,
+  "explain": "One current flows through both: 9 V / 3 kΩ = 3 mA. R1 drops 3 mA × 2 kΩ = 6 V. R2 drops the other 3 V. The drops add up to 9 V.",
+  "code": "#include <stdio.h>\nint main(void) {\n  long vin = 9000, r1 = 2000, r2 = 1000;\n  long top = vin * r1 / (r1 + r2);\n  printf(\"%ld\\n\", top);\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "6000"
+  },
+  "origin": "mine",
+  "from": "Voltage divider practice"
+ },
+ {
+  "id": "mine-j1-bug-extern-c-isr",
+  "type": "bug",
+  "topic": "cpp",
+  "tags": [
+   "isr",
+   "linker"
+  ],
+  "difficulty": 2,
+  "title": "In main.cpp, the first USART2 interrupt ends in Default_Handler. Tap the bug.",
+  "lang": "cpp",
+  "code": "#include \"stm32f446xx.h\"\n\nvolatile uint8_t last;\n\nvoid USART2_IRQHandler() {\n  last = USART2->DR;\n}",
+  "bugLines": [
+   5
+  ],
+  "explain": "C++ mangles the function name. It does not replace the weak symbol in the vector table, so Default_Handler runs. Add extern \"C\".",
+  "fix": "extern \"C\" void USART2_IRQHandler() {\n  last = USART2->DR;\n}",
+  "origin": "mine",
+  "from": "STM32 bare metal · vector table"
+ },
+ {
+  "id": "mine-j1-ahb1enr-assign",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "rcc",
+   "registers"
+  ],
+  "difficulty": 2,
+  "title": "Port A clock is on (bit 0). Then you enable port B. What does this print?",
+  "options": [
+   "3",
+   "2",
+   "1",
+   "0"
+  ],
+  "answer": 1,
+  "explain": "= writes the whole register, so bit 0 is cleared and port A loses its clock. Use |= to set one bit and keep the others.",
+  "code": "#include <stdio.h>\nint main(void) {\n  unsigned enr = 0;\n  enr |= 1u << 0;   // GPIOA\n  enr = 1u << 1;    // GPIOB\n  printf(\"%u\\n\", enr);\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "2"
+  },
+  "origin": "mine",
+  "from": "STM32 driver · RCC clock enable"
+ },
+ {
+  "id": "mine-j1-atoi-garbage",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "ignored-error"
+  ],
+  "difficulty": 2,
+  "title": "A serial command should hold a servo angle. The text is \"abc\". What does this print?",
+  "options": [
+   "-1",
+   "0",
+   "97",
+   "It does not compile"
+  ],
+  "answer": 1,
+  "explain": "atoi returns 0 when there is no number, so bad input looks like a real 0 and the servo moves. Use strtol and check the end pointer.",
+  "code": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n  int angle = atoi(\"abc\");\n  printf(\"%d\\n\", angle);\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "0"
+  },
+  "origin": "mine",
+  "from": "Next step · serial commands"
+ },
+ {
+  "id": "mine-j1-pr-tmp36-internal-ref",
+  "type": "pr",
+  "topic": "embedded",
+  "tags": [
+   "adc",
+   "review-checklist"
+  ],
+  "difficulty": 2,
+  "lang": "cpp",
+  "pr": {
+   "title": "Better TMP36 resolution",
+   "author": "teammate",
+   "body": "Use the 1.1 V internal reference for smaller ADC steps.",
+   "verdict": "changes"
+  },
+  "diff": " void setup() {\n+  analogReference(INTERNAL);\n }\n long readMv() {\n   long value = analogRead(A0);\n   return value * 5000L / 1024;\n }",
+  "explain": "The ADC now measures against 1.1 V, but the formula still uses 5000 mV. Every reading is about 4.5 times too high. Change the reference and the formula together.",
+  "fix": "void setup() {\n  analogReference(INTERNAL);\n}\nlong readMv() {\n  long value = analogRead(A0);\n  return value * 1100L / 1024;  // 1.1 V ref\n}",
+  "origin": "mine",
+  "from": "Tinkercad lesson 6 · TMP36"
+ }
+]
