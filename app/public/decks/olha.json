@@ -11662,5 +11662,176 @@
     "title": "main got new commits after you made feature. What does git diff main...feature show?",
     "topic": "git",
     "type": "quiz"
+  },
+  {
+    "answer": 0,
+    "code": "<?php\n$p = tempnam(sys_get_temp_dir(), 'c');\n$f = new SplFileObject($p);\n$f->setFlags(SplFileObject::READ_CSV\n  | SplFileObject::READ_AHEAD\n  | SplFileObject::SKIP_EMPTY\n  | SplFileObject::DROP_NEW_LINE);\n$f->setCsvControl(',', '\"', '\\\\');\n$n = 0;\nforeach ($f as $row) { $n++; }\necho $n;",
+    "difficulty": 2,
+    "explain": "No rows, so headers stay empty and read() returns []. The API answers with an empty list, not an error. Decide if that is what you want.",
+    "id": "fp-k2-zero-byte-csv",
+    "lang": "php",
+    "options": [
+      "0",
+      "1",
+      "It throws an exception",
+      "null"
+    ],
+    "tags": [
+      "csv",
+      "edge-cases"
+    ],
+    "title": "Senior asks: a.csv is 0 bytes. CsvFileActions::read() loops like this. What does it print (rows seen)?",
+    "topic": "project",
+    "type": "quiz",
+    "verify": {
+      "expect": "0",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "UploadedFile keeps only the last part of the name. The name is still user input: keep basename() and the extension check in your service.",
+    "id": "fp-k2-client-name-path",
+    "options": [
+      "../../evil.csv",
+      "evil.csv",
+      "An empty string",
+      "It throws an exception"
+    ],
+    "tags": [
+      "upload",
+      "path-traversal"
+    ],
+    "title": "Senior asks: a client sends the upload filename ../../evil.csv. What does Symfony's getClientOriginalName() return?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "difficulty": 2,
+    "explain": "loadFiles() is called only in .done(). The .fail() branch just shows the message. Reload the list on 404 too.",
+    "id": "fp-k2-stale-list",
+    "options": [
+      "Reloads it",
+      "Leaves a.csv in the list",
+      "Removes only a.csv",
+      "Reloads the whole page"
+    ],
+    "tags": [
+      "jquery",
+      "ux",
+      "stale-data"
+    ],
+    "title": "Senior asks: another user deleted a.csv. Your dropdown still shows it. You click Delete and get 404. What does app.js do with the list?",
+    "topic": "project",
+    "type": "quiz"
+  },
+  {
+    "diff": " function showMessage(text, isError) {\n-  $('#message').attr('class', isError ? 'error' : 'success').text(text);\n+  $('#message').addClass(isError ? 'error' : 'success').text(text);\n }",
+    "difficulty": 1,
+    "explain": "attr('class', ...) replaced the old class. addClass only adds, so after one error and one success the box has both classes. Remove the old ones first.",
+    "fix": "function showMessage(text, isError) {\n  $('#message')\n    .removeClass('error success')  // drop old state\n    .addClass(isError ? 'error' : 'success')\n    .text(text);\n}",
+    "id": "fp-k2-pr-addclass",
+    "lang": "js",
+    "pr": {
+      "author": "teammate",
+      "body": "Use addClass instead of attr.",
+      "title": "Cleaner message styling",
+      "verdict": "changes"
+    },
+    "tags": [
+      "jquery",
+      "review-checklist"
+    ],
+    "topic": "project",
+    "type": "pr"
+  },
+  {
+    "answer": 1,
+    "code": "<?php\necho rtrim('docs.csv', '.csv');",
+    "difficulty": 2,
+    "explain": "rtrim's second argument is a set of characters, not a suffix. It cuts v, s, c and . from the end. Use pathinfo(..., PATHINFO_FILENAME).",
+    "id": "php-k2-rtrim-extension",
+    "lang": "php",
+    "options": [
+      "docs",
+      "do",
+      "doc",
+      "docs.csv"
+    ],
+    "tags": [
+      "strings"
+    ],
+    "title": "PHP 8. You want to remove '.csv'. What does this print?",
+    "topic": "php",
+    "type": "quiz",
+    "verify": {
+      "expect": "do",
+      "lang": "php"
+    }
+  },
+  {
+    "answer": 1,
+    "code": "console.log('10' < '9', 10 < 9);",
+    "difficulty": 1,
+    "explain": "Two strings are compared character by character, and '1' comes before '9'. Input values are strings: convert with Number() first.",
+    "id": "js-k2-string-compare",
+    "lang": "js",
+    "options": [
+      "false false",
+      "true false",
+      "false true",
+      "true true"
+    ],
+    "tags": [
+      "coercion",
+      "comparison"
+    ],
+    "title": "What does Node print?",
+    "topic": "js",
+    "type": "quiz",
+    "verify": {
+      "expect": "true false",
+      "lang": "js"
+    }
+  },
+  {
+    "answer": 1,
+    "difficulty": 1,
+    "explain": "apply brings the changes back and keeps the entry. pop does the same and then removes it. Use git stash drop to delete it later.",
+    "id": "git-k2-stash-apply",
+    "options": [
+      "It is deleted",
+      "It stays in git stash list",
+      "It becomes a commit on your branch",
+      "It is pushed to the remote"
+    ],
+    "tags": [
+      "git-basics"
+    ],
+    "title": "You run git stash apply and there are no conflicts. What happens to the stash entry?",
+    "topic": "git",
+    "type": "quiz"
+  },
+  {
+    "answer": 1,
+    "code": "#[Route('/post/{slug}')]\npublic function show(string $slug) {}\n\n#[Route('/post/new')]\npublic function create() {}",
+    "difficulty": 2,
+    "explain": "Routes are checked in order and the first match wins. Put /post/new first, set priority, or add requirements to {slug}.",
+    "id": "symfony-k2-route-order",
+    "lang": "php",
+    "options": [
+      "create(), the exact path wins",
+      "show() with $slug = 'new'",
+      "Symfony throws a duplicate route error",
+      "404 page"
+    ],
+    "tags": [
+      "routing"
+    ],
+    "title": "Symfony 7. show() is declared first, with no priority or requirements. Who handles GET /post/new?",
+    "topic": "symfony",
+    "type": "quiz"
   }
 ]

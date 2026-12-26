@@ -1,0 +1,234 @@
+[
+ {
+  "id": "mine-k2-led-no-pinmode",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "gpio",
+   "led"
+  ],
+  "difficulty": 2,
+  "title": "Uno. You forget pinMode(13, OUTPUT) but call digitalWrite(13, HIGH). Your external LED on pin 13 with a resistor does what?",
+  "options": [
+   "Full brightness",
+   "Only a very faint glow",
+   "Blinks by itself",
+   "The code does not compile"
+  ],
+  "answer": 1,
+  "explain": "The pin is still an input. HIGH turns on the internal pull-up (20-50 kΩ), so only a tiny current flows. Set pinMode OUTPUT in setup().",
+  "origin": "mine",
+  "from": "Tinkercad lesson 1 · Blink"
+ },
+ {
+  "id": "mine-k2-open-button-volts",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "multimeter",
+   "ohms-law"
+  ],
+  "difficulty": 2,
+  "title": "5 V → button → 10 kΩ → GND. The button is NOT pressed. A voltmeter across the two button contacts reads about?",
+  "options": [
+   "0 V",
+   "2.5 V",
+   "5 V",
+   "It damages the meter"
+  ],
+  "answer": 2,
+  "explain": "No current flows, so the resistor drops 0 V. The whole 5 V sits across the open button. Voltage is a difference between two points.",
+  "origin": "mine",
+  "from": "Tinkercad · multimeter V mode"
+ },
+ {
+  "id": "mine-k2-caps-series",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "rc-filter",
+   "parallel"
+  ],
+  "difficulty": 2,
+  "title": "Two 10 µF capacitors in SERIES. What does this print (total µF)?",
+  "options": [
+   "20",
+   "10",
+   "5",
+   "100"
+  ],
+  "answer": 2,
+  "explain": "Capacitors are the opposite of resistors: in series the total goes down, C1·C2/(C1+C2). In parallel they add.",
+  "code": "#include <stdio.h>\nint main(void) {\n  int c1 = 10, c2 = 10;\n  printf(\"%d\\n\", c1 * c2 / (c1 + c2));\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "5"
+  },
+  "origin": "mine",
+  "from": "Spaced review · series and parallel"
+ },
+ {
+  "id": "mine-k2-split-power-rail",
+  "type": "quiz",
+  "topic": "electronics",
+  "tags": [
+   "breadboard",
+   "wiring"
+  ],
+  "difficulty": 1,
+  "title": "Long breadboard. LEDs on the left half work. The same circuit on the right half is dark. Likely cause?",
+  "options": [
+   "The power rail is split in the middle",
+   "Right-half holes have more resistance",
+   "The LED needs 9 V",
+   "millis() overflowed"
+  ],
+  "answer": 0,
+  "explain": "Many long breadboards break the + and - rails in the middle (look for a gap in the colored line). Add two jumpers across the gap.",
+  "origin": "mine",
+  "from": "Tinkercad · breadboard"
+ },
+ {
+  "id": "mine-k2-const-method",
+  "type": "quiz",
+  "topic": "cpp",
+  "tags": [
+   "oop"
+  ],
+  "difficulty": 2,
+  "title": "Lesson 2 struct Blinker. What happens with this code?",
+  "options": [
+   "Prints 1",
+   "Prints 0",
+   "It does not compile",
+   "Undefined behaviour"
+  ],
+  "answer": 2,
+  "explain": "A const method promises not to change members, so on = !on is a compile error. Remove const from toggle(). Keep const for getters.",
+  "code": "#include <stdio.h>\nstruct Blinker {\n  bool on = false;\n  void toggle() const { on = !on; }\n};\nint main(void) {\n  Blinker b;\n  b.toggle();\n  printf(\"%d\\n\", b.on);\n}",
+  "lang": "cpp",
+  "verify": {
+   "lang": "cpp",
+   "compileFail": true
+  },
+  "origin": "mine",
+  "from": "Tinkercad lesson 2 · struct Blinker"
+ },
+ {
+  "id": "mine-k2-servo-travel-time",
+  "type": "quiz",
+  "topic": "embedded",
+  "tags": [
+   "servo",
+   "peripheral-timing"
+  ],
+  "difficulty": 2,
+  "title": "Servo speed: 100 ms per 60°. It is at 0°. You call write(180), then delay(100). What does this print (angle reached)?",
+  "options": [
+   "180",
+   "100",
+   "60",
+   "0"
+  ],
+  "answer": 2,
+  "explain": "write() only sets the target pulse. The motor needs time: about 300 ms for 180°. Wait long enough before the next command.",
+  "code": "#include <stdio.h>\nint main(void) {\n  long waitMs = 100, msPer60 = 100;\n  printf(\"%ld\\n\", waitMs * 60 / msPer60);\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "60"
+  },
+  "origin": "mine",
+  "from": "Next step · servo, lesson 7"
+ },
+ {
+  "id": "mine-k2-char-digit",
+  "type": "quiz",
+  "topic": "c",
+  "tags": [
+   "type-cast",
+   "char-print"
+  ],
+  "difficulty": 1,
+  "title": "Serial gives you the character '9' and you use it as an angle. What does this print?",
+  "options": [
+   "9",
+   "57",
+   "'9'",
+   "0"
+  ],
+  "answer": 1,
+  "explain": "A char is a number: '9' has ASCII code 57. Subtract '0' to get the digit: c - '0'.",
+  "code": "#include <stdio.h>\nint main(void) {\n  char c = '9';\n  int angle = c;\n  printf(\"%d\\n\", angle);\n}",
+  "lang": "c",
+  "verify": {
+   "lang": "c",
+   "expect": "57"
+  },
+  "origin": "mine",
+  "from": "Serial commands"
+ },
+ {
+  "id": "mine-k2-bug-rp2350-reset-wait",
+  "type": "bug",
+  "topic": "embedded",
+  "tags": [
+   "init-order",
+   "registers"
+  ],
+  "difficulty": 3,
+  "title": "RP2350 bare metal. After power-on the LED pin is sometimes not set up. Tap the bug.",
+  "lang": "cpp",
+  "code": "void init_led() {\n  hw_clear(resets.reset, kIoBank0 | kPadsBank0);\n  pads.gpio[25] = kPadOutput;  // ISO = 0\n  io.gpio[25].ctrl = kFuncSio;\n  sio.gpio_oe_set = 1u << 25;\n}",
+  "bugLines": [
+   2,
+   3
+  ],
+  "explain": "Clearing the reset bit only starts the release. The code writes to the blocks at once. Wait until RESET_DONE shows both blocks are ready.",
+  "fix": "void init_led() {\n  constexpr uint32_t m = kIoBank0 | kPadsBank0;\n  hw_clear(resets.reset, m);\n  while ((resets.reset_done & m) != m) {}\n  pads.gpio[25] = kPadOutput;  // ISO = 0\n  io.gpio[25].ctrl = kFuncSio;\n  sio.gpio_oe_set = 1u << 25;\n}",
+  "origin": "mine",
+  "from": "RP2350 bare metal · GPIO init"
+ },
+ {
+  "id": "mine-k2-pr-progmem",
+  "type": "pr",
+  "topic": "embedded",
+  "tags": [
+   "memory",
+   "review-checklist"
+  ],
+  "difficulty": 2,
+  "lang": "cpp",
+  "pr": {
+   "title": "Move segment table to flash",
+   "author": "teammate",
+   "body": "Saves SRAM on the Uno.",
+   "verdict": "changes"
+  },
+  "diff": "-const uint8_t seg[3] = {0x3F, 0x06, 0x5B};\n+const uint8_t seg[3] PROGMEM = {0x3F, 0x06, 0x5B};\n \n void show(uint8_t d) {\n   shiftOut(DATA, CLK, MSBFIRST, seg[d]);\n }",
+  "explain": "On AVR, flash has its own address space. seg[d] reads SRAM at that address and gets garbage. Read PROGMEM data with pgm_read_byte.",
+  "fix": "const uint8_t seg[3] PROGMEM = {0x3F, 0x06, 0x5B};\n\nvoid show(uint8_t d) {\n  uint8_t p = pgm_read_byte(&seg[d]);  // from flash\n  shiftOut(DATA, CLK, MSBFIRST, p);\n}",
+  "origin": "mine",
+  "from": "7-segment display · SRAM limits"
+ },
+ {
+  "id": "mine-k2-concept-dead-circuit",
+  "type": "concept",
+  "topic": "electronics",
+  "tags": [
+   "debugging",
+   "multimeter"
+  ],
+  "difficulty": 1,
+  "title": "Dead circuit: 4 multimeter checks",
+  "bullets": [
+   "V mode on the rails first: is 5 V really there?",
+   "Black probe on GND, red probe moves along the path. Find where the voltage disappears.",
+   "Voltage across a wire or closed button should be near 0 V. A big value means a break.",
+   "Use Ω mode only with power off."
+  ],
+  "origin": "mine",
+  "from": "Tinkercad · multimeter"
+ }
+]
